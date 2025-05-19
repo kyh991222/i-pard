@@ -6,5 +6,25 @@
     {
       "path": "src"
     }
-  ]
+  ],
+  "settings": {
+    "fortran.linter.extraArgs": [
+      // ... option for linting
+      "-no-preprocess-only",
+      "-warn all",
+      "-diag-enable=all",
+      "-no-save-temps",
+      "-nokeep",
+      "-syntax-only",
+      // ... qe options
+      "-nomodule", // no .mod file
+      "-fpp",
+      "-allow",
+      "nofpp_comments",
+      "-D__DFTI", // Descrete Fourier Transformation Interface
+      "-D__MPI", // MPI
+      // ... positions of source file
+      "-I/home/yhkim/qe/qe-7.3.1/ipad/build",
+    ],
+  }
 }

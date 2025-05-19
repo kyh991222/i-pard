@@ -1,6 +1,7 @@
 # temporary files
 *.swp
 *.i90
+src/Doc
 
 # Fortran
 *.o
