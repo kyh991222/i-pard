@@ -1,0 +1,10 @@
+# temporary files
+*.swp
+*.i90
+
+# Fortran
+*.o
+*.a
+*.mod
+*.x
+bin/
