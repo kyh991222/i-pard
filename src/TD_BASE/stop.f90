@@ -1,0 +1,3 @@
+SUBROUTINE check_stop()
+  IMPLICIT NONE
+END SUBROUTINE check_stop

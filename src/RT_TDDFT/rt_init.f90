@@ -1,0 +1,3 @@
+SUBROUTINE rt_init()
+  IMPLICIT NONE
+END SUBROUTINE rt_init

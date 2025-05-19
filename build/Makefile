@@ -5,10 +5,10 @@ include $(TOPDIR)/make.inc
 
 # Source file directories
 VPATH=\
-	$(SRCDIR)/RT_TDDFT \
-	$(SRCDIR)/PW_TD/   \
-	$(SRCDIR)/TD_MOD/  \
 	$(SRCDIR)/TD_BASE/ \
+	$(SRCDIR)/TD_MOD/  \
+	$(SRCDIR)/PW_TD/   \
+	$(SRCDIR)/RT_TDDFT \
 	$(SRCDIR)/Postproc/
 # Parse the source files.
 SRC_EXT := f90

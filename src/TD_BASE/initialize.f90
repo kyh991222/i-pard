@@ -1,0 +1,3 @@
+SUBROUTINE initialize()
+  IMPLICIT NONE
+END SUBROUTINE initialize
