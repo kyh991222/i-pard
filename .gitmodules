@@ -1,0 +1,8 @@
+[submodule "example"]
+	path = example
+	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
+	branch = example
+[submodule "test"]
+	path = test
+	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
+	branch = test
