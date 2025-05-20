@@ -5,16 +5,15 @@ include $(TOPDIR)/make.inc
 
 # Source file directories
 VPATH=\
-	$(SRCDIR)/TD_BASE/ \
-	$(SRCDIR)/TD_MOD/  \
-	$(SRCDIR)/PW_TD/   \
 	$(SRCDIR)/RT_TDDFT \
+	$(SRCDIR)/TD_PW/   \
+	$(SRCDIR)/TD_MOD/  \
+	$(SRCDIR)/TD_BASE/ \
 	$(SRCDIR)/Postproc/
-# Parse the source files.
+# Parse the object files.
 SRC_EXT := f90
 SRCS := $(foreach ext,$(SRC_EXT),$(foreach dir,$(VPATH),$(wildcard $(dir)/*.$(ext))))
 OBJS := $(patsubst %.f90,%.o,$(notdir $(SRCS)))
-RTOBJS = ipad.o
 # Quntum ESPRESSO libraries
 MODFLAGS= \
 	$(BASEMOD_FLAGS) \
@@ -35,13 +34,14 @@ ipad.x: $(QE_MODS) $(OBJS)
 	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(QE_MODS)
 	- ( mkdir -p ../bin; cd ../bin; ln -f ../build/$@ . )
 	- ( cd $(TOPDIR)/bin; ln -fs ../ipad/build/$@ . )
-# libtd.a: $(OBJS)
-# 	$(AR) $(ARFLAGS) $@ $?
-# 	$(RANLIB) $@
 tldeps:
 	if test -n "$(TLDEPS)" ; then \
 	( cd $(TOPDIR) ; $(MAKE) $(TLDEPS) || exit 1 ) ; fi
+pp:
 clean:
+	- /bin/rm -f depend.mk
 	- /bin/rm -f *.x *.o *.a *.mod
 	- /bin/rm -f ../bin/*.x
 	- /bin/rm -f $(TOPDIR)/bin/ipad.x
+
+include depend.mk

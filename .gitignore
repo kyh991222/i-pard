@@ -3,7 +3,8 @@
 *.i90
 src/Doc
 
-# Fortran
+# build file
+build/depend.mk
 *.o
 *.a
 *.mod

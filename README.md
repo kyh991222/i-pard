@@ -50,8 +50,6 @@ make
 ```
 
 ## 🛠️ Dependencies
-- **Quantum Espresso**: A suite of open-source computer codes for electronic-structure calculations and materials modeling at the nanoscale.
-- cmake >= 3.10
-- make
-- ifort
-- gcc
+- **Quantum Espresso** and it's build environment
+- python >= 3
+- fortdepend `pip install fortdepend`
