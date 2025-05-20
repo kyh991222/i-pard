@@ -31,8 +31,8 @@ TLDEPS= pwlibs
 # Makefile
 default: all
 all: tldeps ipad.x
-ipad.x: $(OBJS) $(RTOBJS) libtd.a
-	$(LD) $(LDFLAGS) -o $@ $(RTOBJS) libtd.a $(QELIBS)
+ipad.x: $(QE_MODS) libtd.a
+	$(LD) $(LDFLAGS) -o $@ $(RTOBJS) libtd.a $(QE_MODS)
 	- ( mkdir -p ../bin; cd ../bin; ln -f ../build/$@ . )
 	- ( cd $(TOPDIR)/bin; ln -fs ../ipad/build/$@ . )
 libtd.a: $(OBJS)

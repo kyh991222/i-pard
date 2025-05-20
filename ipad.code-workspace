@@ -8,6 +8,21 @@
     }
   ],
   "settings": {
+    "fortran.fortls.directories": [
+      "../external/devxlib/src",
+      "../include",
+      "../upflib",
+      "../XClib",
+      "../Modules",
+      "../FFTXlib/src",
+      "../LAXlib",
+      "../UtilXlib",
+      "../MBD",
+      "../KS_Solvers",
+      "../PW/src/",
+      "../dft-d3/",
+      "./src/**",
+    ],
     "fortran.linter.extraArgs": [
       // ... option for linting
       "-no-preprocess-only",
@@ -24,7 +39,19 @@
       "-D__DFTI", // Descrete Fourier Transformation Interface
       "-D__MPI", // MPI
       // ... positions of source file
-      "-I/home/yhkim/qe/qe-7.3.1/ipad/build",
+      "-I../../../external/devxlib/src",
+      "-I../../../include",
+      "-I../../../upflib",
+      "-I../../../XClib",
+      "-I../../../Modules",
+      "-I../../../FFTXlib/src",
+      "-I../../../LAXlib",
+      "-I../../../UtilXlib",
+      "-I../../../MBD",
+      "-I../../../KS_Solvers",
+      "-I../../../PW/src/",
+      "-I../../../dft-d3/",
+      "-I../../build",
     ],
   }
 }

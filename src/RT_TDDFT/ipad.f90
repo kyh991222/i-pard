@@ -6,7 +6,7 @@ PROGRAM ipad
   IMPLICIT NONE
   INTEGER::time_step
   !
-  CALL initialize()
+  CALL initialize("ipad", "Younghun Kim & Jeongwoo Kim")
   CALL read_input()
   !
   CALL rt_init()
