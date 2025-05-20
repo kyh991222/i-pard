@@ -1,6 +1,7 @@
 !> @brief This file is main program of the ipad code.
 !> @file ipad.f90
 !> @author Younghun Kim & Jeongwoo Kim
+!> @date 2025-05-20
 PROGRAM ipad
   USE i_io, ONLY: i_write_energy, i_write_wfc
   IMPLICIT NONE
