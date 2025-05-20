@@ -1,14 +1,13 @@
 # ipad
-* **Incheon Package of Ab-initio real-time Dynamics**  
-* A modular and efficient software package for real-time time-dependent density functional theory (RT-TDDFT) calculations depends on Quantum Espresso.
+- **Incheon Package for Ab-initio real-time Dynamics**(ipad) is a software package for performing real-time time-dependent density functional theory (RT-TDDFT) calculations depending on Quantum Espresso.
 
 ---
 
 ## 📦 Overview
 
-`i_pad` is a scientific software package designed to perform real-time dynamics.
-It supports **RT-TD-DFT (real-time time-dependent density functional theory)** simulations.  
-It is built for high-performance and scalability, with a focus on **modular design**, **extensibility**, and **research reproducibility**.
+- `ipad` is a scientific software package designed to perform real-time dynamics.
+- It supports **RT-TD-DFT (real-time time-dependent density functional theory)** simulations.  
+- It is built for high-performance and scalability, with a focus on **modular design**, **extensibility**, and **research reproducibility**.
 
 ---
 
@@ -28,11 +27,11 @@ It is built for high-performance and scalability, with a focus on **modular desi
 ```bash
 i_pad/
 ├── src/          # Source code
-│   ├── TD_BASE/        # mpi, io, and basic modules
-│   ├── TD_MOD/         # additional modules to be used in TDDFT
-│   ├── TD_PW/          # PWscf in Quantum Espresso for TDDFT
-│   ├── RT_TDDFT/       # main routine modules
-│   └── Postprocess/    # Postprocessing modules
+│   ├── I_BASE/       # mpi, io, and basic modules
+│   ├── I_MOD/        # additional modules to be used in TDDFT
+│   ├── I_PW/         # PWscf in Quantum Espresso for TDDFT
+│   ├── ipad/         # main routine modules
+│   └── Postproc/     # Postprocessing modules
 ├── bin/          # Executable files
 ├── build/        # Build directory
 ├── test/         # Unit and regression tests
@@ -52,4 +51,4 @@ make
 ## 🛠️ Dependencies
 - **Quantum Espresso** and it's build environment
 - python >= 3
-- fortdepend `pip install fortdepend`
+  - fortdepend `pip install fortdepend`

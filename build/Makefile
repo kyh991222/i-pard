@@ -5,10 +5,10 @@ include $(TOPDIR)/make.inc
 
 # Source file directories
 VPATH=\
-	$(SRCDIR)/RT_TDDFT \
-	$(SRCDIR)/TD_PW/   \
-	$(SRCDIR)/TD_MOD/  \
-	$(SRCDIR)/TD_BASE/ \
+	$(SRCDIR)/ipad \
+	$(SRCDIR)/I_PW/   \
+	$(SRCDIR)/I_MOD/  \
+	$(SRCDIR)/I_BASE/ \
 	$(SRCDIR)/Postproc/
 # Parse the object files.
 SRC_EXT := f90
@@ -31,7 +31,7 @@ TLDEPS= pwlibs
 default: all
 all: tldeps ipad.x
 ipad.x: $(QE_MODS) $(OBJS)
-	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(QE_MODS)
+	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(QE_MODS) $(QELIBS)
 	- ( mkdir -p ../bin; cd ../bin; ln -f ../build/$@ . )
 	- ( cd $(TOPDIR)/bin; ln -fs ../ipad/build/$@ . )
 tldeps:
