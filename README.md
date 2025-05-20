@@ -1,15 +1,14 @@
 # ipad
-* **Incheon Package of Ab-initio td-DFT**  
+* **Incheon Package of Ab-initio real-time Dynamics**  
 * A modular and efficient software package for real-time time-dependent density functional theory (RT-TDDFT) calculations depends on Quantum Espresso.
 
 ---
 
 ## 📦 Overview
 
-`i_pad` is a scientific software package designed to perform **RT-TD-DFT (real-time time-dependent density functional theory)** simulations.  
+`i_pad` is a scientific software package designed to perform real-time dynamics.
+It supports **RT-TD-DFT (real-time time-dependent density functional theory)** simulations.  
 It is built for high-performance and scalability, with a focus on **modular design**, **extensibility**, and **research reproducibility**.
-
-This project originated from the Incheon research group, aiming to support a wide range of electronic structure and excited-state calculations.
 
 ---
 
@@ -19,6 +18,8 @@ This project originated from the Incheon research group, aiming to support a wid
 ✔️ Various Time-Integration Schemes  
 ✔️ Various Linear Solvers  
 ✔️ Plane-Wave basis sets
+✔️ Dependence on Quantum Espresso
+✔️ Support for MPI parallelization
 
 ---
 
@@ -50,6 +51,7 @@ make
 
 ## 🛠️ Dependencies
 - **Quantum Espresso**: A suite of open-source computer codes for electronic-structure calculations and materials modeling at the nanoscale.
+- cmake >= 3.10
 - make
 - ifort
 - gcc

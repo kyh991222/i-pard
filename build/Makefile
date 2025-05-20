@@ -31,13 +31,13 @@ TLDEPS= pwlibs
 # Makefile
 default: all
 all: tldeps ipad.x
-ipad.x: $(QE_MODS) libtd.a
-	$(LD) $(LDFLAGS) -o $@ $(RTOBJS) libtd.a $(QE_MODS)
+ipad.x: $(QE_MODS) $(OBJS)
+	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(QE_MODS)
 	- ( mkdir -p ../bin; cd ../bin; ln -f ../build/$@ . )
 	- ( cd $(TOPDIR)/bin; ln -fs ../ipad/build/$@ . )
-libtd.a: $(OBJS)
-	$(AR) $(ARFLAGS) $@ $?
-	$(RANLIB) $@
+# libtd.a: $(OBJS)
+# 	$(AR) $(ARFLAGS) $@ $?
+# 	$(RANLIB) $@
 tldeps:
 	if test -n "$(TLDEPS)" ; then \
 	( cd $(TOPDIR) ; $(MAKE) $(TLDEPS) || exit 1 ) ; fi
