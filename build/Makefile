@@ -26,19 +26,24 @@ QE_MODS=\
 	$(TOPDIR)/dft-d3/libdftd3qe.a \
 	$(TOPDIR)/PP/src/libpp.a \
 	$(BASEMODS)
-TLDEPS= pwlibs
+QE_DEPS= pwlibs
 
 # Makefile
 default: all
-all: tldeps ipad.x
+all: build pp
+
+build: ipad.x
 ipad.x: $(QE_MODS) $(OBJS)
 	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(QE_MODS) $(QELIBS)
 	- ( mkdir -p ../bin; cd ../bin; ln -f ../build/$@ . )
 	- ( cd $(TOPDIR)/bin; ln -fs ../ipad/build/$@ . )
-tldeps:
-	if test -n "$(TLDEPS)" ; then \
-	( cd $(TOPDIR) ; $(MAKE) $(TLDEPS) || exit 1 ) ; fi
+
 pp:
+
+qedeps:
+	if test -n "$(QE_DEPS)" ; then \
+	( cd $(TOPDIR) ; $(MAKE) $(QE_DEPS) || exit 1 ) ; fi
+
 clean:
 	- /bin/rm -f depend.mk
 	- /bin/rm -f *.x *.o *.a *.mod

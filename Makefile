@@ -1,20 +1,27 @@
 define color_echo
 	@echo -e "${KGRN}$(1)${KNRM}"
 endef
-define run_make
-	$(call color_echo,$(2))
-	( cd build; $(MAKE) $(1) || exit 1 )
+define build
+	cd build;	$(MAKE) $@
 endef
 
-default: build
-all: build pp
-	$(call run_make, all   , Building all...)
+default: all
+all:
+	@$(call color_echo, Building all...)
+	- ( $(MAKE) _all_sub )
+_all_sub:depend ipad.x pp
 depend:
-	$(call color_echo      , Generating dependencies...)
+	@$(call color_echo, Generating dependencies...)
 	- ( fortdepend -f src/**/*.f90 -o build/depend.mk -w )
-build: depend
-	$(call run_make, ipad.x, Building project...)
+ipad.x: depend
+	@$(call color_echo, Building ipad project...)
+	@$(call build)
 pp: depend
-	$(call run_make, pp    , Building postprocess...)
+	@$(call color_echo, Building postprocess...)
+	@$(call build)
+qedeps:
+	@$(call color_echo, Building QE dependencies...)
+	@$(call build)
 clean:
-	$(call run_make, clean , Cleaning project...)
+	@$(call color_echo, Cleaning up...)
+	@$(call build)

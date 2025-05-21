@@ -4,7 +4,6 @@
 src/Doc
 
 # build file
-build/depend.mk
 *.o
 *.a
 *.mod

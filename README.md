@@ -45,10 +45,16 @@ i_pad/
 cd ${YOUR_QE_DIR}
 git clone https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
 cd ipad
-make
+make all
+```
+### submodules
+```bash
+git submodule update --init
+git submodule update --init $(submodule_name)
 ```
 
 ## 🛠️ Dependencies
 - **Quantum Espresso** and it's build environment
-- python >= 3
-  - fortdepend `pip install fortdepend`
+### Optional
+- **Python** (for post-processing)
+- **fortdepend** (install with `pip install fortdepend`)
