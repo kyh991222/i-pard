@@ -1,9 +1,9 @@
-# ipad
+# 🧩 ipad
 - **Incheon Package for Ab-initio real-time Dynamics**(ipad) is a software package for performing real-time time-dependent density functional theory (RT-TDDFT) calculations depending on Quantum Espresso.
 
 ---
 
-## 📦 Overview
+## 📝 Overview
 
 - `ipad` is a scientific software package designed to perform real-time dynamics.
 - It supports **RT-TD-DFT (real-time time-dependent density functional theory)** simulations.  
@@ -40,21 +40,25 @@ i_pad/
 └── README.md     # Project overview
 ```
 
+---
+
 ## ⚙️ Installation
 ```bash
 cd ${YOUR_QE_DIR}
 git clone https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
 cd ipad
-make all
+make
 ```
-### submodules
+### 📦 Submodules
 ```bash
 git submodule update --init
 git submodule update --init $(submodule_name)
 ```
 
+---
+
 ## 🛠️ Dependencies
 - **Quantum Espresso** and it's build environment
-### Optional
+### 🧰 Optional
 - **Python** (for post-processing)
-- **fortdepend** (install with `pip install fortdepend`)
+  - **fortdepend** (install with `pip install fortdepend`)
