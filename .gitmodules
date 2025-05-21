@@ -6,3 +6,7 @@
 	path = test
 	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
 	branch = test
+[submodule "Doc"]
+	path = Doc
+	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
+	branch = Doc

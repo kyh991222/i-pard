@@ -1,6 +1,7 @@
 # Makefile for tddft
-TOPDIR=../..
-SRCDIR=../src
+IPAD=../
+TOPDIR=$(IPAD)/..
+SRCDIR=$(IPAD)/src
 include $(TOPDIR)/make.inc
 
 # Source file directories
