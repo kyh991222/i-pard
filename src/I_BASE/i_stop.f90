@@ -16,7 +16,7 @@ SUBROUTINE i_print_clock(label)
   DO n = 1, nclock
     IF (clock_label(n) == label) THEN
       WRITE (stdout, 1000) label, walltime(n) + f_wall() - t0wall(n)
-      EXIT
+      RETURN
     END IF
   END DO
 1000 FORMAT(5X, A, F10.2, "secs")

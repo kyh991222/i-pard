@@ -4,6 +4,12 @@
       "path": "."
     },
     {
+      "path": "test"
+    },
+    {
+      "path": "example"
+    },
+    {
       "path": "src"
     }
   ],
