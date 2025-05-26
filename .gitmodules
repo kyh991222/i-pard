@@ -10,3 +10,7 @@
 	path = Doc
 	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
 	branch = Doc
+[submodule "Script"]
+	path = Script
+	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
+	branch = Script

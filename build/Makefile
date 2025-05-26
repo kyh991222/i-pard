@@ -24,8 +24,6 @@ all: build pp
 build: ipad.x
 ipad.x: $(QE_MODS) $(OBJS)
 	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(QE_MODS) $(QELIBS)
-	- ( mkdir -p ../bin; cd ../bin; ln -f ../build/$@ . )
-	- ( cd $(TOPDIR)/bin; ln -fs ../ipad/build/$@ . )
 
 pp:
 

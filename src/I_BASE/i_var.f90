@@ -1,5 +1,5 @@
 MODULE i_var
   IMPLICIT NONE
-CONTAINS
-
+  PUBLIC
+  INTEGER::nmax
 END MODULE i_var

@@ -11,7 +11,7 @@ default: all
 all:
 	@$(call color_echo, Building all...)
 	- ( $(MAKE) _all_sub )
-_all_sub:depend ipad.x pp
+_all_sub:depend ipad.x pp install
 depend:
 	@$(call color_echo, Generating dependencies...)
 	- ( fortdepend -w -o build/depend.mk -f src/**/*.f90 -i $(except_mods) )
@@ -24,6 +24,9 @@ pp: depend
 qedeps:
 	@$(call color_echo, Building QE dependencies...)
 	@$(call build)
+install:
+	- ( mkdir -p ./bin; cd ./bin; ln -f ../build/ipad.x . )
+	- ( cd $(TOPDIR)/bin; ln -fs ../ipad/bin/ipad.x . )
 clean:
 	@$(call color_echo, Cleaning up...)
 	@$(call build)

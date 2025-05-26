@@ -2,6 +2,9 @@ MODULE i_io
   IMPLICIT NONE
   PRIVATE
   !
+  INTEGER, PUBLIC:: energy_step
+  INTEGER, PUBLIC:: wfc_step
+  !
   PUBLIC::i_io_open, i_io_close
   PUBLIC::i_write_energy, i_write_wfc
 CONTAINS
