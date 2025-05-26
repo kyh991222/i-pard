@@ -5,8 +5,8 @@ SUBROUTINE i_initialize(code, authors)
   IMPLICIT NONE
   CHARACTER(LEN=*), INTENT(IN) :: code, authors
   CALL mp_startup()
-  WRITE (stdout, *)
+  CALL environment_start(code)
   WRITE (stdout, *) "    Real-Time Time-Dependent Density Functional Theory code"
   WRITE (stdout, *) "        generates by ", authors
-  CALL environment_start(code)
+  WRITE (stdout, *)
 END SUBROUTINE i_initialize
