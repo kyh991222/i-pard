@@ -2,7 +2,7 @@
 IPAD=../
 TOPDIR=$(IPAD)/..
 SRCDIR=$(IPAD)/src
-include $(TOPDIR)/make.inc
+include $(IPAD)/mods.mk
 
 # Source file directories
 VPATH=\
@@ -15,18 +15,6 @@ VPATH=\
 SRC_EXT := f90
 SRCS := $(foreach ext,$(SRC_EXT),$(foreach dir,$(VPATH),$(wildcard $(dir)/*.$(ext))))
 OBJS := $(patsubst %.f90,%.o,$(notdir $(SRCS)))
-# Quntum ESPRESSO libraries
-MODFLAGS= \
-	$(BASEMOD_FLAGS) \
-	$(MOD_FLAG)$(TOPDIR)/PW/src \
-	$(MOD_FLAG)$(TOPDIR)/dft-d3 
-QE_MODS=\
-	$(TOPDIR)/PW/src/libpw.a \
-	$(TOPDIR)/KS_Solvers/libks_solvers.a \
-	$(TOPDIR)/dft-d3/libdftd3qe.a \
-	$(TOPDIR)/PP/src/libpp.a \
-	$(BASEMODS)
-QE_DEPS= pwlibs
 
 # Makefile
 default: all

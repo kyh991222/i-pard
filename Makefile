@@ -4,6 +4,8 @@ endef
 define build
 	cd build;	$(MAKE) $@
 endef
+TOPDIR=../
+include mods.mk
 
 default: all
 all:
@@ -12,7 +14,7 @@ all:
 _all_sub:depend ipad.x pp
 depend:
 	@$(call color_echo, Generating dependencies...)
-	- ( fortdepend -f src/**/*.f90 -o build/depend.mk -w )
+	- ( fortdepend -w -o build/depend.mk -f src/**/*.f90 -i $(except_mods) )
 ipad.x: depend
 	@$(call color_echo, Building ipad project...)
 	@$(call build)
