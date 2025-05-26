@@ -7,9 +7,10 @@ include $(IPAD)/mods.mk
 # Source file directories
 VPATH=\
 	$(SRCDIR)/ipad \
-	$(SRCDIR)/I_PW/   \
 	$(SRCDIR)/I_MOD/  \
 	$(SRCDIR)/I_BASE/ \
+	$(SRCDIR)/E_MOD/  \
+	$(SRCDIR)/E_BASE/ \
 	$(SRCDIR)/Postproc/
 # Parse the object files.
 SRC_EXT := f90

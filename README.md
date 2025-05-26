@@ -27,9 +27,10 @@
 ```bash
 i_pad/
 ├── src/          # Source code
-│   ├── I_BASE/       # mpi, io, and basic modules
-│   ├── I_MOD/        # additional modules to be used in TDDFT
-│   ├── I_PW/         # PWscf in Quantum Espresso for TDDFT
+│   ├── I_BASE/       # Base files for ipad program. mpi, io, and basic modules
+│   ├── I_MOD/        # Modules for ipad program.
+│   ├── E_BASE/       # Base files based on Quantum Espresso.
+│   ├── E_MOD/        # Modules based on Quantum Espresso.
 │   ├── ipad/         # main routine modules
 │   └── Postproc/     # Postprocessing modules
 ├── bin/          # Executable files
