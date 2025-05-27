@@ -6,12 +6,14 @@ SUBROUTINE i_mp_bcast_variables()
   !
   USE io_files, ONLY: prefix, tmp_dir
   USE i_io, ONLY: energy_step, wfc_step
+  !
+  USE control_flags, ONLY: lscf
   USE i_var, ONLY: nmax
   IMPLICIT NONE
   !
-  !
   CALL mp_bcast(tmp_dir, ionode_id, world_comm)
   CALL mp_bcast(prefix, ionode_id, world_comm)
+  CALL mp_bcast(lscf, ionode_id, world_comm)
   CALL mp_bcast(energy_step, ionode_id, world_comm)
   CALL mp_bcast(wfc_step, ionode_id, world_comm)
   CALL mp_bcast(nmax, ionode_id, world_comm)

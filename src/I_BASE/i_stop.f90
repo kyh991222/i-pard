@@ -3,21 +3,25 @@ SUBROUTINE i_check_if_stop()
   IMPLICIT NONE
 END SUBROUTINE i_check_if_stop
 !
-SUBROUTINE i_print_clock(label)
-  ! ref) qe/UtilXlib/clocks_handler.f90
-  USE mytime, ONLY: nclock, clock_label, &
-                    walltime, f_wall, t0wall
+SUBROUTINE i_finalize(code)
+  USE environment, ONLY: environment_end
+  USE io_global, ONLY: stdout
+  USE i_io, ONLY: i_io_close
+  IMPLICIT NONE
+  CHARACTER(LEN=*), INTENT(IN) :: code
+  CALL i_io_close()
+  ! print clock
+  WRITE (stdout, '(/,A)', advance='NO') "  PW computation times:"
+  CALL print_clock_pw()
+  WRITE (stdout, '(/,A)') "  IPAD computation times:"
+  CALL i_print_clock_ipad()
   !
-  CHARACTER(LEN=*), INTENT(IN)::label
-  INTEGER::n
-  CHARACTER(LEN=12) label_
-  !
-  label_ = TRIM(label)
-  DO n = 1, nclock
-    IF (clock_label(n) == label) THEN
-      WRITE (stdout, 1000) label, walltime(n) + f_wall() - t0wall(n)
-      RETURN
-    END IF
-  END DO
-1000 FORMAT(5X, A, F10.2, "secs")
-END SUBROUTINE i_print_clock
+  CALL environment_end(code)
+  CALL stop_pp()
+  CALL do_stop()
+END SUBROUTINE i_finalize
+!
+SUBROUTINE i_print_clock_ipad()
+  IMPLICIT NONE
+  CALL print_clock("i_initialize")
+END SUBROUTINE i_print_clock_ipad

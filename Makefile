@@ -1,6 +1,3 @@
-define color_echo
-	@echo -e "${KGRN}$(1)${KNRM}"
-endef
 define build
 	cd build;	$(MAKE) $@
 endef
@@ -14,7 +11,7 @@ all:
 _all_sub:depend ipad.x pp install
 depend:
 	@$(call color_echo, Generating dependencies...)
-	- ( fortdepend -w -o build/depend.mk -f src/**/*.f90 -i $(except_mods) )
+	- (makedepf90 src/**/*.f90 -b='' -nosrc >build/depend.mk)
 ipad.x: depend
 	@$(call color_echo, Building ipad project...)
 	@$(call build)
@@ -25,6 +22,7 @@ qedeps:
 	@$(call color_echo, Building QE dependencies...)
 	@$(call build)
 install:
+	@$(call color_echo, Installing ipad.x)
 	- ( mkdir -p ./bin; cd ./bin; ln -f ../build/ipad.x . )
 	- ( cd $(TOPDIR)/bin; ln -fs ../ipad/bin/ipad.x . )
 clean:

@@ -1,3 +1,7 @@
+define color_echo
+	@echo -e "${KGRN}$(1)${KNRM}"
+endef
+
 include $(TOPDIR)/make.inc
 
 # Quantum ESPRESSO libraries

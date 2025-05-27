@@ -34,8 +34,9 @@ CONTAINS
     IF (ionode) THEN
       CALL i_pw_default()
       CALL i_td_default()
+      CALL i_read_variables()
     END IF
-    CALL i_read_variables()
+    CALL i_mp_bcast_err(ierr)
     IF (ionode) CALL i_iosys()
     CALL i_mp_bcast_err(ierr)
     CALL i_mp_bcast_variables()
@@ -50,9 +51,11 @@ CONTAINS
   ! ==================================================
 
   SUBROUTINE i_pw_default()
+    USE control_flags, ONLY: lscf
     CALL GET_ENVIRONMENT_VARIABLE('ESPRESSO_TMPDIR', outdir)
     IF (TRIM(outdir) == ' ') outdir = './'
     prefix = 'ipad'
+    lscf = .TRUE.
   END SUBROUTINE i_pw_default
   !> @brief TODO
   SUBROUTINE i_td_default()
@@ -68,20 +71,19 @@ CONTAINS
     INTEGER::ios = 0
     CHARACTER(LEN=256)::first_line
     !
-    IF (ionode) ios = open_input_file()
-    WRITE (stdout, *) ''
+    ios = open_input_file()
+    WRITE (stdout, *)
 
     !... Namelist for input variables
     NAMELIST /CONTROL/ prefix, outdir, dt, nmax, energy_step, wfc_step
     ! NAMELIST /IPAD/
 
     !... Read namelist variables
-    IF (ionode) READ (qestdin, CONTROL, IOSTAT=ios)
+    READ (qestdin, CONTROL, IOSTAT=ios)
     CALL i_check_namelist_read(ios, qestdin, 'CONTROL')
 
     !... Read Cards from input file
-    IF (ionode) ios = close_input_file()
-    CALL i_mp_bcast_err(ierr)
+    ios = close_input_file()
   END SUBROUTINE i_read_variables
 
   ! ==================================================
@@ -100,6 +102,46 @@ CONTAINS
   ! ==================================================
 
   SUBROUTINE i_setup()
+    USE fft_base, ONLY: dfftp
+    USE klist, ONLY: ngk, nks, nkstot
+    USE gvecs, ONLY: doublegrid
+    USE wvfct, ONLY: npwx, nbnd, wg
+    !
+    USE scf, ONLY: v, vrs, vltot, kedtau
+    USE fixed_occ, ONLY: tfixed_occ, f_inp
+    USE lsda_mod, ONLY: nspin
+    USE noncollin_module, ONLY: npol, noncolin, pointlist, factlist
+    USE ions_base, ONLY: if_pos, nat
+    USE dynamics_module, ONLY: thermostat
+    !
+    ! USE e_wfc, ONLY: e_evc
+    ! ... Quantum Espresso Setup
+    ! compute total local potential (external+scf)
+    CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, &
+                 nspin, doublegrid)
+    ! Occupations (TODO: read occupations)
+    IF (tfixed_occ) THEN
+      IF (nspin == 4) THEN
+        ALLOCATE (f_inp(nbnd, 1))
+      ELSE
+        ALLOCATE (f_inp(nbnd, nspin))
+      END IF
+      f_inp = wg
+    END IF
+    ! Magnetization
+    IF (noncolin .OR. (nspin == 2)) THEN
+      ALLOCATE (pointlist(dfftp%nnr))
+      ALLOCATE (factlist(dfftp%nnr))
+                  !! ALLOCATE(r_loc(nat),m_loc(nspin-1,nat)) !NOT USED
+      CALL make_pointlists()
+    END IF
+    ! Molecular Dynamics
+    thermostat = 'non_controlled'
+    ALLOCATE (if_pos(3, nat))
+    if_pos = 1
+
+    ! ... IPAD Setup
+    ! ALLOCATE (e_evc(npwx*npol, nbnd, nks, 1))
   END SUBROUTINE i_setup
 
   ! ==================================================
@@ -113,21 +155,22 @@ CONTAINS
     INTEGER:: ios2
     CHARACTER(len=512) :: line
     !
-    ios2 = 0
-    IF (ios /= 0) THEN
-      BACKSPACE (unit_loc)
-      READ (unit_loc, '(A512)', iostat=ios2) line
+    IF (ios == 0) THEN
+      WRITE (stdout, *) 'Namelist &', TRIM(nl_name), ' read successfully'
+      RETURN
     END IF
+
+    ios2 = 0
+    ierr = .TRUE.
+    BACKSPACE (unit_loc)
+    READ (unit_loc, '(A512)', iostat=ios2) line
 
     IF (ios2 /= 0) THEN
       WRITE (stdout, *) 'Error in i_read_input: could not find namelist &', TRIM(nl_name)
-      ierr = .TRUE.
-    ELSE IF (ios /= 0) THEN
-      WRITE (stdout, *) 'Error in i_read_input: bad line in namelist &', TRIM(nl_name), ':', TRIM(line)
-      ierr = .TRUE.
     ELSE
-      WRITE (stdout, *) 'Namelist &', TRIM(nl_name), ' read successfully'
+      WRITE (stdout, *) 'Error in i_read_input: bad line in namelist &', TRIM(nl_name), ':', TRIM(line)
     END IF
+    RETURN
   END SUBROUTINE i_check_namelist_read
   ! ==================================================
   ! interface for error handling
