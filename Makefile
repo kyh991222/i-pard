@@ -12,8 +12,13 @@ _all_sub:depend ipad.x pp
 depend:
 	@$(call color_echo, Generating dependencies...)
 	- (makedepf90 src/**/*.f90 -b='' -nosrc >build/depend.mk)
+	- (cp build/depend.mk debug/depend.mk)
+build: ipad.x
 ipad.x: depend
 	@$(call color_echo, Building ipad project...)
+	@$(call build)
+debug: depend
+	@$(call color_echo, Building debug script...)
 	@$(call build)
 pp: depend
 	@$(call color_echo, Building postprocess...)

@@ -25,6 +25,8 @@ build: ipad.x
 ipad.x: $(QE_MODS) $(OBJS)
 	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(QE_MODS) $(QELIBS)
 
+debug:
+	- (cd ../debug ; $(MAKE))
 pp:
 
 qedeps:
