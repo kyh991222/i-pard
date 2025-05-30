@@ -7,7 +7,7 @@
       "request": "launch",
       //
       "cwd": "${workspaceFolder:test}/debug_test",
-      "program": "${workspaceFolder:ipad}/bin/ipad.x",
+      "program": "${workspaceFolder:ipad}/debug/ipad.x",
       "args": [
         "<${workspaceFolder:test}/debug_test/ipad.in",
       ],
