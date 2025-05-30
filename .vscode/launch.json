@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch",
+      "type": "cppdbg",
+      "request": "launch",
+      //
+      "cwd": "${workspaceFolder:test}/debug_test",
+      "program": "${workspaceFolder:ipad}/bin/ipad.x",
+      "args": [
+        "<${workspaceFolder:test}/debug_test/ipad.in",
+      ],
+      "preLaunchTask": "ready debug",
+      "stopAtEntry": false,
+      "MIMode": "gdb",
+    },
+  ]
+}

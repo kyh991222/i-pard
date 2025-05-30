@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "make",
+      "type": "shell",
+      "command": "make -j4",
+      "args": [],
+      "options": {
+        "cwd": "${workspaceFolder:ipad}"
+      },
+    },
+    {
+      "label": "ready debug",
+      "type": "shell",
+      "dependsOn": [
+        "make",
+      ],
+      "command": "rm ${workspaceFolder:test}/debug_test/work -rf;cp ${workspaceFolder:test}/debug_test/work_scf ${workspaceFolder:test}/debug_test/work -r",
+    },
+  ]
+}
