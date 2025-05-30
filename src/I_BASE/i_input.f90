@@ -88,10 +88,13 @@ CONTAINS
 
   SUBROUTINE i_iosys()
     USE io_files, ONLY: tmp_dir
+    USE i_const, ONLY: FS2RY
+    USE i_var, ONLY: dt_ry
     CHARACTER(LEN=256) :: trimcheck
     !
     tmp_dir = trimcheck(outdir)
     CALL i_read_err('Time step (dt) is not positive:', dt, dt <= 0.0_DP)
+    dt_ry = dt*FS2RY
     CALL i_read_err('nmax must be positive:', nmax, nmax <= 0)
     CALL i_read_err('energy_step must be positive:', energy_step, energy_step <= 0.0_DP)
     CALL i_read_err('wfc_step must be positive:', wfc_step, wfc_step <= 0.0_DP)
