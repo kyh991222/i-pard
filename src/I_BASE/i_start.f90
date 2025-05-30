@@ -20,7 +20,6 @@ SUBROUTINE i_initialize()
   CALL start_clock('i_initialize')
   !
   CALL i_read_input()
-  CALL i_io_open()
   !
   CALL check_stop_init()
   CALL setup()
@@ -29,5 +28,6 @@ SUBROUTINE i_initialize()
   CALL memory_report()
   CALL print_ks_energies()
   !
+  CALL i_io_open()
   CALL stop_clock('i_initialize')
 END SUBROUTINE i_initialize

@@ -1,4 +1,4 @@
-!> @brief TODO
+!> TODO
 SUBROUTINE i_check_if_stop()
   IMPLICIT NONE
 END SUBROUTINE i_check_if_stop
@@ -9,7 +9,9 @@ SUBROUTINE i_finalize(code)
   USE i_io, ONLY: i_io_close
   IMPLICIT NONE
   CHARACTER(LEN=*), INTENT(IN) :: code
+  !
   CALL i_io_close()
+  !
   ! print clock
   WRITE (stdout, '(/,A)', advance='NO') "  PW computation times:"
   CALL print_clock_pw()

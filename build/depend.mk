@@ -1,7 +1,13 @@
+e_scf.o : 
+e_wfc.o : 
 i_const.o : 
-i_initialize.o : i_io.o i_input.o 
 i_input.o : i_var.o i_io.o 
 i_mp.o : i_var.o i_io.o 
+i_setup.o : e_scf.o i_const.o e_wfc.o 
+i_start.o : i_io.o i_input.o 
 i_stop.o : i_io.o 
-i_init_run.o : i_const.o 
-ipad.o : i_var.o i_io.o 
+i_var.o : 
+i_init_run.o : e_scf.o e_wfc.o 
+i_iter.o : i_io.o i_var.o 
+ipad.o : i_var.o 
+i_propagator_CN.o : e_scf.o 

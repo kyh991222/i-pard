@@ -1,25 +1,22 @@
 !> @brief This file is main program of the ipad code.
 !> @file ipad.f90
 !> @author Younghun Kim & Jeongwoo Kim
-!> @date 2025-05-20
+!> @date 2025-05-28
 PROGRAM ipad
-  USE i_io, ONLY: i_write_energy, i_write_wfc
   USE i_var, ONLY: nmax
   IMPLICIT NONE
-  INTEGER::time_step
+  INTEGER::idx_time !< time step index
   !
   CALL i_environment("ipad", "Younghun Kim & Jeongwoo Kim")
   CALL i_initialize()
   !
   CALL i_init_run()
-  time_iter: DO time_step = 1, nmax
+  iter_time: DO idx_time = 1, nmax
+    CALL i_iter_start(idx_time)
     CALL i_propagation()
-
-    CALL i_write_energy()
-    CALL i_write_wfc()
-
-    CALL i_check_if_stop()
-  END DO time_iter
+    CALL i_iter_end()
+  END DO iter_time
   !
   ! CALL i_finalize("ipad")
+  WRITE (*, *) "Compiled on: ", __DATE__, ' ', __TIME__
 END PROGRAM ipad

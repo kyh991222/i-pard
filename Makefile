@@ -8,7 +8,7 @@ default: all
 all:
 	@$(call color_echo, Building all...)
 	- ( $(MAKE) _all_sub )
-_all_sub:depend ipad.x pp install
+_all_sub:depend ipad.x pp
 depend:
 	@$(call color_echo, Generating dependencies...)
 	- (makedepf90 src/**/*.f90 -b='' -nosrc >build/depend.mk)
@@ -23,8 +23,9 @@ qedeps:
 	@$(call build)
 install:
 	@$(call color_echo, Installing ipad.x)
-	- ( mkdir -p ./bin; cd ./bin; ln -f ../build/ipad.x . )
+	- ( mkdir -p ./bin; cd ./bin; ln -fs ../build/ipad.x . )
 	- ( cd $(TOPDIR)/bin; ln -fs ../ipad/bin/ipad.x . )
 clean:
 	@$(call color_echo, Cleaning up...)
+	- ( /bin/rm $(shell find -name "*.i90"))
 	@$(call build)

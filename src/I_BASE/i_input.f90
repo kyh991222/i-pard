@@ -1,30 +1,32 @@
-!> @brief TODO
 MODULE i_input
   USE kinds, ONLY: DP
   USE io_global, ONLY: ionode, stdout
   !
   USE io_files, ONLY: prefix
   USE i_io, ONLY: energy_step, wfc_step
-  USE i_var, ONLY: nmax
+  USE i_var, ONLY: dt, nmax
   IMPLICIT NONE
-
-  !... CONTROL variables
-  CHARACTER(LEN=256) :: outdir
-  REAL(DP)::dt
-
-  !
   PRIVATE
-  PUBLIC::i_read_input
-  !... Error handling
-  LOGICAL::ierr
+
   INTERFACE i_read_err
     MODULE PROCEDURE i_read_err_int
     MODULE PROCEDURE i_read_err_real
     MODULE PROCEDURE i_read_err_char
     MODULE PROCEDURE i_read_err_logical
   END INTERFACE i_read_err
-CONTAINS
 
+  PUBLIC::i_read_input
+
+  !... Namelist &CONTROL
+  CHARACTER(LEN=256) :: outdir
+  NAMELIST /CONTROL/ prefix, outdir, dt, nmax, energy_step, wfc_step
+
+  ! ... Namelist &IPAD
+
+  !... Error handling
+  LOGICAL::ierr
+
+CONTAINS
   !> @brief Read input data.
   !! See Quantum Espresso files for more details.
   ! Modules/read_input.f90
@@ -57,7 +59,7 @@ CONTAINS
     prefix = 'ipad'
     lscf = .TRUE.
   END SUBROUTINE i_pw_default
-  !> @brief TODO
+  !> TODO
   SUBROUTINE i_td_default()
   END SUBROUTINE i_td_default
 
@@ -74,15 +76,11 @@ CONTAINS
     ios = open_input_file()
     WRITE (stdout, *)
 
-    !... Namelist for input variables
-    NAMELIST /CONTROL/ prefix, outdir, dt, nmax, energy_step, wfc_step
-    ! NAMELIST /IPAD/
-
-    !... Read namelist variables
+    !... Read Namelists
     READ (qestdin, CONTROL, IOSTAT=ios)
     CALL i_check_namelist_read(ios, qestdin, 'CONTROL')
 
-    !... Read Cards from input file
+    !... Read Cards
     ios = close_input_file()
   END SUBROUTINE i_read_variables
 
@@ -98,51 +96,6 @@ CONTAINS
     CALL i_read_err('energy_step must be positive:', energy_step, energy_step <= 0.0_DP)
     CALL i_read_err('wfc_step must be positive:', wfc_step, wfc_step <= 0.0_DP)
   END SUBROUTINE i_iosys
-
-  ! ==================================================
-
-  SUBROUTINE i_setup()
-    USE fft_base, ONLY: dfftp
-    USE klist, ONLY: ngk, nks, nkstot
-    USE gvecs, ONLY: doublegrid
-    USE wvfct, ONLY: npwx, nbnd, wg
-    !
-    USE scf, ONLY: v, vrs, vltot, kedtau
-    USE fixed_occ, ONLY: tfixed_occ, f_inp
-    USE lsda_mod, ONLY: nspin
-    USE noncollin_module, ONLY: npol, noncolin, pointlist, factlist
-    USE ions_base, ONLY: if_pos, nat
-    USE dynamics_module, ONLY: thermostat
-    !
-    ! USE e_wfc, ONLY: e_evc
-    ! ... Quantum Espresso Setup
-    ! compute total local potential (external+scf)
-    CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, &
-                 nspin, doublegrid)
-    ! Occupations (TODO: read occupations)
-    IF (tfixed_occ) THEN
-      IF (nspin == 4) THEN
-        ALLOCATE (f_inp(nbnd, 1))
-      ELSE
-        ALLOCATE (f_inp(nbnd, nspin))
-      END IF
-      f_inp = wg
-    END IF
-    ! Magnetization
-    IF (noncolin .OR. (nspin == 2)) THEN
-      ALLOCATE (pointlist(dfftp%nnr))
-      ALLOCATE (factlist(dfftp%nnr))
-                  !! ALLOCATE(r_loc(nat),m_loc(nspin-1,nat)) !NOT USED
-      CALL make_pointlists()
-    END IF
-    ! Molecular Dynamics
-    thermostat = 'non_controlled'
-    ALLOCATE (if_pos(3, nat))
-    if_pos = 1
-
-    ! ... IPAD Setup
-    ! ALLOCATE (e_evc(npwx*npol, nbnd, nks, 1))
-  END SUBROUTINE i_setup
 
   ! ==================================================
   !> @brief Check if namelist read was successful.

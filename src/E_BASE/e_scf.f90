@@ -1,0 +1,22 @@
+MODULE e_scf
+  USE kinds, ONLY: DP
+  IMPLICIT NONE
+  ! ... charge density
+  REAL(DP), ALLOCATABLE::e_rho_r(:, :, :)
+  !< charge density in r-space. \n
+  !< size (dffts%nnr, nspin, 2) \n
+  !< 1: current time step. \n
+  !< 2: next time step.
+  COMPLEX(DP), ALLOCATABLE::e_rho_g(:, :, :)
+  !< charge density in g-space. \n
+  !< size (ngm, nspin, 2) \n
+  !< 1: current time step. \n
+  !< 2: next time step.
+
+  ! ... potential
+  REAL(DP), ALLOCATABLE::e_vrs(:, :, :)
+  !< tot. pot. in r-space. \n
+  !< size (dffts%nnr, nspin, 2) \n
+  !< 1: current time step. \n
+  !< 2: next time step.
+END MODULE e_scf

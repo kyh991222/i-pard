@@ -1,5 +1,9 @@
 MODULE i_var
+  USE kinds, ONLY: DP
   IMPLICIT NONE
   PUBLIC
-  INTEGER::nmax
+  !... time steps
+  REAL(DP)::dt !< time step in fs
+  REAL(DP)::curtime !< current time in fs
+  INTEGER::nmax !< maximum time steps
 END MODULE i_var

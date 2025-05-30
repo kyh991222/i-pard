@@ -49,6 +49,7 @@ cd ${YOUR_QE_DIR}
 git clone https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
 cd ipad
 make
+make install
 ```
 ### 📦 Submodules
 ```bash
