@@ -17,6 +17,5 @@ PROGRAM ipad
     CALL i_iter_end()
   END DO iter_time
   !
-  ! CALL i_finalize("ipad")
-  WRITE (*, *) "Compiled on: ", __DATE__, ' ', __TIME__
+  CALL i_finalize("ipad")
 END PROGRAM ipad
