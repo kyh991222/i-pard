@@ -9,7 +9,7 @@ SUBROUTINE i_solver(idx_ham, b_rhs, x_lhs)
   !
   CALL start_clock("i_solver")
 
-  ! CALL i_solve_cgs(idx_ham, b_rhs, x_lhs)
+  CALL i_solve_cgs(idx_ham, b_rhs, x_lhs)
 
   CALL stop_clock("i_solver")
 END SUBROUTINE i_solver

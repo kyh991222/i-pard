@@ -11,5 +11,7 @@ SUBROUTINE i_rho_init()
   USE e_wfc, ONLY: e_evc
   USE e_scf, ONLY: e_rho_r, e_rho_g
   IMPLICIT NONE
-  ! CALL e_rho(e_evc(:, :, :, 1), e_rho_r(:, :, 3), e_rho_g(:, :, 3))
+  !
+  e_evc(:, :, :, 2) = e_evc(:, :, :, 1)
+  CALL e_rho(e_evc(:, :, :, 1), e_rho_r(:, :, 1), e_rho_g(:, :, 1))
 END SUBROUTINE i_rho_init
