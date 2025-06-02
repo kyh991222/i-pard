@@ -20,7 +20,7 @@ SUBROUTINE i_propagator_CN()
   USE e_wfc, ONLY: e_evc
   USE e_scf, ONLY: e_vrs
   IMPLICIT NONE
-  LOGICAL::bHam !< flag for Hamiltonian iteration
+  LOGICAL::biter !< flag for Hamiltonian iteration
   INTEGER::idx_ham !< iterative method to solve midpoint
   INTEGER::idx_ks  !< k-point index
   COMPLEX(DP), POINTER::next_evc(:, :, :) !< next wavefunction
@@ -28,11 +28,11 @@ SUBROUTINE i_propagator_CN()
   COMPLEX(DP)::S_evc(npwx*npol, nbnd) ! S |evc>
   COMPLEX(DP)::b_rhs(npwx*npol, nbnd) ! right-hand side for linear system Ax=b
   !
-  bHam = .TRUE.
+  biter = .TRUE.
   idx_ham = 0
   next_evc => e_evc(:, :, :, 2)
   !
-  DO WHILE (bHam)
+  DO WHILE (biter)
     idx_ham = idx_ham + 1
 
     ! midpoint Hamiltonian
@@ -71,6 +71,6 @@ SUBROUTINE i_propagator_CN()
       CALL i_solver(idx_ham, b_rhs, next_evc)
       CALL deallocate_bec_type(becp)
     END DO
-    bHam = .FALSE.
+    biter = .FALSE.
   END DO
 END SUBROUTINE i_propagator_CN
