@@ -16,8 +16,8 @@
 ✔️ Clean, readable, and maintainable codebase  
 ✔️ Various Time-Integration Schemes  
 ✔️ Various Linear Solvers  
-✔️ Plane-Wave basis sets
-✔️ Dependence on Quantum Espresso
+✔️ Plane-Wave basis sets  
+✔️ Dependence on Quantum Espresso  
 ✔️ Support for MPI parallelization
 
 ---
