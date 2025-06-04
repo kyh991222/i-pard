@@ -7,7 +7,7 @@ SUBROUTINE i_setup()
   USE scf, ONLY: v, vrs, vltot, kedtau
   USE fixed_occ, ONLY: tfixed_occ, f_inp
   USE lsda_mod, ONLY: nspin
-  USE noncollin_module, ONLY: npol, noncolin, pointlist, factlist
+  USE noncollin_module, ONLY: npol
   USE ions_base, ONLY: if_pos, nat
   USE dynamics_module, ONLY: thermostat
   !

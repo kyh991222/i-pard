@@ -3,9 +3,9 @@ MODULE e_scf
   IMPLICIT NONE
   ! ... charge density
   REAL(DP)::e_charge
-  REAL(DP), ALLOCATABLE::e_rho_r(:, :, :)
+  REAL(DP), ALLOCATABLE, TARGET::e_rho_r(:, :, :)
   !< charge density in r-space. \n
-  !< size (dffts%nnr, nspin, 2) \n
+  !< size (dfftp%nnr, nspin, 2) \n
   !< 1: current time step. \n
   !< 2: next time step.
   COMPLEX(DP), ALLOCATABLE::e_rho_g(:, :, :)
@@ -17,7 +17,7 @@ MODULE e_scf
   ! ... potential
   REAL(DP), ALLOCATABLE::e_vrs(:, :, :)
   !< tot. pot. in R-space. \n
-  !< size (dffts%nnr, nspin, 2) \n
+  !< size (dfftp%nnr, nspin, 2) \n
   !< 1: current time step. \n
   !< 2: next time step.
 END MODULE e_scf

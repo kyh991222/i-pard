@@ -1,6 +1,9 @@
+e_etot.o : e_scf.o i_const.o 
 e_h_psi.o : 
 e_rho.o : e_scf.o i_const.o 
 e_scf.o : 
+e_set_rho.o : 
+e_update_rho.o : e_scf.o i_const.o 
 e_v_of_rho.o : 
 e_wfc.o : 
 i_const.o : 
@@ -14,5 +17,5 @@ i_init_run.o : e_scf.o e_wfc.o
 i_iter.o : i_io.o i_var.o 
 ipad.o : i_var.o 
 i_propagator_CN.o : e_scf.o e_wfc.o i_var.o i_const.o 
-i_solver_cgs.o : 
+i_solver_cgs.o : i_var.o i_const.o 
 i_solver.o : 
