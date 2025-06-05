@@ -2,6 +2,7 @@
   "folders": [
     {
       "path": ".",
+      "name": "main"
     },
     {
       "path": "test"
@@ -44,22 +45,22 @@
       "nofpp_comments",
       "-D__DFTI", // Descrete Fourier Transformation Interface
       "-D__MPI", // MPI
-      // ... positions of source file
-      "-I/home/yhkim/qe/qe-7.3.1/external/devxlib/src",
-      "-I/home/yhkim/qe/qe-7.3.1//include",
-      "-I/opt/intel/oneapi/mkl/2021.3.0/include",
-      "-I/home/yhkim/qe/qe-7.3.1//upflib",
-      "-I/home/yhkim/qe/qe-7.3.1//XClib",
-      "-I/home/yhkim/qe/qe-7.3.1//Modules",
-      "-I/home/yhkim/qe/qe-7.3.1//FFTXlib/src",
-      "-I/home/yhkim/qe/qe-7.3.1//LAXlib",
-      "-I/home/yhkim/qe/qe-7.3.1//UtilXlib",
-      "-I/home/yhkim/qe/qe-7.3.1//MBD",
-      "-I/home/yhkim/qe/qe-7.3.1//KS_Solvers",
-      "-I/home/yhkim/qe/qe-7.3.1/PW/src/",
-      "-I/home/yhkim/qe/qe-7.3.1//dft-d3/",
-      "-I/home/yhkim/qe/qe-7.3.1/qe-tddft/build",
-      "-I../../build",
+    ],
+    "fortran.linter.includePaths": [
+      "${workspaceFolder:main}/../external/devxlib/src",
+      "${workspaceFolder:main}/../include",
+      "${workspaceFolder:main}/../upflib",
+      "${workspaceFolder:main}/../XClib",
+      "${workspaceFolder:main}/../Modules",
+      "${workspaceFolder:main}/../FFTXlib/src",
+      "${workspaceFolder:main}/../LAXlib",
+      "${workspaceFolder:main}/../UtilXlib",
+      "${workspaceFolder:main}/../MBD",
+      "${workspaceFolder:main}/../KS_Solvers",
+      "${workspaceFolder:main}/../PW/src/",
+      "${workspaceFolder:main}/../dft-d3/",
+      "/home/yhkim/qe/qe-7.3.1/qe-tddft/build",
+      "${workspaceFolder:main}/build",
     ],
   }
 }
