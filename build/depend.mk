@@ -1,6 +1,5 @@
 e_etot.o : e_scf.o i_const.o 
 e_h_psi.o : 
-e_rho.o : e_scf.o i_const.o 
 e_scf.o : 
 e_set_rho.o : 
 e_update_rho.o : e_scf.o i_const.o 
