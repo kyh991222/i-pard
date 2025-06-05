@@ -2,7 +2,6 @@
   "folders": [
     {
       "path": ".",
-      "name": "main"
     },
     {
       "path": "test"
@@ -47,19 +46,19 @@
       "-D__MPI", // MPI
     ],
     "fortran.linter.includePaths": [
-      "${workspaceFolder:main}/../external/devxlib/src",
-      "${workspaceFolder:main}/../include",
-      "${workspaceFolder:main}/../upflib",
-      "${workspaceFolder:main}/../XClib",
-      "${workspaceFolder:main}/../Modules",
-      "${workspaceFolder:main}/../FFTXlib/src",
-      "${workspaceFolder:main}/../LAXlib",
-      "${workspaceFolder:main}/../UtilXlib",
-      "${workspaceFolder:main}/../MBD",
-      "${workspaceFolder:main}/../KS_Solvers",
-      "${workspaceFolder:main}/../PW/src/",
-      "${workspaceFolder:main}/../dft-d3/",
-      "${workspaceFolder:main}/build",
+      "${workspaceFolder:ipad}/../external/devxlib/src",
+      "${workspaceFolder:ipad}/../include",
+      "${workspaceFolder:ipad}/../upflib",
+      "${workspaceFolder:ipad}/../XClib",
+      "${workspaceFolder:ipad}/../Modules",
+      "${workspaceFolder:ipad}/../FFTXlib/src",
+      "${workspaceFolder:ipad}/../LAXlib",
+      "${workspaceFolder:ipad}/../UtilXlib",
+      "${workspaceFolder:ipad}/../MBD",
+      "${workspaceFolder:ipad}/../KS_Solvers",
+      "${workspaceFolder:ipad}/../PW/src/",
+      "${workspaceFolder:ipad}/../dft-d3/",
+      "${workspaceFolder:ipad}/build",
     ],
   }
 }
