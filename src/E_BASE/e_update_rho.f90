@@ -42,16 +42,16 @@ SUBROUTINE e_update_rho(e_evc, e_rho_r, e_rho_g)
     DO ibnd = 1, nbnd
       IF (wg(ibnd, idx_ks) == 0.D0) CYCLE
       ! ... FFT from G-space to R-space
-      psic(1:dffts%nnr) = ZERO_DCMPLX
+      psic(:) = ZERO_DCMPLX
       psic(dffts%nl(igk_k(1:npw, idx_ks))) = e_evc(1:npw, ibnd, idx_ks)
       CALL invfft('Wave', psic, dffts)
       ! ... charge density: rho = |psi|^2
-      grids(1:dffts%nnr) = grids(1:dffts%nnr) &
-                           + DBLE(psic(1:dffts%nnr) &
-                                  *CONJG(psic(1:dffts%nnr)))*wg(ibnd, idx_ks)
+      grids(:) = grids(:) &
+                 + DBLE(psic(:) &
+                        *CONJG(psic(:)))*wg(ibnd, idx_ks)
     END DO
     CALL fft_interpolate(dffts, grids, dfftp, gridd)
-    e_rho_r(1:dfftp%nnr, ispin) = e_rho_r(1:dfftp%nnr, ispin) + gridd(1:dfftp%nnr)
+    e_rho_r(:, ispin) = e_rho_r(:, ispin) + gridd(:)
   END DO
   CALL mp_sum(e_rho_r, inter_pool_comm)
 
@@ -59,9 +59,9 @@ SUBROUTINE e_update_rho(e_evc, e_rho_r, e_rho_g)
   ! ... convert to G-space
   DO ispin = 1, nspin
     psic(:) = 0.D0
-    psic(1:dfftp%nnr) = DCMPLX(e_rho_r(1:dfftp%nnr, ispin), 0.D0)
+    psic(:) = DCMPLX(e_rho_r(:, ispin), 0.D0)
     CALL fwfft('Rho', psic, dfftp)
-    e_rho_g(1:ngm, ispin) = psic(dfftp%nl(1:ngm))
+    e_rho_g(:, ispin) = psic(dfftp%nl(:))
   END DO
 
   CALL e_set_rho(e_rho_r, e_rho_g)
@@ -76,7 +76,7 @@ SUBROUTINE e_update_rho(e_evc, e_rho_r, e_rho_g)
   vrs = 0.0D0
   CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin, doublegrid)
   e_vrs(:, :, 2) = 0.0D0
-  e_vrs(1:dffts%nnr, 1:nspin, 2) = vrs(1:dffts%nnr, 1:nspin)
+  e_vrs(:, 1:nspin, 2) = vrs(:, 1:nspin)
   RETURN
 END SUBROUTINE e_update_rho
 

@@ -1,5 +1,5 @@
 SUBROUTINE i_setup()
-  USE fft_base, ONLY: dfftp
+  USE fft_base, ONLY: dfftp, dffts
   USE klist, ONLY: ngk, nks, nkstot
   USE gvecs, ONLY: doublegrid
   USE wvfct, ONLY: npwx, nbnd, wg
@@ -54,7 +54,7 @@ CONTAINS
     ALLOCATE (e_evc(npwx*npol, nbnd, nks, 1))
     ALLOCATE (e_rho_r(dfftp%nnr, nspin, 2))
     ALLOCATE (e_rho_g(ngm, nspin, 2))
-    ALLOCATE (e_vrs(dfftp%nnr, nspin, 2))
+    ALLOCATE (e_vrs(dffts%nnr, nspin, 2))
 
     iunwfc = find_free_unit()
     CALL diropn(iunwfc, 'wfc', 2*nwordwfc, exst, tmp_dir)
