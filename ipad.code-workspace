@@ -59,7 +59,6 @@
       "${workspaceFolder:main}/../KS_Solvers",
       "${workspaceFolder:main}/../PW/src/",
       "${workspaceFolder:main}/../dft-d3/",
-      "/home/yhkim/qe/qe-7.3.1/qe-tddft/build",
       "${workspaceFolder:main}/build",
     ],
   }
