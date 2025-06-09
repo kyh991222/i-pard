@@ -21,7 +21,7 @@ SUBROUTINE e_update_rho(e_evc, e_rho_r, e_rho_g)
   USE noncollin_module, ONLY: npol
   !
   USE i_const, ONLY: ZERO_DCMPLX
-  USE e_scf, ONLY: e_charge, e_vrs
+  USE e_scf, ONLY: e_charge, e_new_vrs
   IMPLICIT NONE
   COMPLEX(DP), INTENT(IN)::e_evc(npwx*npol, nbnd, nks)
   REAL(DP), INTENT(INOUT)::e_rho_r(dfftp%nnr, nspin)
@@ -75,7 +75,7 @@ SUBROUTINE e_update_rho(e_evc, e_rho_r, e_rho_g)
   ! ... Compute total local potential
   vrs = 0.0D0
   CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin, doublegrid)
-  e_vrs(:, :, 2) = vrs(:, :)
+  e_new_vrs(:, :) = vrs(:, :)
   RETURN
 END SUBROUTINE e_update_rho
 

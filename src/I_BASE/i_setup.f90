@@ -11,7 +11,7 @@ SUBROUTINE i_setup()
   USE ions_base, ONLY: if_pos, nat
   USE dynamics_module, ONLY: thermostat
   !
-  USE e_wfc, ONLY: e_cur_evc, e_next_evc
+  USE e_scf, ONLY: e_old_evc, e_new_evc
   !
   CALL i_setup_pw()
   CALL i_setup_ipad()
@@ -44,27 +44,32 @@ CONTAINS
     USE klist, ONLY: nks
     USE gvect, ONLY: ngm
     USE wavefunctions, ONLY: evc
-    USE e_scf, ONLY: e_rho_r, e_rho_g, e_vrs
+    USE e_scf, ONLY: e_old_rho_r, e_new_rho_r, &
+                     e_old_rho_g, e_new_rho_g, &
+                     e_old_vrs, e_new_vrs
     IMPLICIT NONE
     INTEGER, EXTERNAL:: find_free_unit
     INTEGER::ik
     LOGICAL::exst
     !
-    ALLOCATE (e_cur_evc(npwx*npol, nbnd, nks))
-    ALLOCATE (e_next_evc(npwx*npol, nbnd, nks))
-    ALLOCATE (e_rho_r(dfftp%nnr, nspin, 2))
-    ALLOCATE (e_rho_g(ngm, nspin, 2))
-    ALLOCATE (e_vrs(dffts%nnr, nspin, 2))
+    ALLOCATE (e_new_evc(npwx*npol, nbnd, nks))
+    ALLOCATE (e_old_evc(npwx*npol, nbnd, nks))
+    ALLOCATE (e_new_rho_r(dfftp%nnr, nspin))
+    ALLOCATE (e_old_rho_r(dfftp%nnr, nspin))
+    ALLOCATE (e_new_rho_g(ngm, nspin))
+    ALLOCATE (e_old_rho_g(ngm, nspin))
+    ALLOCATE (e_new_vrs(dffts%nnr, nspin))
+    ALLOCATE (e_old_vrs(dffts%nnr, nspin))
 
     iunwfc = find_free_unit()
     CALL diropn(iunwfc, 'wfc', 2*nwordwfc, exst, tmp_dir)
-    e_cur_evc(:, :, :) = ZERO_DCMPLX
-    e_next_evc(:, :, :) = ZERO_DCMPLX
+    e_old_evc(:, :, :) = ZERO_DCMPLX
+    e_new_evc(:, :, :) = ZERO_DCMPLX
     ! Calculated wavefunctions read from file
     ! Ref) PW/src/c_bands.f90
     DO ik = 1, nks
       CALL get_buffer(evc, nwordwfc, iunwfc, ik)
-      e_cur_evc(:, :, ik) = evc(:, :)
+      e_old_evc(:, :, ik) = evc(:, :)
     END DO
 
   END SUBROUTINE i_setup_ipad
