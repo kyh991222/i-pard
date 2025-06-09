@@ -10,6 +10,7 @@
       "program": "${workspaceFolder:ipad}/debug/ipad.x",
       "args": [
         "<${workspaceFolder:test}/debug_test/ipad.in",
+        "|& tee ${workspaceFolder:test}/debug_test/ipad.out",
       ],
       "preLaunchTask": "ready debug",
       "stopAtEntry": false,
