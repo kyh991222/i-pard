@@ -28,8 +28,8 @@ SUBROUTINE e_etot(evc)
   COMPLEX(DP), INTENT(IN)::evc(npwx*npol, nbnd, nks)
   REAL(DP), EXTERNAL::ewald
   INTEGER::ibnd, ipw, ispin, iir
-  REAL(DP)::Energy
-  REAL(DP)::epot
+  REAL(DP)::Energy !< Energy of the electrons
+  REAL(DP)::epot   !< Potential energy of the electrons
   REAL(DP)::h_tmp
   REAL(DP)::s_tmp
   COMPLEX(DP)::h_evc(npwx*npol, nbnd)
@@ -83,7 +83,7 @@ SUBROUTINE e_etot(evc)
   END DO
   CALL mp_sum(Energy, inter_pool_comm)
 
-  ! E_pot = int {V*rho}d^3r
+  ! ... E_pot = int {V*rho}d^3r
   DO ispin = 1, nspin
     DO iir = 1, dfftp%nnr
       epot = epot + v%of_r(iir, ispin)*rho%of_r(iir, ispin)
@@ -93,18 +93,19 @@ SUBROUTINE e_etot(evc)
   epot = epot/(dfftp%nr1*dfftp%nr2*dfftp%nr3)*omega
   CALL mp_sum(epot, intra_bgrp_comm)
 
-  IF (okpaw) Energy = Energy - SUM(ddd_paw(:, :, :)*rho%bec(:, :, :))
-  Energy = Energy - epot
-
+  ! ... ewald energy
   ewld = ewald(alat, nat, nsp, ityp, zv, at, bg, tau, &
                omega, g, gg, ngm, gcutm, gstart, gamma_only, strf)
 
+  ! ... total energy
+  Energy = Energy - epot
+  IF (okpaw) Energy = Energy - SUM(ddd_paw(:, :, :)*rho%bec(:, :, :))
   etot = Energy + ewld + etxc + ehart + etotefield
-
   IF (okpaw) etot = etot + epaw
+
   !
   WRITE (stdout, *)
-  WRITE (stdout, '("          charge :",F)') e_charge
-  WRITE (stdout, '("     Total energy:",F)') etot
+  WRITE (stdout, '("     charge      :",F18.10)') e_charge
+  WRITE (stdout, '("     Total energy:",F18.10," Ry")') etot
   CALL deallocate_bec_type(becp)
 END SUBROUTINE e_etot
