@@ -75,8 +75,7 @@ SUBROUTINE e_update_rho(e_evc, e_rho_r, e_rho_g)
   ! ... Compute total local potential
   vrs = 0.0D0
   CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin, doublegrid)
-  e_vrs(:, :, 2) = 0.0D0
-  e_vrs(:, 1:nspin, 2) = vrs(:, 1:nspin)
+  e_vrs(:, :, 2) = vrs(:, :)
   RETURN
 END SUBROUTINE e_update_rho
 

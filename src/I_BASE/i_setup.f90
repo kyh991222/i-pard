@@ -11,7 +11,7 @@ SUBROUTINE i_setup()
   USE ions_base, ONLY: if_pos, nat
   USE dynamics_module, ONLY: thermostat
   !
-  USE e_wfc, ONLY: e_evc
+  USE e_wfc, ONLY: e_cur_evc, e_next_evc
   !
   CALL i_setup_pw()
   CALL i_setup_ipad()
@@ -44,27 +44,27 @@ CONTAINS
     USE klist, ONLY: nks
     USE gvect, ONLY: ngm
     USE wavefunctions, ONLY: evc
-    USE e_wfc, ONLY: e_evc
     USE e_scf, ONLY: e_rho_r, e_rho_g, e_vrs
     IMPLICIT NONE
     INTEGER, EXTERNAL:: find_free_unit
     INTEGER::ik
     LOGICAL::exst
     !
-    ALLOCATE (e_evc(npwx*npol, nbnd, nks, 2))
+    ALLOCATE (e_cur_evc(npwx*npol, nbnd, nks))
+    ALLOCATE (e_next_evc(npwx*npol, nbnd, nks))
     ALLOCATE (e_rho_r(dfftp%nnr, nspin, 2))
     ALLOCATE (e_rho_g(ngm, nspin, 2))
     ALLOCATE (e_vrs(dffts%nnr, nspin, 2))
 
     iunwfc = find_free_unit()
     CALL diropn(iunwfc, 'wfc', 2*nwordwfc, exst, tmp_dir)
-    evc(:, :) = ZERO_DCMPLX
-    e_evc(:, :, :, :) = ZERO_DCMPLX
+    e_cur_evc(:, :, :) = ZERO_DCMPLX
+    e_next_evc(:, :, :) = ZERO_DCMPLX
     ! Calculated wavefunctions read from file
     ! Ref) PW/src/c_bands.f90
     DO ik = 1, nks
       CALL get_buffer(evc, nwordwfc, iunwfc, ik)
-      e_evc(:, :, ik, 1) = evc(:, :)
+      e_cur_evc(:, :, ik) = evc(:, :)
     END DO
 
   END SUBROUTINE i_setup_ipad
