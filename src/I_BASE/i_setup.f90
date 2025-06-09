@@ -51,7 +51,7 @@ CONTAINS
     INTEGER::ik
     LOGICAL::exst
     !
-    ALLOCATE (e_evc(npwx*npol, nbnd, nks, 1))
+    ALLOCATE (e_evc(npwx*npol, nbnd, nks, 2))
     ALLOCATE (e_rho_r(dfftp%nnr, nspin, 2))
     ALLOCATE (e_rho_g(ngm, nspin, 2))
     ALLOCATE (e_vrs(dffts%nnr, nspin, 2))
