@@ -1,5 +1,5 @@
 !> Update rho and potentials
-SUBROUTINE e_update_rho(e_evc, e_rho_r, e_rho_g)
+SUBROUTINE e_update_rho()
   USE kinds, ONLY: DP
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: inter_pool_comm
@@ -21,29 +21,26 @@ SUBROUTINE e_update_rho(e_evc, e_rho_r, e_rho_g)
   USE noncollin_module, ONLY: npol
   !
   USE i_const, ONLY: ZERO_DCMPLX
-  USE e_scf, ONLY: e_charge, e_new_vrs
+  USE e_scf, ONLY: e_charge, e_new_evc, e_new_rho_r, e_new_rho_g, e_new_vrs
   IMPLICIT NONE
-  COMPLEX(DP), INTENT(IN)::e_evc(npwx*npol, nbnd, nks)
-  REAL(DP), INTENT(INOUT)::e_rho_r(dfftp%nnr, nspin)
-  COMPLEX(DP), INTENT(OUT)::e_rho_g(ngm, nspin)
   INTEGER::idx_ks, ibnd, ispin
   REAL(DP)::grids(dffts%nnr)
   REAL(DP)::gridd(dfftp%nnr)
   !
   ! ... Build rho
   ispin = 1
-  e_rho_r(:, :) = 0.D0
-  e_rho_g(:, :) = ZERO_DCMPLX
+  e_new_rho_r(:, :) = 0.D0
   DO idx_ks = 1, nks
     npw = ngk(idx_ks)
     IF (lsda) ispin = isk(idx_ks)
+    !
     grids(:) = 0.D0
     gridd(:) = 0.D0
     DO ibnd = 1, nbnd
       IF (wg(ibnd, idx_ks) == 0.D0) CYCLE
       ! ... FFT from G-space to R-space
       psic(:) = ZERO_DCMPLX
-      psic(dffts%nl(igk_k(1:npw, idx_ks))) = e_evc(1:npw, ibnd, idx_ks)
+      psic(dffts%nl(igk_k(1:npw, idx_ks))) = e_new_evc(1:npw, ibnd, idx_ks)
       CALL invfft('Wave', psic, dffts)
       ! ... charge density: rho = |psi|^2
       grids(:) = grids(:) &
@@ -51,20 +48,21 @@ SUBROUTINE e_update_rho(e_evc, e_rho_r, e_rho_g)
                         *CONJG(psic(:)))*wg(ibnd, idx_ks)
     END DO
     CALL fft_interpolate(dffts, grids, dfftp, gridd)
-    e_rho_r(:, ispin) = e_rho_r(:, ispin) + gridd(:)
+    !
+    e_new_rho_r(:, ispin) = e_new_rho_r(:, ispin) + gridd(:)
   END DO
-  CALL mp_sum(e_rho_r, inter_pool_comm)
+  CALL mp_sum(e_new_rho_r, inter_pool_comm)
 
-  e_rho_r(:, :) = e_rho_r(:, :)/omega
+  e_new_rho_r(:, :) = e_new_rho_r(:, :)/omega
   ! ... convert to G-space
   DO ispin = 1, nspin
     psic(:) = 0.D0
-    psic(:) = DCMPLX(e_rho_r(:, ispin), 0.D0)
+    psic(:) = DCMPLX(e_new_rho_r(:, ispin), 0.D0)
     CALL fwfft('Rho', psic, dfftp)
-    e_rho_g(:, ispin) = psic(dfftp%nl(:))
+    e_new_rho_g(:, ispin) = psic(dfftp%nl(:))
   END DO
 
-  CALL e_set_rho(e_rho_r, e_rho_g)
+  CALL e_set_rho(e_new_rho_r, e_new_rho_g)
 
   ! ... Compute Hartree and XC contribution of charge density
   e_charge = 0.D0
@@ -73,9 +71,8 @@ SUBROUTINE e_update_rho(e_evc, e_rho_r, e_rho_g)
   vnew%of_r(:, :) = v%of_r(:, :) - vnew%of_r(:, :)
 
   ! ... Compute total local potential
-  vrs = 0.0D0
   CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin, doublegrid)
-  e_new_vrs(:, :) = vrs(:, :)
+  e_new_vrs = vrs
   RETURN
 END SUBROUTINE e_update_rho
 
