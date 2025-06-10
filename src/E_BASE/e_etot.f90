@@ -1,4 +1,4 @@
-SUBROUTINE e_etot(evc)
+SUBROUTINE e_etot(e_evc)
   USE kinds, ONLY: DP
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: intra_bgrp_comm, inter_pool_comm
@@ -25,7 +25,7 @@ SUBROUTINE e_etot(evc)
   USE i_const, ONLY: ZERO_DCMPLX
   USE e_scf, ONLY: e_charge
   IMPLICIT NONE
-  COMPLEX(DP), INTENT(IN)::evc(npwx*npol, nbnd, nks)
+  COMPLEX(DP), INTENT(IN)::e_evc(npwx*npol, nbnd, nks)
   REAL(DP), EXTERNAL::ewald
   INTEGER::ibnd, ipw, ispin, iir
   REAL(DP)::Energy !< Energy of the electrons
@@ -47,11 +47,11 @@ SUBROUTINE e_etot(evc)
 
     ! ... eigenvalue energy
     h_evc(:, :) = ZERO_DCMPLX
-    CALL e_h_psi(nbnd, evc(:, :, current_k), h_evc(:, :))
+    CALL e_h_psi(nbnd, e_evc(:, :, current_k), h_evc(:, :))
 
     IF (okvan) THEN
       s_evc(:, :) = ZERO_DCMPLX
-      CALL s_psi(npwx, npw, nbnd, evc(:, :, current_k), s_evc(:, :))
+      CALL s_psi(npwx, npw, nbnd, e_evc(:, :, current_k), s_evc(:, :))
     END IF
 
     DO ibnd = 1, nbnd
@@ -59,14 +59,14 @@ SUBROUTINE e_etot(evc)
       IF (okvan) s_tmp = 0.0D0
 
       DO ipw = 1, npw
-        h_tmp = h_tmp + DBLE(CONJG(evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
-        IF (okvan) s_tmp = s_tmp + DBLE(CONJG(evc(ipw, ibnd, current_k))*s_evc(ipw, ibnd))
+        h_tmp = h_tmp + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
+        IF (okvan) s_tmp = s_tmp + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*s_evc(ipw, ibnd))
       END DO
 
       IF (noncolin) THEN
         DO ipw = npwx + 1, npwx + npw
-          h_tmp = h_tmp + DBLE(CONJG(evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
-          IF (okvan) s_tmp = s_tmp + DBLE(CONJG(evc(ipw, ibnd, current_k))*s_evc(ipw, ibnd))
+          h_tmp = h_tmp + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
+          IF (okvan) s_tmp = s_tmp + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*s_evc(ipw, ibnd))
         END DO
       END IF
 
