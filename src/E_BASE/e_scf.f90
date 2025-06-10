@@ -12,16 +12,16 @@ MODULE e_scf
   ! ... charge density
   REAL(DP)::e_charge
   REAL(DP), ALLOCATABLE::e_old_rho_r(:, :)
-  !< old (current time step) charge density in r-space. \n
+  !< old (previous hamiltonian step) charge density in r-space. \n
   !< size (dfftp%nnr, nspin)
   REAL(DP), ALLOCATABLE::e_new_rho_r(:, :)
-  !< new (next time step) charge density in r-space. \n
+  !< new (current hamiltonian step) charge density in r-space. \n
   !< size (dfftp%nnr, nspin)
   COMPLEX(DP), ALLOCATABLE::e_old_rho_g(:, :)
-  !< old (current time step) charge density in g-space. \n
+  !< old (previous hamiltonian step) charge density in g-space. \n
   !< size (ngm, nspin)
   COMPLEX(DP), ALLOCATABLE::e_new_rho_g(:, :)
-  !< new (next time step) charge density in g-space. \n
+  !< new (current hamiltonian step) charge density in g-space. \n
   !< size (ngm, nspin)
 
   ! ... potential
