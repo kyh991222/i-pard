@@ -30,12 +30,13 @@ SUBROUTINE e_etot(e_evc)
   INTEGER::ibnd, ipw, ispin, iir
   REAL(DP)::Energy !< Energy of the electrons
   REAL(DP)::epot   !< Potential energy of the electrons
-  REAL(DP)::h_tmp
-  REAL(DP)::s_tmp
-  COMPLEX(DP)::h_evc(npwx*npol, nbnd)
-  COMPLEX(DP)::s_evc(npwx*npol, nbnd)
+  REAL(DP)::h_sum
+  REAL(DP)::s_sum
+  COMPLEX(DP)::H_evc(npwx*npol, nbnd)
+  COMPLEX(DP)::S_evc(npwx*npol, nbnd)
   !
   CALL allocate_bec_type(nkb, nbnd, becp, intra_bgrp_comm)
+  Energy = 0.0_DP
   DO current_k = 1, nks
     npw = ngk(current_k)
     current_spin = isk(current_k)
@@ -55,26 +56,26 @@ SUBROUTINE e_etot(e_evc)
     END IF
 
     DO ibnd = 1, nbnd
-      h_tmp = 0.0D0
-      IF (okvan) s_tmp = 0.0D0
+      h_sum = 0.0D0
+      IF (okvan) s_sum = 0.0D0
 
       DO ipw = 1, npw
-        h_tmp = h_tmp + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
-        IF (okvan) s_tmp = s_tmp + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*s_evc(ipw, ibnd))
+        h_sum = h_sum + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
+        IF (okvan) s_sum = s_sum + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*s_evc(ipw, ibnd))
       END DO
 
       IF (noncolin) THEN
         DO ipw = npwx + 1, npwx + npw
-          h_tmp = h_tmp + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
-          IF (okvan) s_tmp = s_tmp + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*s_evc(ipw, ibnd))
+          h_sum = h_sum + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
+          IF (okvan) s_sum = s_sum + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*s_evc(ipw, ibnd))
         END DO
       END IF
 
-      CALL mp_sum(h_tmp, intra_bgrp_comm)
-      IF (okvan) CALL mp_sum(s_tmp, intra_bgrp_comm)
+      CALL mp_sum(h_sum, intra_bgrp_comm)
+      IF (okvan) CALL mp_sum(s_sum, intra_bgrp_comm)
 
-      IF (okvan) eigen(ibnd, current_k) = h_tmp/s_tmp
-      IF (.NOT. okvan) eigen(ibnd, current_k) = h_tmp
+      IF (okvan) eigen(ibnd, current_k) = h_sum/s_sum
+      IF (.NOT. okvan) eigen(ibnd, current_k) = h_sum
     END DO
 
     DO ibnd = 1, nbnd
@@ -84,6 +85,7 @@ SUBROUTINE e_etot(e_evc)
   CALL mp_sum(Energy, inter_pool_comm)
 
   ! ... E_pot = int {V*rho}d^3r
+  epot = 0.0_DP
   DO ispin = 1, nspin
     DO iir = 1, dfftp%nnr
       epot = epot + v%of_r(iir, ispin)*rho%of_r(iir, ispin)
