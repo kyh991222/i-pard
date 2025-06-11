@@ -1,4 +1,4 @@
-!> TODO
+!> TODO: stop condition
 SUBROUTINE i_check_if_stop()
   IMPLICIT NONE
 END SUBROUTINE i_check_if_stop

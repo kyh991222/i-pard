@@ -8,17 +8,17 @@ MODULE i_io
   PUBLIC::i_io_open, i_io_close
   PUBLIC::i_write_energy, i_write_wfc
 CONTAINS
-  !> TODO
+  !> TODO: IO files.
   SUBROUTINE i_io_open()
   END SUBROUTINE i_io_open
-  !> TODO
+  !
   SUBROUTINE i_io_close()
   END SUBROUTINE i_io_close
   ! ==============================
-  !> TODO
+  !> TODO: energy output
   SUBROUTINE i_write_energy()
   END SUBROUTINE i_write_energy
-  !> TODO
+  !> TODO: wavefunction output
   SUBROUTINE i_write_wfc()
   END SUBROUTINE i_write_wfc
 END MODULE i_io
