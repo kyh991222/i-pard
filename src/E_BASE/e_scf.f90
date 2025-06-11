@@ -31,10 +31,10 @@ MODULE e_scf
   !< size (ngm, nspin)
 
   ! ... potential
-  REAL(DP), ALLOCATABLE::e_old_vrs(:, :)
-  !< old (current time step) tot. pot. in R-space. \n
+  REAL(DP), ALLOCATABLE::e_curr_vrs(:, :)
+  !< current (time step) tot. pot. in R-space. \n
   !< size (dffts%nnr, nspin)
-  REAL(DP), ALLOCATABLE::e_new_vrs(:, :)
-  !< new (next time step) tot. pot. in R-space. \n
+  REAL(DP), ALLOCATABLE::e_next_vrs(:, :)
+  !< next (time step) tot. pot. in R-space. \n
   !< size (dffts%nnr, nspin)
 END MODULE e_scf

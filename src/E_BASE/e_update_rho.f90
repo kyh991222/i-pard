@@ -21,7 +21,7 @@ SUBROUTINE e_update_rho()
   USE noncollin_module, ONLY: npol
   !
   USE i_const, ONLY: ZERO_DCMPLX
-  USE e_scf, ONLY: e_charge, e_next_evc, e_new_rho_r, e_new_rho_g, e_new_vrs
+  USE e_scf, ONLY: e_charge, e_next_evc, e_new_rho_r, e_new_rho_g, e_next_vrs
   IMPLICIT NONE
   INTEGER::idx_ks, ibnd, ispin
   REAL(DP)::grids(dffts%nnr)
@@ -72,7 +72,6 @@ SUBROUTINE e_update_rho()
 
   ! ... Compute total local potential
   CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin, doublegrid)
-  e_new_vrs = vrs
+  e_next_vrs = vrs
   RETURN
 END SUBROUTINE e_update_rho
-
