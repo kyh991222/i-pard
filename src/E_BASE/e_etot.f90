@@ -11,7 +11,7 @@ SUBROUTINE e_etot(e_evc)
   USE cell_base, ONLY: omega, alat, at, bg
   USE ions_base, ONLY: nat, nsp, ityp, zv, tau
   !
-  USE lsda_mod, ONLY: isk, current_spin, nspin
+  USE lsda_mod, ONLY: isk, current_spin
   USE noncollin_module, ONLY: noncolin, npol
   USE becmod, ONLY: becp, allocate_bec_type, deallocate_bec_type
   USE uspp, ONLY: nkb, vkb, okvan
@@ -43,11 +43,9 @@ SUBROUTINE e_etot(e_evc)
 
     ! ... Kinetic energy
     CALL g2_kin(current_k)
-    vkb(:, :) = ZERO_DCMPLX
     CALL init_us_2(npw, igk_k(1, current_k), xk(:, current_k), vkb)
 
     ! ... eigenvalue energy
-    h_evc(:, :) = ZERO_DCMPLX
     CALL e_h_psi(nbnd, e_evc(:, :, current_k), h_evc(:, :))
 
     IF (okvan) THEN
@@ -56,43 +54,37 @@ SUBROUTINE e_etot(e_evc)
     END IF
 
     DO ibnd = 1, nbnd
-      h_sum = 0.0_DP
-      IF (okvan) s_sum = 0.0_DP
-
-      DO ipw = 1, npw
-        h_sum = h_sum + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
-        IF (okvan) s_sum = s_sum + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*s_evc(ipw, ibnd))
-      END DO
+      h_sum = SUM(DBLE(CONJG(e_evc(1:npw, ibnd, current_k))*h_evc(1:ipw, ibnd)))
+      IF (okvan) s_sum = SUM(DBLE(CONJG(e_evc(1:npw, ibnd, current_k))*s_evc(1:ipw, ibnd)))
 
       IF (noncolin) THEN
-        DO ipw = npwx + 1, npwx + npw
-          h_sum = h_sum + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
-          IF (okvan) s_sum = s_sum + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*s_evc(ipw, ibnd))
-        END DO
+        h_sum = h_sum + &
+                SUM(DBLE( &
+                    CONJG(e_evc(npwx + 1:npwx + npw, ibnd, current_k)) &
+                    *h_evc(npwx + 1:npwx + npw, ibnd)))
+        IF (okvan) s_sum = s_sum + &
+                           SUM(DBLE( &
+                               CONJG(e_evc(npwx + 1:npwx + npw, ibnd, current_k)) &
+                               *s_evc(npwx + 1:npwx + npw, ibnd)))
       END IF
 
       CALL mp_sum(h_sum, intra_bgrp_comm)
-      IF (okvan) CALL mp_sum(s_sum, intra_bgrp_comm)
-
-      IF (okvan) eigen(ibnd, current_k) = h_sum/s_sum
-      IF (.NOT. okvan) eigen(ibnd, current_k) = h_sum
+      IF (okvan) THEN
+        CALL mp_sum(s_sum, intra_bgrp_comm)
+        eigen(ibnd, current_k) = h_sum/s_sum
+      ELSE
+        eigen(ibnd, current_k) = h_sum
+      END IF
     END DO
 
-    DO ibnd = 1, nbnd
-      Energy = Energy + eigen(ibnd, current_k)*wg(ibnd, current_k)
-    END DO
+    Energy = Energy + &
+             SUM(eigen(:, current_k)*wg(:, current_k))
   END DO
   CALL mp_sum(Energy, inter_pool_comm)
 
   ! ... E_pot = int {V*rho}d^3r
-  epot = 0.0_DP
-  DO ispin = 1, nspin
-    DO iir = 1, dfftp%nnr
-      epot = epot + v%of_r(iir, ispin)*rho%of_r(iir, ispin)
-    END DO
-  END DO
-
-  epot = epot/(dfftp%nr1*dfftp%nr2*dfftp%nr3)*omega
+  epot = SUM(v%of_r(:, :)*rho%of_r(:, :)) &
+         *omega/(dfftp%nr1*dfftp%nr2*dfftp%nr3)
   CALL mp_sum(epot, intra_bgrp_comm)
 
   ! ... ewald energy
