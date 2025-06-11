@@ -12,7 +12,7 @@ MODULE i_var
 
   !... propagator iter
   INTEGER::mmax = 20
-  REAL(DP)::eps = 1.D-6 !< thr. for implicit hamiltonian
+  REAL(DP)::eps = 1.E-6_DP !< thr. for implicit hamiltonian
   !... linear solver iter
   INTEGER::lmax = 300
 END MODULE i_var

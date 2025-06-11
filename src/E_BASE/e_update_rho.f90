@@ -29,15 +29,15 @@ SUBROUTINE e_update_rho()
   !
   ! ... Build rho
   ispin = 1
-  e_new_rho_r(:, :) = 0.D0
+  e_new_rho_r(:, :) = 0._DP
   DO idx_ks = 1, nks
     npw = ngk(idx_ks)
     IF (lsda) ispin = isk(idx_ks)
     !
-    grids(:) = 0.D0
-    gridd(:) = 0.D0
+    grids(:) = 0._DP
+    gridd(:) = 0._DP
     DO ibnd = 1, nbnd
-      IF (wg(ibnd, idx_ks) == 0.D0) CYCLE
+      IF (wg(ibnd, idx_ks) == 0._DP) CYCLE
       ! ... FFT from G-space to R-space
       psic(:) = ZERO_DCMPLX
       psic(dffts%nl(igk_k(1:npw, idx_ks))) = e_next_evc(1:npw, ibnd, idx_ks)
@@ -56,8 +56,8 @@ SUBROUTINE e_update_rho()
   e_new_rho_r(:, :) = e_new_rho_r(:, :)/omega
   ! ... convert to G-space
   DO ispin = 1, nspin
-    psic(:) = 0.D0
-    psic(:) = DCMPLX(e_new_rho_r(:, ispin), 0.D0)
+    psic(:) = 0._DP
+    psic(:) = DCMPLX(e_new_rho_r(:, ispin), 0._DP)
     CALL fwfft('Rho', psic, dfftp)
     e_new_rho_g(:, ispin) = psic(dfftp%nl(:))
   END DO
@@ -65,7 +65,7 @@ SUBROUTINE e_update_rho()
   CALL e_set_rho(e_new_rho_r, e_new_rho_g)
 
   ! ... Compute Hartree and XC contribution of charge density
-  e_charge = 0.D0
+  e_charge = 0._DP
   vnew%of_r(:, :) = v%of_r(:, :)
   CALL e_v_of_rho(e_charge)
   vnew%of_r(:, :) = v%of_r(:, :) - vnew%of_r(:, :)

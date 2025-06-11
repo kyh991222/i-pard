@@ -56,8 +56,8 @@ SUBROUTINE e_etot(e_evc)
     END IF
 
     DO ibnd = 1, nbnd
-      h_sum = 0.0D0
-      IF (okvan) s_sum = 0.0D0
+      h_sum = 0.0_DP
+      IF (okvan) s_sum = 0.0_DP
 
       DO ipw = 1, npw
         h_sum = h_sum + DBLE(CONJG(e_evc(ipw, ibnd, current_k))*h_evc(ipw, ibnd))
