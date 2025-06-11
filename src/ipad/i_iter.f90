@@ -1,10 +1,9 @@
-SUBROUTINE i_iter_start(iter_time)
-  USE i_var, ONLY: dt, curtime
+SUBROUTINE i_iter_start()
+  USE i_var, ONLY: dt, idx_time, curtime
   USE e_scf, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
                    e_curr_vrs, e_next_vrs
   IMPLICIT NONE
-  INTEGER, INTENT(IN) :: iter_time
-  curtime = dt*iter_time
+  curtime = dt*idx_time
   e_prev_evc = e_curr_evc
   e_curr_evc = e_next_evc
   e_curr_vrs = e_next_vrs

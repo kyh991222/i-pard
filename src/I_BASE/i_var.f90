@@ -6,10 +6,13 @@ MODULE i_var
   REAL(DP)::dt !< time step in fs
   REAL(DP)::dt_ry !< time step in Ry
   REAL(DP)::curtime !< current time in fs
-  INTEGER::nmax !< maximum time steps
+
+  INTEGER::idx_time !< idx of time step
+  INTEGER::nmax !< maximum idx of time steps
+
   !... propagator iter
-  INTEGER::mmax
-  REAL(DP)::eps !< convergence threshold for propagator
+  INTEGER::mmax = 20
+  REAL(DP)::eps = 1.D-6 !< thr. for implicit hamiltonian
   !... linear solver iter
-  INTEGER::lmax
+  INTEGER::lmax = 300
 END MODULE i_var
