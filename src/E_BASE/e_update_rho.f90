@@ -21,7 +21,7 @@ SUBROUTINE e_update_rho()
   USE noncollin_module, ONLY: npol
   !
   USE i_const, ONLY: ZERO_DCMPLX
-  USE e_scf, ONLY: e_charge, e_new_evc, e_new_rho_r, e_new_rho_g, e_new_vrs
+  USE e_scf, ONLY: e_charge, e_next_evc, e_new_rho_r, e_new_rho_g, e_new_vrs
   IMPLICIT NONE
   INTEGER::idx_ks, ibnd, ispin
   REAL(DP)::grids(dffts%nnr)
@@ -40,7 +40,7 @@ SUBROUTINE e_update_rho()
       IF (wg(ibnd, idx_ks) == 0.D0) CYCLE
       ! ... FFT from G-space to R-space
       psic(:) = ZERO_DCMPLX
-      psic(dffts%nl(igk_k(1:npw, idx_ks))) = e_new_evc(1:npw, ibnd, idx_ks)
+      psic(dffts%nl(igk_k(1:npw, idx_ks))) = e_next_evc(1:npw, ibnd, idx_ks)
       CALL invfft('Wave', psic, dffts)
       ! ... charge density: rho = |psi|^2
       grids(:) = grids(:) &

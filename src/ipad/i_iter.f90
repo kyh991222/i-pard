@@ -1,8 +1,12 @@
 SUBROUTINE i_iter_start(iter_time)
   USE i_var, ONLY: dt, curtime
+  USE e_scf, ONLY: e_curr_evc, e_next_evc, &
+                   e_old_vrs, e_new_vrs
   IMPLICIT NONE
   INTEGER, INTENT(IN) :: iter_time
   curtime = dt*iter_time
+  e_curr_evc = e_next_evc
+  e_old_vrs = e_new_vrs
 END SUBROUTINE i_iter_start
 ! ==================================================
 SUBROUTINE i_iter_end()

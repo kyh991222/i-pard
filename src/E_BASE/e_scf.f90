@@ -2,11 +2,17 @@ MODULE e_scf
   USE kinds, ONLY: DP
   IMPLICIT NONE
   ! ... wavefunctions
-  COMPLEX(DP), ALLOCATABLE::e_old_evc(:, :, :)
-  !< old (current time step) wavefunctions. \n
+  COMPLEX(DP), ALLOCATABLE::e_init_evc(:, :, :)
+  !< initial (time step) wavefunctions. \n
   !< size (npwx*npol, nbnd, nks)
-  COMPLEX(DP), ALLOCATABLE::e_new_evc(:, :, :)
-  !< new (next time step) wavefunctions. \n
+  COMPLEX(DP), ALLOCATABLE::e_prev_evc(:, :, :)
+  !< previous (time step) wavefunctions. \n
+  !< size (npwx*npol, nbnd, nks)
+  COMPLEX(DP), ALLOCATABLE::e_curr_evc(:, :, :)
+  !< current (time step) wavefunctions. \n
+  !< size (npwx*npol, nbnd, nks)
+  COMPLEX(DP), ALLOCATABLE::e_next_evc(:, :, :)
+  !< next (time step) wavefunctions. \n
   !< size (npwx*npol, nbnd, nks)
 
   ! ... charge density

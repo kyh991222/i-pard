@@ -94,7 +94,6 @@ CONTAINS
     !
     tmp_dir = trimcheck(outdir)
     CALL i_read_err('Time step (dt) is not positive:', dt, dt <= 0.0_DP)
-    dt = dt/1000 ! convert as to fs
     dt_ry = dt*FS2RY
     CALL i_read_err('nmax must be positive:', nmax, nmax <= 0)
     CALL i_read_err('energy_step must be positive:', energy_step, energy_step <= 0.0_DP)

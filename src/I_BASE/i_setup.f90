@@ -49,7 +49,7 @@ CONTAINS
     USE buffers, ONLY: get_buffer
     USE io_files, ONLY: diropn, iunwfc, nwordwfc, tmp_dir
     !
-    USE e_scf, ONLY: e_old_evc, e_new_evc, &
+    USE e_scf, ONLY: e_curr_evc, e_next_evc, &
                      e_old_rho_r, e_new_rho_r, &
                      e_old_rho_g, e_new_rho_g, &
                      e_old_vrs, e_new_vrs
@@ -58,8 +58,8 @@ CONTAINS
     INTEGER::ik
     LOGICAL::exst
     !
-    ALLOCATE (e_new_evc(npwx*npol, nbnd, nks))
-    ALLOCATE (e_old_evc(npwx*npol, nbnd, nks))
+    ALLOCATE (e_next_evc(npwx*npol, nbnd, nks))
+    ALLOCATE (e_curr_evc(npwx*npol, nbnd, nks))
     ALLOCATE (e_new_rho_r(dfftp%nnr, nspin))
     ALLOCATE (e_old_rho_r(dfftp%nnr, nspin))
     ALLOCATE (e_new_rho_g(ngm, nspin))
@@ -72,14 +72,12 @@ CONTAINS
     ! Calculated wavefunctions read from file
     ! Ref) PW/src/c_bands.f90
     DO ik = 1, nks
-      CALL get_buffer(e_new_evc(:, :, ik), nwordwfc, iunwfc, ik)
+      CALL get_buffer(e_next_evc(:, :, ik), nwordwfc, iunwfc, ik)
     END DO
     !
     CALL e_update_rho()
-    e_old_evc = e_new_evc
     e_old_rho_r = e_new_rho_r
     e_old_rho_g = e_new_rho_g
-    e_old_vrs = e_new_vrs
   END SUBROUTINE i_rho_init
 
 END SUBROUTINE i_setup
