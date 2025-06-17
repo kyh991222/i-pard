@@ -25,9 +25,17 @@ SUBROUTINE i_finalize(code)
 END SUBROUTINE i_finalize
 !
 SUBROUTINE i_print_clock_ipad()
+  USE io_global, ONLY: stdout
   IMPLICIT NONE
+  CALL print_clock("i_init_run")
   CALL print_clock("i_initialize")
   CALL print_clock("i_propagation")
+  CALL print_clock("i_iter_end")
+
+  WRITE (stdout, 7556) 'i_propagator'
   CALL print_clock("i_solver")
-  CALL print_clock("test")
+
+  WRITE (stdout, 7556) 'i_iter_end'
+  CALL print_clock("i_write_wfc")
+7556 FORMAT(5X, 'Called by', A, ':')
 END SUBROUTINE i_print_clock_ipad

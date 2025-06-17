@@ -96,10 +96,23 @@ SUBROUTINE e_etot(e_evc)
   IF (okpaw) Energy = Energy - SUM(ddd_paw(:, :, :)*rho%bec(:, :, :))
   etot = Energy + ewld + etxc + ehart + etotefield
   IF (okpaw) etot = etot + epaw
-
   !
-  WRITE (stdout, *)
-  WRITE (stdout, '("     charge      :",F18.10)') e_charge
-  WRITE (stdout, '("     Total energy:",F18.10," Ry")') etot
+  CALL e_write_ener_info()
   CALL deallocate_bec_type(becp)
+  RETURN
+CONTAINS
+  SUBROUTINE e_write_ener_info()
+    USE constants, ONLY: RYtoEV
+    USE io_global, ONLY: ionode
+    USE ldau, ONLY: eth
+    USE i_io, ONLY: iunetot, iuneigen
+    USE i_var, ONLY: curtime
+    !
+211 FORMAT(5X, A12, ":", F18.10, ' ', A2)
+    WRITE (stdout, 211) "charge      ", e_charge
+    WRITE (stdout, 211) "Total energy", etot, "Ry"
+2592 FORMAT(99(F14.6, 1X))
+    WRITE (iunetot, 2592) curtime, etot, ehart, etxc, ewld, Energy, eth, epaw
+    WRITE (iuneigen, 2592) curtime, eigen(:, :)*RYtoEV
+  END SUBROUTINE e_write_ener_info
 END SUBROUTINE e_etot

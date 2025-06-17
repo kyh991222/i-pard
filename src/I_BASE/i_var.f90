@@ -7,7 +7,7 @@ MODULE i_var
   REAL(DP)::dt_ry !< time step in Ry
   REAL(DP)::curtime !< current time in fs
 
-  INTEGER::idx_time !< idx of time step
+  INTEGER::idx_time = 0 !< idx of time step
   INTEGER::nmax !< maximum idx of time steps
 
   !... propagator iter
