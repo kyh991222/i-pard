@@ -27,7 +27,7 @@ SUBROUTINE e_etot(e_evc)
   IMPLICIT NONE
   COMPLEX(DP), INTENT(IN)::e_evc(npwx*npol, nbnd, nks)
   REAL(DP), EXTERNAL::ewald
-  INTEGER::ibnd, ipw
+  INTEGER::ibnd
   REAL(DP)::Energy !< Energy of the electrons
   REAL(DP)::epot   !< Potential energy of the electrons
   REAL(DP)::h_sum
@@ -54,8 +54,8 @@ SUBROUTINE e_etot(e_evc)
     END IF
 
     DO ibnd = 1, nbnd
-      h_sum = SUM(DBLE(CONJG(e_evc(1:npw, ibnd, current_k))*h_evc(1:ipw, ibnd)))
-      IF (okvan) s_sum = SUM(DBLE(CONJG(e_evc(1:npw, ibnd, current_k))*s_evc(1:ipw, ibnd)))
+      h_sum = SUM(DBLE(CONJG(e_evc(1:npw, ibnd, current_k))*h_evc(1:npw, ibnd)))
+      IF (okvan) s_sum = SUM(DBLE(CONJG(e_evc(1:npw, ibnd, current_k))*s_evc(1:npw, ibnd)))
 
       IF (noncolin) THEN
         h_sum = h_sum + &
