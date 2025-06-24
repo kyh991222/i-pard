@@ -19,7 +19,7 @@ SUBROUTINE i_solve_cgs(idx_ham, b_rhs, x_lhs, l_sum, thr_sum)
   REAL(DP), INTENT(INOUT)::l_sum
   REAL(DP), INTENT(INOUT)::thr_sum
   !
-  INTEGER::ibnd, ipw, idt
+  INTEGER::ibnd
   LOGICAL::biter  !< flag for iterative
   INTEGER::iter_n !< iteration index
   !
@@ -36,7 +36,6 @@ SUBROUTINE i_solve_cgs(idx_ham, b_rhs, x_lhs, l_sum, thr_sum)
   COMPLEX(DP)::S_evc(npwx*npol) !< S matrix applied wavefunction
   COMPLEX(DP)::r_evc(npwx*npol) !< current residual
   COMPLEX(DP)::z_evc(npwx*npol) !< initial residual
-  COMPLEX(DP)::t_evc(npwx*npol) !< temporary wavefunction
   COMPLEX(DP)::p_evc(npwx*npol) !< auxiliary vector
   COMPLEX(DP)::u_evc(npwx*npol) !< auxiliary vector
   COMPLEX(DP)::v_evc(npwx*npol) !< auxiliary vector

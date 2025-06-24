@@ -27,7 +27,7 @@ SUBROUTINE e_etot(e_evc)
   IMPLICIT NONE
   COMPLEX(DP), INTENT(IN)::e_evc(npwx*npol, nbnd, nks)
   REAL(DP), EXTERNAL::ewald
-  INTEGER::ibnd, ipw, ispin, iir
+  INTEGER::ibnd, ipw
   REAL(DP)::Energy !< Energy of the electrons
   REAL(DP)::epot   !< Potential energy of the electrons
   REAL(DP)::h_sum
@@ -103,7 +103,6 @@ SUBROUTINE e_etot(e_evc)
 CONTAINS
   SUBROUTINE e_write_ener_info()
     USE constants, ONLY: RYtoEV
-    USE io_global, ONLY: ionode
     USE ldau, ONLY: eth
     USE i_io, ONLY: iunetot, iuneigen
     USE i_var, ONLY: curtime

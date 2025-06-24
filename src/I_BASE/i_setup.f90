@@ -2,7 +2,7 @@ SUBROUTINE i_setup()
   USE kinds, ONLY: DP
   !
   USE fft_base, ONLY: dfftp, dffts
-  USE klist, ONLY: ngk, nks, nkstot
+  USE klist, ONLY: nks
   USE gvecs, ONLY: doublegrid
   USE gvect, ONLY: ngm
   !

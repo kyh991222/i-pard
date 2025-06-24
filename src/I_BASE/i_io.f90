@@ -41,14 +41,13 @@ CONTAINS
   !
   SUBROUTINE i_write_wfc()
     USE buffers, ONLY: save_buffer
-    USE io_files, ONLY: nwordwfc, iunwfc, nwordwfcU, iunhub
+    USE io_files, ONLY: nwordwfc, iunwfc
     USE klist, ONLY: nks, ngk
     USE wvfct, ONLY: nbnd, npw, npwx, current_k
     USE wavefunctions, ONLY: q_evc => evc
     !
-    USE ldaU, ONLY: lda_plus_u, wfcU, nwfcU
     USE lsda_mod, ONLY: isk, current_spin
-    USE noncollin_module, ONLY: noncolin, npol
+    USE noncollin_module, ONLY: noncolin
     USE i_const, ONLY: ZERO_DCMPLX
     USE i_var, ONLY: idx_time
     USE e_scf, ONLY: e_next_evc

@@ -6,10 +6,9 @@ SUBROUTINE i_propagator_CN()
   USE kinds, ONLY: DP
   USE io_global, ONLY: stdout
   USE mp, ONLY: mp_sum
-  USE fft_base, ONLY: dffts, dfftp
+  USE fft_base, ONLY: dfftp
   USE wvfct, ONLY: npw, npwx, nbnd, current_k
   USE klist, ONLY: nks, ngk
-  USE gvect, ONLY: ngm
   USE uspp, ONLY: okvan, nkb
   USE becmod, ONLY: becp, allocate_bec_type, &
                     deallocate_bec_type
@@ -24,8 +23,6 @@ SUBROUTINE i_propagator_CN()
                    e_old_rho_r, e_new_rho_r, &
                    e_old_rho_g, e_new_rho_g, &
                    e_curr_vrs, e_next_vrs
-  USE klist, ONLY: igk_k, xk
-  USE uspp, ONLY: vkb
   USE uspp_init, ONLY: init_us_2
   IMPLICIT NONE
   LOGICAL::biter !< flag for Hamiltonian iteration
@@ -117,8 +114,8 @@ CONTAINS
     USE cell_base, ONLY: omega
     USE e_scf, ONLY: e_charge
     USE i_var, ONLY: eps
-    INTEGER:: iir, ispin, ix, iy, iz, iqq, jj
-    INTEGER:: nr3_start, nr3_end
+    INTEGER:: ix, iy, iz, iqq, jj
+    INTEGER:: nr3_start
     REAL(DP):: drho_tmp(dfftp%nr1, dfftp%nr2, dfftp%nr3)
     REAL(DP):: rho_r_tmp(dfftp%nnr, nspin)
     !

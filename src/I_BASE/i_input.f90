@@ -69,7 +69,6 @@ CONTAINS
     USE open_close_input_file, ONLY: open_input_file, close_input_file
     !
     INTEGER::ios = 0
-    CHARACTER(LEN=256)::first_line
     !
     ios = open_input_file()
     WRITE (stdout, *)
@@ -88,7 +87,7 @@ CONTAINS
     USE io_files, ONLY: tmp_dir
     USE i_const, ONLY: FS2RY
     USE i_var, ONLY: dt_ry
-    CHARACTER(LEN=256) :: trimcheck
+    CHARACTER(LEN=256), EXTERNAL :: trimcheck
     !
     tmp_dir = trimcheck(outdir)
     CALL i_read_err('Time step (dt) is not positive:', dt, dt <= 0.0_DP)
@@ -103,8 +102,7 @@ CONTAINS
   SUBROUTINE i_mp_bcast_variables()
     USE mp, ONLY: mp_bcast
     USE mp_world, ONLY: world_comm
-    USE io_global, ONLY: stdout
-    USE io_files, ONLY: ionode, ionode_id
+    USE io_files, ONLY: ionode_id
     !
     USE io_files, ONLY: prefix, tmp_dir
     USE i_io, ONLY: energy_step, wfc_step
@@ -161,7 +159,7 @@ CONTAINS
     USE mp_world, ONLY: world_comm
     USE parallel_include, ONLY: MPI_COMM_WORLD
     USE io_global, ONLY: stdout
-    USE io_files, ONLY: ionode, ionode_id
+    USE io_files, ONLY: ionode_id
     !
     CALL mp_bcast(ierr, ionode_id, world_comm)
     IF (ierr) THEN

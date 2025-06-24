@@ -9,20 +9,17 @@ SUBROUTINE e_update_rho()
   USE cell_base, ONLY: omega
   USE klist, ONLY: nks, ngk, igk_k
   USE gvecs, ONLY: doublegrid
-  USE gvect, ONLY: ngm
-  USE wvfct, ONLY: npw, npwx, nbnd, wg
+  USE wvfct, ONLY: npw, nbnd, wg
   !
   USE wavefunctions, ONLY: psic
-  USE uspp, ONLY: okvan, becsum
-  USE paw_variables, ONLY: okpaw
   !
   USE scf, ONLY: v, vnew, vltot, vrs, kedtau
   USE lsda_mod, ONLY: lsda, nspin, isk
-  USE noncollin_module, ONLY: npol
   !
   USE i_const, ONLY: ZERO_DCMPLX
   USE e_scf, ONLY: e_charge, e_next_evc, e_new_rho_r, e_new_rho_g, e_next_vrs
   IMPLICIT NONE
+  EXTERNAL::e_set_rho, e_v_of_rho, set_vrs
   INTEGER::idx_ks, ibnd, ispin
   REAL(DP)::grids(dffts%nnr)
   REAL(DP)::gridd(dfftp%nnr)

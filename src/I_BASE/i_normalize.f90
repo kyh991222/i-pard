@@ -3,12 +3,10 @@ SUBROUTINE i_normalize(i_evc)
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: my_bgrp_id, nbgrp, intra_bgrp_comm
   !
-  USE wvfct, ONLY: nbnd, npw, npwx, current_k
-  USE klist, ONLY: nks, ngk, igk_k, xk
-  USE uspp, ONLY: okvan, nkb, vkb
+  USE wvfct, ONLY: nbnd, npw, npwx
+  USE klist, ONLY: nks, ngk
   USE uspp_init, ONLY: init_us_2
-  USE becmod, ONLY: becp, calbec, allocate_bec_type, deallocate_bec_type
-  USE lsda_mod, ONLY: lsda, isk, current_spin
+  USE becmod, ONLY: calbec, allocate_bec_type, deallocate_bec_type
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX
