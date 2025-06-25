@@ -2,7 +2,9 @@ MODULE i_input
   USE kinds, ONLY: DP
   USE io_global, ONLY: ionode, stdout
   !
-  USE io_files, ONLY: prefix
+  USE input_parameters, ONLY: prefix, outdir, &
+                              tprnfor, ion_dynamics
+  USE control_flags, ONLY: lmd
   USE i_io, ONLY: energy_step, wfc_step
   USE i_var, ONLY: dt, nmax
   IMPLICIT NONE
@@ -15,13 +17,13 @@ MODULE i_input
     MODULE PROCEDURE i_read_err_logical
   END INTERFACE i_read_err
 
-  PUBLIC::i_read_input
+  PUBLIC::i_read_err, i_read_input
 
-  !... Namelist &CONTROL
-  CHARACTER(LEN=256) :: outdir
-  NAMELIST /CONTROL/ prefix, outdir, dt, nmax, energy_step, wfc_step
+  !... Namelist QE
+  NAMELIST /CONTROL/ prefix, outdir, dt, nmax, lmd, tprnfor, energy_step, wfc_step
+  NAMELIST /IONS/ ion_dynamics
 
-  ! ... Namelist &IPARD
+  ! ... Namelist IPARD
 
   !... Error handling
   LOGICAL::ierr
@@ -83,42 +85,36 @@ CONTAINS
 
   ! ==================================================
 
-  SUBROUTINE i_iosys()
-    USE io_files, ONLY: tmp_dir
-    USE i_const, ONLY: FS2RY
-    USE i_var, ONLY: dt_ry
-    CHARACTER(LEN=256), EXTERNAL :: trimcheck
-    !
-    tmp_dir = trimcheck(outdir)
-    CALL i_read_err('Time step (dt) is not positive:', dt, dt <= 0.0_DP)
-    dt_ry = dt*FS2RY
-    CALL i_read_err('nmax must be positive:', nmax, nmax <= 0)
-    CALL i_read_err('energy_step must be positive:', energy_step, energy_step <= 0.0_DP)
-    CALL i_read_err('wfc_step must be positive:', wfc_step, wfc_step <= 0.0_DP)
-  END SUBROUTINE i_iosys
-
-  ! ===================================================
-
   SUBROUTINE i_mp_bcast_variables()
     USE mp, ONLY: mp_bcast
     USE mp_world, ONLY: world_comm
     USE io_files, ONLY: ionode_id
-    !
+    !... control_variables
+    USE control_flags, ONLY: lscf, lforce => tprnfor, lmd
+    USE cellmd, ONLY: calc
+    USE symm_base, ONLY: invsym, nosym
+    !... tmpdir_variables
     USE io_files, ONLY: prefix, tmp_dir
     USE i_io, ONLY: energy_step, wfc_step
-    !
-    USE control_flags, ONLY: lscf
+    !... ipard_td_variables
     USE i_var, ONLY: dt, dt_ry, nmax
     IMPLICIT NONE
-    !
+    !... control_variables
+    CALL mp_bcast(lscf, ionode_id, world_comm)
+    CALL mp_bcast(lforce, ionode_id, world_comm)
+    CALL mp_bcast(lmd, ionode_id, world_comm)
+    CALL mp_bcast(invsym, ionode_id, world_comm)
+    CALL mp_bcast(nosym, ionode_id, world_comm)
+    CALL mp_bcast(calc, ionode_id, world_comm)
+    !... tmpdir_variables
     CALL mp_bcast(tmp_dir, ionode_id, world_comm)
     CALL mp_bcast(prefix, ionode_id, world_comm)
-    CALL mp_bcast(lscf, ionode_id, world_comm)
     !
+    !... ipard_td_variables
     CALL mp_bcast(dt, ionode_id, world_comm)
     CALL mp_bcast(dt_ry, ionode_id, world_comm)
     CALL mp_bcast(nmax, ionode_id, world_comm)
-    !
+    !... ipard_io_variables
     CALL mp_bcast(energy_step, ionode_id, world_comm)
     CALL mp_bcast(wfc_step, ionode_id, world_comm)
 

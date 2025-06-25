@@ -5,14 +5,15 @@ e_set_rho.o :
 e_update_rho.o : e_scf.o i_const.o 
 e_v_of_rho.o : 
 i_const.o : 
-i_input.o : i_const.o i_var.o i_io.o 
+i_input.o : i_var.o i_io.o 
 i_io.o : i_const.o e_scf.o i_var.o 
+i_iosys.o : i_var.o i_io.o i_const.o i_input.o 
 i_normalize.o : i_const.o 
 i_setup.o : e_scf.o 
 i_start.o : i_io.o i_input.o 
 i_stop.o : i_io.o 
 i_var.o : 
-i_init_run.o : e_scf.o i_io.o 
+i_init_run.o : i_io.o 
 i_iter.o : i_io.o e_scf.o i_var.o 
 ipard.o : i_var.o 
 i_propagation.o : e_scf.o 
