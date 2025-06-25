@@ -7,10 +7,10 @@
       "request": "launch",
       //
       "cwd": "${workspaceFolder:test}/debug_test",
-      "program": "${workspaceFolder:ipad}/debug/ipad.x",
+      "program": "${workspaceFolder:ipard}/debug/ipard.x",
       "args": [
-        "<${workspaceFolder:test}/debug_test/ipad.in",
-        "|& tee ${workspaceFolder:test}/debug_test/ipad.out",
+        "<${workspaceFolder:test}/debug_test/ipard.in",
+        "|& tee ${workspaceFolder:test}/debug_test/ipard.out",
       ],
       "preLaunchTask": "ready debug",
       "stopAtEntry": false,
