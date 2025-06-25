@@ -21,7 +21,7 @@ MODULE i_input
   CHARACTER(LEN=256) :: outdir
   NAMELIST /CONTROL/ prefix, outdir, dt, nmax, energy_step, wfc_step
 
-  ! ... Namelist &IPAD
+  ! ... Namelist &IPARD
 
   !... Error handling
   LOGICAL::ierr
@@ -54,7 +54,7 @@ CONTAINS
     USE control_flags, ONLY: lscf
     CALL GET_ENVIRONMENT_VARIABLE('ESPRESSO_TMPDIR', outdir)
     IF (TRIM(outdir) == ' ') outdir = './'
-    prefix = 'ipad'
+    prefix = 'ipard'
     lscf = .TRUE.
   END SUBROUTINE i_pw_default
   !> TODO: update features

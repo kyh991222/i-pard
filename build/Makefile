@@ -1,12 +1,12 @@
 # Makefile for tddft
-IPAD=../
-TOPDIR=$(IPAD)/..
-SRCDIR=$(IPAD)/src
-include $(IPAD)/mods.mk
+IPARD=../
+TOPDIR=$(IPARD)/..
+SRCDIR=$(IPARD)/src
+include $(IPARD)/mods.mk
 
 # Source file directories
 VPATH=\
-	$(SRCDIR)/ipad \
+	$(SRCDIR)/ipard \
 	$(SRCDIR)/I_MOD/  \
 	$(SRCDIR)/I_BASE/ \
 	$(SRCDIR)/E_MOD/  \
@@ -21,8 +21,8 @@ OBJS := $(patsubst %.f90,%.o,$(notdir $(SRCS)))
 default: all
 all: build pp
 
-build: ipad.x
-ipad.x: $(QE_MODS) $(OBJS)
+build: ipard.x
+ipard.x: $(QE_MODS) $(OBJS)
 	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(QE_MODS) $(QELIBS)
 
 debug:
@@ -37,6 +37,6 @@ clean:
 	- /bin/rm -f depend.mk
 	- /bin/rm -f *.x *.o *.a *.mod
 	- /bin/rm -f ../bin/*.x
-	- /bin/rm -f $(TOPDIR)/bin/ipad.x
+	- /bin/rm -f $(TOPDIR)/bin/ipard.x
 
 include depend.mk

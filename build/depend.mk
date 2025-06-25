@@ -14,7 +14,7 @@ i_stop.o : i_io.o
 i_var.o : 
 i_init_run.o : e_scf.o i_io.o 
 i_iter.o : i_io.o e_scf.o i_var.o 
-ipad.o : i_var.o 
+ipard.o : i_var.o 
 i_propagation.o : e_scf.o 
 i_propagator_CN.o : e_scf.o i_var.o i_const.o 
 i_solver_cgs.o : i_var.o i_const.o 

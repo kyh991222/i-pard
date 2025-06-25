@@ -15,8 +15,8 @@ SUBROUTINE i_finalize(code)
   ! print clock
   WRITE (stdout, '(/,A)', advance='NO') "  PW computation times:"
   CALL print_clock_pw()
-  WRITE (stdout, '(/,A)') "  IPAD computation times:"
-  CALL i_print_clock_ipad()
+  WRITE (stdout, '(/,A)') "  IPARD computation times:"
+  CALL i_print_clock_ipard()
   !
   CALL environment_end(code)
   WRITE (stdout, *) "Compiled on: ", __DATE__, ' ', __TIME__
@@ -24,7 +24,7 @@ SUBROUTINE i_finalize(code)
   CALL do_stop()
 END SUBROUTINE i_finalize
 !
-SUBROUTINE i_print_clock_ipad()
+SUBROUTINE i_print_clock_ipard()
   USE io_global, ONLY: stdout
   IMPLICIT NONE
   CALL print_clock("i_init_run")
@@ -38,4 +38,4 @@ SUBROUTINE i_print_clock_ipad()
   WRITE (stdout, 7556) 'i_iter_end'
   CALL print_clock("i_write_wfc")
 7556 FORMAT(5X, 'Called by', A, ':')
-END SUBROUTINE i_print_clock_ipad
+END SUBROUTINE i_print_clock_ipard

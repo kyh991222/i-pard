@@ -1,16 +1,16 @@
 [submodule "example"]
 	path = example
-	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
+	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
 	branch = example
 [submodule "test"]
 	path = test
-	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
+	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
 	branch = test
 [submodule "Doc"]
 	path = Doc
-	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
+	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
 	branch = Doc
 [submodule "Script"]
 	path = Script
-	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
+	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
 	branch = Script

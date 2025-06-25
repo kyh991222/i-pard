@@ -1,3 +1,4 @@
+!> subroutine for i_input
 SUBROUTINE i_setup()
   USE kinds, ONLY: DP
   !
@@ -12,7 +13,7 @@ SUBROUTINE i_setup()
   !
   IMPLICIT NONE
   CALL i_setup_pw()
-  CALL i_setup_ipad()
+  CALL i_setup_ipard()
 CONTAINS
   ! ==================================================
   SUBROUTINE i_setup_pw()
@@ -41,9 +42,9 @@ CONTAINS
     if_pos = 1
   END SUBROUTINE i_setup_pw
   ! ==================================================
-  SUBROUTINE i_setup_ipad()
+  SUBROUTINE i_setup_ipard()
     CALL i_rho_init()
-  END SUBROUTINE i_setup_ipad
+  END SUBROUTINE i_setup_ipard
   !
   SUBROUTINE i_rho_init()
     USE buffers, ONLY: get_buffer

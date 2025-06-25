@@ -1,4 +1,4 @@
-!@ brief constants for ipad program
+!@ brief constants for ipard program
 !@ file i_const.f90
 !@ author Younghun Kim & Jeongwoo Kim
 !@ date 2025-05-20

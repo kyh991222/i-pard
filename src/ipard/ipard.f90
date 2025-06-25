@@ -1,12 +1,12 @@
-!> @brief This file is main program of the ipad code.
-!> @file ipad.f90
+!> @brief This file is main program of the ipard code.
+!> @file ipard.f90
 !> @author Younghun Kim & Jeongwoo Kim
 !> @date 2025-05-28
-PROGRAM ipad
+PROGRAM ipard
   USE i_var, ONLY: nmax, idx_time
   IMPLICIT NONE
   !
-  CALL i_environment("ipad", "Younghun Kim & Jeongwoo Kim")
+  CALL i_environment("ipard", "Younghun Kim & Jeongwoo Kim")
   CALL i_initialize()
   !
   CALL i_init_run()
@@ -16,5 +16,5 @@ PROGRAM ipad
     CALL i_iter_end()
   END DO iter_time
   !
-  CALL i_finalize("ipad")
-END PROGRAM ipad
+  CALL i_finalize("ipard")
+END PROGRAM ipard

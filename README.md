@@ -1,11 +1,11 @@
-# 🧩 ipad
-- **Incheon Package for Ab-initio real-time Dynamics**(ipad) is a software package for performing real-time time-dependent density functional theory (RT-TDDFT) calculations depending on Quantum Espresso.
+# 🧩 ipard
+- **Incheon Package for Ab-initio Real-time Dynamics**(ipard) is a software package for performing real-time time-dependent density functional theory (RT-TDDFT) calculations depending on Quantum Espresso.
 
 ---
 
 ## 📝 Overview
 
-- `ipad` is a scientific software package designed to perform real-time dynamics.
+- `ipard` is a scientific software package designed to perform real-time dynamics.
 - It supports **RT-TD-DFT (real-time time-dependent density functional theory)** simulations.  
 - It is built for high-performance and scalability, with a focus on **modular design**, **extensibility**, and **research reproducibility**.
 
@@ -27,11 +27,11 @@
 ```bash
 i_pad/
 ├── src/          # Source code
-│   ├── I_BASE/       # Base files for ipad program. mpi, io, and basic modules
-│   ├── I_MOD/        # Modules for ipad program.
+│   ├── I_BASE/       # Base files for ipard program. mpi, io, and basic modules
+│   ├── I_MOD/        # Modules for ipard program.
 │   ├── E_BASE/       # Base files based on Quantum Espresso.
 │   ├── E_MOD/        # Modules based on Quantum Espresso.
-│   ├── ipad/         # main routine modules
+│   ├── ipard/         # main routine modules
 │   └── Postproc/     # Postprocessing modules
 ├── bin/          # Executable files
 ├── build/        # Build directory
@@ -46,8 +46,8 @@ i_pad/
 ## ⚙️ Installation
 ```bash
 cd ${YOUR_QE_DIR}
-git clone https://github.com/ComputationalCondensed-matterPhysicsLab/ipad.git
-cd ipad
+git clone https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
+cd ipard
 make
 make install
 ```

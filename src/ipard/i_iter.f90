@@ -21,7 +21,7 @@ SUBROUTINE i_iter_end()
   CALL i_write_energy()
   CALL i_write_wfc()
   WRITE (stdout, 211) 'current time', curtime, 'fs'
-  WRITE (stdout, 212) 'elapsed time', get_clock('ipad'), 'secs'
+  WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'
   WRITE (stdout, *) '=================================================='
   CALL stop_clock('i_iter_end')
   CALL i_check_if_stop()
