@@ -1,10 +1,14 @@
 e_etot.o : i_var.o i_io.o e_scf.o i_const.o 
+e_force_hub.o : e_scf.o 
+e_forces.o : 
+e_force_us.o : e_scf.o 
 e_h_psi.o : 
 e_scf.o : 
 e_set_rho.o : 
 e_update_rho.o : e_scf.o i_const.o 
 e_v_of_rho.o : 
 i_const.o : 
+i_forces.o : 
 i_input.o : i_var.o i_io.o 
 i_io.o : i_const.o e_scf.o i_var.o 
 i_iosys.o : i_var.o i_io.o i_const.o i_input.o 
