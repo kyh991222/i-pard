@@ -9,7 +9,10 @@ SUBROUTINE i_iter_start()
   e_prev_evc = e_curr_evc
   e_curr_evc = e_next_evc
   e_curr_vrs = e_next_vrs
-  IF (lmd) CALL e_move_ions()
+  IF (lmd) THEN
+    CALL e_move_ions()
+    CALL e_update_rho()
+  END IF
 END SUBROUTINE i_iter_start
 ! ==================================================
 SUBROUTINE i_iter_end()
