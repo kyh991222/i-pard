@@ -1,6 +1,7 @@
 MODULE i_var
   USE kinds, ONLY: DP
   IMPLICIT NONE
+  SAVE
   PUBLIC
   !... time steps
   REAL(DP)::dt !< time step in fs

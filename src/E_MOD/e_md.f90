@@ -3,6 +3,7 @@
 MODULE e_md
   USE kinds, ONLY: DP
   IMPLICIT NONE
+  SAVE
   PRIVATE
   INTEGER::ndof !< number of degrees of freedom
   REAL(DP), ALLOCATABLE::mass(:) !< atomic masses in ry
@@ -10,21 +11,21 @@ MODULE e_md
   REAL(DP)::temp_new !< temperature in K
   REAL(DP), ALLOCATABLE, PUBLIC::velocity(:, :) !< velocities of ions
   !
-  PUBLIC::allocate_md_vars, dealloc_md_vars, &
-           md_init, e_move_ions, e_write_ekin
+  PUBLIC::allocate_e_md_vars, dealloc_e_md_vars, &
+           e_md_init, e_move_ions, e_write_ekin
 CONTAINS
-  SUBROUTINE allocate_md_vars()
+  SUBROUTINE allocate_e_md_vars()
     USE ions_base, ONLY: nat
     IF (.NOT. ALLOCATED(mass)) ALLOCATE (mass(nat))
     IF (.NOT. ALLOCATED(velocity)) ALLOCATE (velocity(3, nat))
-  END SUBROUTINE allocate_md_vars
+  END SUBROUTINE allocate_e_md_vars
   ! ==================================================
-  SUBROUTINE dealloc_md_vars()
+  SUBROUTINE dealloc_e_md_vars()
     IF (ALLOCATED(mass)) DEALLOCATE (mass)
     IF (ALLOCATED(velocity)) DEALLOCATE (velocity)
-  END SUBROUTINE dealloc_md_vars
+  END SUBROUTINE dealloc_e_md_vars
   ! ==================================================
-  SUBROUTINE md_init()
+  SUBROUTINE e_md_init()
     USE constants, ONLY: amu_ry
     USE ions_base, ONLY: amass, ityp, nat, if_pos
     ! ... masses in rydberg atomic units
@@ -36,7 +37,7 @@ CONTAINS
     ELSE
       ndof = 3*nat - 3
     END IF
-  END SUBROUTINE md_init
+  END SUBROUTINE e_md_init
   ! ==================================================
   SUBROUTINE md_hinit0()
     USE mp_bands, ONLY: intra_bgrp_comm

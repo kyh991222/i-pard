@@ -1,6 +1,7 @@
 MODULE e_scf
   USE kinds, ONLY: DP
   IMPLICIT NONE
+  SAVE
   ! ... wavefunctions
   COMPLEX(DP), ALLOCATABLE::e_init_evc(:, :, :)
   !< initial (time step) wavefunctions. \n
