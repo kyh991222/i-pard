@@ -15,4 +15,7 @@ MODULE i_var
   REAL(DP)::eps = 1.E-6_DP !< thr. for implicit hamiltonian
   !... linear solver iter
   INTEGER::lmax = 300
+
+  !
+  REAL(DP), ALLOCATABLE::force(:, :) !< forces on atoms
 END MODULE i_var

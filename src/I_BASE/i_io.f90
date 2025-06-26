@@ -15,20 +15,38 @@ MODULE i_io
   !> io unit for eigenvalues
   INTEGER, PUBLIC, PARAMETER::iuneigen = 201
   CHARACTER(len=20)::file_eigen = "eigen.txt"
+  !> io unit for energy sum
+  INTEGER, PUBLIC, PARAMETER::iunesum = 202
+  CHARACTER(len=20)::file_esum = "Esum.txt"
+  !> io unit for atomic position
+  INTEGER, PUBLIC, PARAMETER::iunpos = 203
+  CHARACTER(len=20)::file_pos = "pos.txt"
 CONTAINS
   !> TODO: IO files.
   SUBROUTINE i_io_open()
+    USE control_flags, ONLY: lmd
     OPEN (iunetot, file=file_etot)
     WRITE (iunetot, 42914) 'etot(Ry)', 'hartree', 'XC', 'ewald', 'eigen sum', '(hubbard)', '(paw)'
     OPEN (iuneigen, file=file_eigen)
     WRITE (iuneigen, 42915) 'eigenvalues(eV)'
+    IF (lmd) THEN
+      OPEN (iunesum, file=file_esum)
+      WRITE (iunesum, 42914) 'etot+ekin(Ry)', 'etot', 'ekin', 'temper.(K)'
+      OPEN (iunpos, file=file_pos)
+      WRITE (iunpos, 42914) 'atom(idx)', 'x', 'y', 'z'
+    END IF
 42914 FORMAT('#    time(fs)', 99(1X, A14))
 42915 FORMAT('#    time(fs)', 3X, A)
   END SUBROUTINE i_io_open
   !
   SUBROUTINE i_io_close()
+    USE control_flags, ONLY: lmd
     CLOSE (iunetot)
     CLOSE (iuneigen)
+    IF (lmd) THEN
+      CLOSE (iunesum)
+      CLOSE (iunpos)
+    END IF
   END SUBROUTINE i_io_close
   ! ==============================
   SUBROUTINE i_write_energy()

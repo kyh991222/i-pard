@@ -20,8 +20,6 @@ CONTAINS
     USE scf, ONLY: v, vrs, vltot, kedtau
     USE fixed_occ, ONLY: tfixed_occ, f_inp
     USE ions_base, ONLY: if_pos, nat
-    USE dynamics_module, ONLY: thermostat
-    !
     !
     ! compute total local potential (external+scf)
     CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, &
@@ -36,14 +34,15 @@ CONTAINS
       END IF
       f_inp = wg
     END IF
-    ! Molecular Dynamics
-    thermostat = 'non_controlled'
     ALLOCATE (if_pos(3, nat))
     if_pos = 1
   END SUBROUTINE i_setup_pw
   ! ==================================================
   SUBROUTINE i_setup_ipard()
+    USE ions_base, ONLY: nat
+    USE i_var, ONLY: force_old => force
     CALL i_rho_init()
+    ALLOCATE (force_old(3, nat))
   END SUBROUTINE i_setup_ipard
   !
   SUBROUTINE i_rho_init()
