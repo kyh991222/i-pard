@@ -49,8 +49,8 @@ SUBROUTINE e_update_rho()
     e_new_rho_r(:, ispin) = e_new_rho_r(:, ispin) + gridd(:)
   END DO
   CALL mp_sum(e_new_rho_r, inter_pool_comm)
-
   e_new_rho_r(:, :) = e_new_rho_r(:, :)/omega
+
   ! ... convert to G-space
   DO ispin = 1, nspin
     psic(:) = 0._DP

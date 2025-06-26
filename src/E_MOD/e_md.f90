@@ -27,7 +27,9 @@ CONTAINS
   ! ==================================================
   SUBROUTINE e_md_init()
     USE constants, ONLY: amu_ry
+    USE io_files, ONLY: stdout
     USE ions_base, ONLY: amass, ityp, nat, if_pos
+    WRITE (stdout, '(/,5X,"Molecular Dynamics Calculation")')
     ! ... masses in rydberg atomic units
     mass(1:nat) = amass(ityp(1:nat))*amu_ry
     total_mass = SUM(mass)

@@ -45,8 +45,7 @@ SUBROUTINE i_propagator_CN()
     idx_ham = idx_ham + 1
 
     ! midpoint Hamiltonian
-    vrs(:, :) = 0.0_DP
-    vrs(:, :) = 0.5_DP*(e_curr_vrs + e_next_vrs)
+    vrs = 0.5_DP*(e_curr_vrs + e_next_vrs)
     DO idx_ks = 1, nks
       npw = ngk(idx_ks)
       current_k = idx_ks
