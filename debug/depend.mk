@@ -19,7 +19,7 @@ i_setup.o : e_scf.o e_md.o i_var.o
 i_start.o : i_io.o i_input.o 
 i_stop.o : i_io.o 
 i_var.o : 
-i_init_run.o : i_io.o 
+i_init_run.o : e_md.o i_var.o i_io.o 
 i_iter.o : i_io.o e_md.o e_scf.o i_var.o 
 ipard.o : i_var.o 
 i_propagation.o : e_scf.o 

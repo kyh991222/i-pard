@@ -40,6 +40,7 @@ SUBROUTINE i_propagator_CN()
   idx_ham = 0
   l_sum = 0.0_DP
   thr_sum = 0.0_DP
+  CALL allocate_bec_type(nkb, nbnd, becp)
   !
   DO WHILE (biter)
     idx_ham = idx_ham + 1
@@ -51,7 +52,6 @@ SUBROUTINE i_propagator_CN()
       current_k = idx_ks
       CALL g2_kin(idx_ks)
 
-      CALL allocate_bec_type(nkb, nbnd, becp)
       CALL init_us_2(npw, igk_k(1, idx_ks), xk(:, idx_ks), vkb)
       CALL e_h_psi(nbnd, e_curr_evc(:, :, idx_ks), H_evc)
 
@@ -79,7 +79,6 @@ SUBROUTINE i_propagator_CN()
     END DO
 
     ! ... finalize Hamiltonian
-    CALL deallocate_bec_type(becp)
     l_sum = l_sum/DBLE(nbnd)/DBLE(nks)
     thr_sum = thr_sum/DBLE(nbnd)/DBLE(nks)
     WRITE (stdout, '(10x," m, l_sum, thr: ",I4,2E14.5)') idx_ham, l_sum, thr_sum
@@ -96,6 +95,7 @@ SUBROUTINE i_propagator_CN()
       WRITE (stdout, '(5x,"drho: ",E12.5)') drho
     END IF
   END DO
+  CALL deallocate_bec_type(becp)
   !
 CONTAINS
   SUBROUTINE CN_check_convergence()
