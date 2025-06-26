@@ -78,7 +78,8 @@ CONTAINS
     !... Read Namelists
     READ (qestdin, CONTROL, IOSTAT=ios)
     CALL i_check_namelist_read(ios, qestdin, 'CONTROL')
-
+    READ (qestdin, IONS, IOSTAT=ios)
+    CALL i_check_namelist_read(ios, qestdin, 'IONS')
     !... Read Cards
     ios = close_input_file()
   END SUBROUTINE i_read_variables
