@@ -15,9 +15,10 @@ END SUBROUTINE i_iter_start
 SUBROUTINE i_iter_end()
   USE constants, ONLY: DP
   USE io_global, ONLY: stdout
+  USE control_flags, ONLY: lmd
   USE i_io, ONLY: i_write_energy, i_write_wfc
   USE i_var, ONLY: curtime
-  USE e_md, ONLY: e_write_ekin
+  USE e_md, ONLY: e_write_ekin, velocity
   IMPLICIT NONE
   REAL(DP), EXTERNAL::get_clock
   CALL start_clock('i_iter_end')
@@ -25,7 +26,7 @@ SUBROUTINE i_iter_end()
 
   CALL i_write_energy()
   CALL i_write_wfc()
-  CALL e_write_ekin()
+  IF (lmd) CALL e_write_ekin()
 
   WRITE (stdout, 211) 'current time', curtime, 'fs'
   WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'

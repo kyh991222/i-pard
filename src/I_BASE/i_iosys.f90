@@ -14,7 +14,6 @@ CONTAINS
     USE io_files, ONLY: tmp_dir, prefix
     USE cellmd, ONLY: calc
     USE symm_base, ONLY: invsym, nosym
-    USE e_md, ONLY: allocate_md_vars
     !... tmpdir_iosys
     USE input_parameters, ONLY: prefix_ => prefix, outdir
     CHARACTER(LEN=256), EXTERNAL :: trimcheck
@@ -24,7 +23,6 @@ CONTAINS
     ! ... control_iosys
     lforce = tprnfor
     IF (lmd) THEN
-      CALL allocate_md_vars()
       lforce = .TRUE.
       invsym = .FALSE.
       nosym = .TRUE.

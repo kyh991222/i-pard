@@ -13,9 +13,9 @@ i_const.o :
 i_forces.o : 
 i_input.o : i_var.o i_io.o 
 i_io.o : i_const.o e_scf.o i_var.o 
-i_iosys.o : i_var.o i_io.o i_const.o e_md.o i_input.o 
+i_iosys.o : i_var.o i_io.o i_const.o i_input.o 
 i_normalize.o : i_const.o 
-i_setup.o : e_scf.o i_var.o 
+i_setup.o : e_scf.o e_md.o i_var.o 
 i_start.o : i_io.o i_input.o 
 i_stop.o : i_io.o 
 i_var.o : 

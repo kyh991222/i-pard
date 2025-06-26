@@ -39,9 +39,14 @@ CONTAINS
   END SUBROUTINE i_setup_pw
   ! ==================================================
   SUBROUTINE i_setup_ipard()
+    USE control_flags, ONLY: lmd
     USE ions_base, ONLY: nat
     USE i_var, ONLY: force_old => force
+    USE e_md, ONLY: allocate_e_md_vars
     CALL i_rho_init()
+    IF (lmd) THEN
+      CALL allocate_e_md_vars()
+    END IF
     ALLOCATE (force_old(3, nat))
   END SUBROUTINE i_setup_ipard
   !
