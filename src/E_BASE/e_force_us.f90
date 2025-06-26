@@ -96,7 +96,7 @@ SUBROUTINE e_force_us(forcenl)
     npw = ngk(ik)
     !
     !> IPARD CHANGED
-    evc(:, :) = e_next_evc(:, :, 4)
+    evc(:, :) = e_next_evc(:, :, ik)
     CALL init_us_2(npw, igk_k(1, ik), xk(1, ik), vkb, .FALSE.)
     ! IF (nks > 1) THEN
     !   CALL get_buffer(evc, nwordwfc, iunwfc, ik)
