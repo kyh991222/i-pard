@@ -33,7 +33,7 @@ CONTAINS
       OPEN (iunesum, file=file_esum)
       WRITE (iunesum, 42914) 'etot+ekin(Ry)', 'etot', 'ekin', 'temper.(K)'
       OPEN (iunpos, file=file_pos)
-      WRITE (iunpos, 42914) 'atom(idx)', 'x', 'y', 'z'
+      WRITE (iunpos, 42915) 'xyz(Angstrom)'
     END IF
 42914 FORMAT('#    time(fs)', 99(1X, A14))
 42915 FORMAT('#    time(fs)', 3X, A)

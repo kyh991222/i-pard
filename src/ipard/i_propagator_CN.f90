@@ -8,8 +8,8 @@ SUBROUTINE i_propagator_CN()
   USE mp, ONLY: mp_sum
   USE fft_base, ONLY: dfftp
   USE wvfct, ONLY: npw, npwx, nbnd, current_k
-  USE klist, ONLY: nks, ngk
-  USE uspp, ONLY: okvan, nkb
+  USE klist, ONLY: nks, ngk, igk_k, xk
+  USE uspp, ONLY: okvan, nkb, vkb
   USE becmod, ONLY: becp, allocate_bec_type, &
                     deallocate_bec_type
   !
@@ -52,6 +52,7 @@ SUBROUTINE i_propagator_CN()
       CALL g2_kin(idx_ks)
 
       CALL allocate_bec_type(nkb, nbnd, becp)
+      CALL init_us_2(npw, igk_k(1, idx_ks), xk(:, idx_ks), vkb)
       CALL e_h_psi(nbnd, e_curr_evc(:, :, idx_ks), H_evc)
 
       ! compute b (right-hand side) for linear system Ax=b
