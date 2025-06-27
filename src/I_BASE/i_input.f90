@@ -69,6 +69,7 @@ CONTAINS
     USE io_global, ONLY: qestdin
     USE open_close_input_file, ONLY: open_input_file, close_input_file
     USE read_namelists_module, ONLY: check_namelist_read
+    USE e_cards, ONLY: e_read_cards
     !
     INTEGER::ios = 0
     !

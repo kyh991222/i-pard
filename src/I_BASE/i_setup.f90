@@ -40,27 +40,8 @@ CONTAINS
   ! ==================================================
   SUBROUTINE i_setup_ipard()
     USE kinds, ONLY: DP
-    USE mp, ONLY: mp_bcast
-    USE mp_images, ONLY: intra_image_comm
-    USE io_files, ONLY: ionode, ionode_id
-    USE control_flags, ONLY: lmd
-    USE input_parameters, ONLY: rd_vel
-    USE ions_base, ONLY: nat
-    USE i_var, ONLY: force_old => force
-    USE e_motion, ONLY: allocate_e_amd_vars, e_velo
     CALL i_rho_init()
-    IF (lmd) THEN
-      CALL allocate_e_amd_vars()
-      IF (ionode) THEN
-        IF (ALLOCATED(rd_vel)) THEN
-          e_velo = rd_vel
-        ELSE
-          e_velo = 0
-        END IF
-      END IF
-      CALL mp_bcast(e_velo, ionode_id, intra_image_comm)
-    END IF
-    ALLOCATE (force_old(3, nat))
+    CALL i_amd_init()
   END SUBROUTINE i_setup_ipard
   !
   SUBROUTINE i_rho_init()
@@ -100,5 +81,45 @@ CONTAINS
     e_old_rho_r = e_new_rho_r
     e_old_rho_g = e_new_rho_g
   END SUBROUTINE i_rho_init
-
+  ! ==================================================
+  SUBROUTINE i_amd_init()
+    USE constants, ONLY: amu_ry
+    USE mp, ONLY: mp_bcast
+    USE mp_images, ONLY: intra_image_comm
+    USE io_files, ONLY: ionode, ionode_id
+    USE control_flags, ONLY: lmd
+    !
+    USE cell_base, ONLY: alat
+    USE ions_base, ONLY: nat, amass, ityp
+    USE i_var, ONLY: force_old => force
+    USE e_cards, ONLY: tionvel, rd_vel
+    USE e_motion, ONLY: allocate_e_amd_vars, e_velo
+    INTEGER::ipol, iat
+    REAL(DP)::factor
+    IF (.NOT. lmd) RETURN
+    CALL allocate_e_amd_vars()
+    IF (ionode) THEN
+      IF (.NOT. tionvel) THEN
+        e_velo = 0.0_DP
+        WRITE (*, *) 'No initial velocities provided. Setting to zero.'
+      ELSE
+        WRITE (*, *) 'Initial velocities provided.'
+        DO iat = 1, nat
+          factor = DSQRT(2.0D0/amass(ityp(iat))/amu_ry)/alat
+          DO ipol = 1, 3
+            IF (rd_vel(ipol, iat) >= 0.0_DP) THEN
+              e_velo(ipol, iat) = factor*DSQRT(rd_vel(ipol, iat))
+            ELSE
+              e_velo(ipol, iat) = factor*-DSQRT(-rd_vel(ipol, iat))
+            END IF
+          END DO
+        END DO
+        WRITE (*, *) e_velo
+      END IF
+    END IF
+    WRITE (*, *) e_velo
+    CALL mp_bcast(e_velo, ionode_id, intra_image_comm)
+    WRITE (*, *) e_velo
+    ALLOCATE (force_old(3, nat))
+  END SUBROUTINE i_amd_init
 END SUBROUTINE i_setup
