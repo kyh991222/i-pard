@@ -121,7 +121,6 @@ CONTAINS
       tau_tmp = tau*alat*BOHR_RADIUS_ANGS
       IF (ionode) THEN
         WRITE (iunesum, 2592) curtime, ekin + etot, etot, ekin, temp_new
-        WRITE (iunpos, '("# curtime (fs) =",F14.6)') curtime
         WRITE (iunpos, 2593) (tau_tmp(:, iat), iat=1, nat)
       END IF
     END IF
