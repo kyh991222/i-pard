@@ -99,7 +99,7 @@ CONTAINS
   ! ==================================================
   SUBROUTINE e_write_ekin()
     USE constants, ONLY: ry_to_kelvin, BOHR_RADIUS_ANGS
-    USE io_files, ONLY: stdout, ionode
+    USE io_files, ONLY: ionode
     USE ions_base, ONLY: nat, tau
     USE cell_base, ONLY: alat
     USE force_mod, ONLY: force_new => force
@@ -111,8 +111,8 @@ CONTAINS
     CALL e_forces()
     FORALL (iat=1:nat) &
       e_velo(:, iat) = e_velo(:, iat) &
-                         + 0.5_DP*(force_old(:, iat) + force_new(:, iat)) &
-                         *dt_ry/mass(iat)/alat ! v += a dt
+                       + 0.5_DP*(force_old(:, iat) + force_new(:, iat)) &
+                       *dt_ry/mass(iat)/alat ! v += a dt
 
     IF (MOD(idx_time, energy_step) == 0) THEN
       ekin = 0.5_DP*SUM(mass(1:nat)*SUM(e_velo(:, 1:nat)**2, dim=1)) &

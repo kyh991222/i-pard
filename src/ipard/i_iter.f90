@@ -21,7 +21,7 @@ SUBROUTINE i_iter_end()
   USE control_flags, ONLY: lmd
   USE i_io, ONLY: i_write_energy, i_write_wfc
   USE i_var, ONLY: curtime
-  USE e_motion, ONLY: e_write_ekin, e_velo
+  USE e_motion, ONLY: e_write_ekin
   IMPLICIT NONE
   REAL(DP), EXTERNAL::get_clock
   CALL start_clock('i_iter_end')
