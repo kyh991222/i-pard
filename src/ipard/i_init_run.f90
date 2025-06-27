@@ -3,7 +3,7 @@ SUBROUTINE i_init_run()
   USE force_mod, ONLY: force_new => force
   USE i_io, ONLY: i_write_energy
   USE i_var, ONLY: force_old => force
-  USE e_md, ONLY: e_md_init
+  USE e_motion, ONLY: e_amd_init
   IMPLICIT NONE
   !
   CALL start_clock("i_init_run")
@@ -11,7 +11,7 @@ SUBROUTINE i_init_run()
   IF (lmd) THEN
     CALL e_forces()
     force_old(:, :) = force_new(:, :)
-    CALL e_md_init()
+    CALL e_amd_init()
   END IF
   CALL stop_clock("i_init_run")
 END SUBROUTINE i_init_run

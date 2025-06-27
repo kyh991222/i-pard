@@ -1,6 +1,7 @@
 !> Ref. PW/src/dynamics_module.f90
 !> Totally replace the feature of dynamics_module.f90
-MODULE e_md
+!> It performs the atomic motion description.
+MODULE e_motion
   USE kinds, ONLY: DP
   IMPLICIT NONE
   SAVE
@@ -11,21 +12,21 @@ MODULE e_md
   REAL(DP)::temp_new !< temperature in K
   REAL(DP), ALLOCATABLE, PUBLIC::velocity(:, :) !< velocities of ions
   !
-  PUBLIC::allocate_e_md_vars, dealloc_e_md_vars, &
-           e_md_init, e_move_ions, e_write_ekin
+  PUBLIC::allocate_e_amd_vars, dealloc_e_amd_vars, &
+           e_amd_init, e_move_ions, e_write_ekin
 CONTAINS
-  SUBROUTINE allocate_e_md_vars()
+  SUBROUTINE allocate_e_amd_vars()
     USE ions_base, ONLY: nat
     IF (.NOT. ALLOCATED(mass)) ALLOCATE (mass(nat))
     IF (.NOT. ALLOCATED(velocity)) ALLOCATE (velocity(3, nat))
-  END SUBROUTINE allocate_e_md_vars
+  END SUBROUTINE allocate_e_amd_vars
   ! ==================================================
-  SUBROUTINE dealloc_e_md_vars()
+  SUBROUTINE dealloc_e_amd_vars()
     IF (ALLOCATED(mass)) DEALLOCATE (mass)
     IF (ALLOCATED(velocity)) DEALLOCATE (velocity)
-  END SUBROUTINE dealloc_e_md_vars
+  END SUBROUTINE dealloc_e_amd_vars
   ! ==================================================
-  SUBROUTINE e_md_init()
+  SUBROUTINE e_amd_init()
     USE constants, ONLY: amu_ry
     USE io_files, ONLY: stdout
     USE ions_base, ONLY: amass, ityp, nat, if_pos
@@ -39,9 +40,9 @@ CONTAINS
     ELSE
       ndof = 3*nat - 3
     END IF
-  END SUBROUTINE e_md_init
+  END SUBROUTINE e_amd_init
   ! ==================================================
-  SUBROUTINE md_hinit0()
+  SUBROUTINE e_amd_hinit0()
     USE mp_bands, ONLY: intra_bgrp_comm
     USE control_flags, ONLY: tbeta_smoothing, tq_smoothing, tqr
     USE io_files, ONLY: stdout
@@ -76,7 +77,7 @@ CONTAINS
       CALL init_realspace_vars()
       WRITE (stdout, '(5X,"Real space initialisation completed")')
     END IF
-  END SUBROUTINE md_hinit0
+  END SUBROUTINE e_amd_hinit0
   ! ==================================================
   SUBROUTINE e_move_ions()
     USE mp, ONLY: mp_bcast
@@ -93,7 +94,7 @@ CONTAINS
                       + 0.5_DP*(force_old(:, iat)/mass(iat)/alat)*dt_ry**2 ! 0.5 a dt^2
     END IF
     CALL mp_bcast(tau, ionode_id, intra_bgrp_comm)
-    CALL md_hinit0()
+    CALL e_amd_hinit0()
   END SUBROUTINE e_move_ions
   ! ==================================================
   SUBROUTINE e_write_ekin()
@@ -129,4 +130,4 @@ CONTAINS
 2592 FORMAT(99(F14.6, 1X))
 2593 FORMAT(9999(F15.8, 1X))
   END SUBROUTINE e_write_ekin
-END MODULE e_md
+END MODULE e_motion

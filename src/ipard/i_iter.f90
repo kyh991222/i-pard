@@ -3,7 +3,7 @@ SUBROUTINE i_iter_start()
   USE i_var, ONLY: dt, idx_time, curtime
   USE e_scf, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
                    e_curr_vrs, e_next_vrs
-  USE e_md, ONLY: e_move_ions
+  USE e_motion, ONLY: e_move_ions
   IMPLICIT NONE
   curtime = dt*idx_time
   e_prev_evc = e_curr_evc
@@ -21,7 +21,7 @@ SUBROUTINE i_iter_end()
   USE control_flags, ONLY: lmd
   USE i_io, ONLY: i_write_energy, i_write_wfc
   USE i_var, ONLY: curtime
-  USE e_md, ONLY: e_write_ekin, velocity
+  USE e_motion, ONLY: e_write_ekin, velocity
   IMPLICIT NONE
   REAL(DP), EXTERNAL::get_clock
   CALL start_clock('i_iter_end')

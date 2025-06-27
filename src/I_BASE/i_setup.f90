@@ -43,10 +43,10 @@ CONTAINS
     USE control_flags, ONLY: lmd
     USE ions_base, ONLY: nat
     USE i_var, ONLY: force_old => force
-    USE e_md, ONLY: allocate_e_md_vars, velocity
+    USE e_motion, ONLY: allocate_e_amd_vars, velocity
     CALL i_rho_init()
     IF (lmd) THEN
-      CALL allocate_e_md_vars()
+      CALL allocate_e_amd_vars()
       velocity = 0.0_DP
     END IF
     ALLOCATE (force_old(3, nat))
