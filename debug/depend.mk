@@ -4,6 +4,7 @@ e_forces.o :
 e_force_us.o : e_scf.o 
 e_h_psi.o : 
 enum_calc.o : 
+e_read_cards.o : i_utils.o 
 e_scf.o : 
 e_set_rho.o : 
 e_update_rho.o : e_scf.o i_const.o 
@@ -18,6 +19,7 @@ i_normalize.o : i_const.o
 i_setup.o : e_scf.o e_motion.o i_var.o 
 i_start.o : i_io.o i_input.o 
 i_stop.o : i_io.o 
+i_utils.o : 
 i_var.o : 
 i_init_run.o : e_motion.o i_var.o i_io.o 
 i_iter.o : i_io.o e_motion.o e_scf.o i_var.o 

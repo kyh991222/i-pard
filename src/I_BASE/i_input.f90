@@ -67,8 +67,8 @@ CONTAINS
 
   SUBROUTINE i_read_variables()
     USE io_global, ONLY: qestdin
-    USE read_namelists_module, ONLY: check_namelist_read
     USE open_close_input_file, ONLY: open_input_file, close_input_file
+    USE read_namelists_module, ONLY: check_namelist_read
     !
     INTEGER::ios = 0
     !
@@ -81,6 +81,7 @@ CONTAINS
     READ (qestdin, IONS, IOSTAT=ios)
     CALL i_check_namelist_read(ios, qestdin, 'IONS')
     !... Read Cards
+    CALL e_read_cards()
     ios = close_input_file()
   END SUBROUTINE i_read_variables
 

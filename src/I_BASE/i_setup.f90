@@ -40,14 +40,25 @@ CONTAINS
   ! ==================================================
   SUBROUTINE i_setup_ipard()
     USE kinds, ONLY: DP
+    USE mp, ONLY: mp_bcast
+    USE mp_images, ONLY: intra_image_comm
+    USE io_files, ONLY: ionode, ionode_id
     USE control_flags, ONLY: lmd
+    USE input_parameters, ONLY: rd_vel
     USE ions_base, ONLY: nat
     USE i_var, ONLY: force_old => force
-    USE e_motion, ONLY: allocate_e_amd_vars, velocity
+    USE e_motion, ONLY: allocate_e_amd_vars, e_velo
     CALL i_rho_init()
     IF (lmd) THEN
       CALL allocate_e_amd_vars()
-      velocity = 0.0_DP
+      IF (ionode) THEN
+        IF (ALLOCATED(rd_vel)) THEN
+          e_velo = rd_vel
+        ELSE
+          e_velo = 0
+        END IF
+      END IF
+      CALL mp_bcast(e_velo, ionode_id, intra_image_comm)
     END IF
     ALLOCATE (force_old(3, nat))
   END SUBROUTINE i_setup_ipard

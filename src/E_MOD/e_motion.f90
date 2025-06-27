@@ -10,7 +10,7 @@ MODULE e_motion
   REAL(DP), ALLOCATABLE::mass(:) !< atomic masses in ry
   REAL(DP)::total_mass !< total atomic mass in ry
   REAL(DP)::temp_new !< temperature in K
-  REAL(DP), ALLOCATABLE, PUBLIC::velocity(:, :) !< velocities of ions
+  REAL(DP), ALLOCATABLE, PUBLIC::e_velo(:, :) !< velocities of ions
   !
   PUBLIC::allocate_e_amd_vars, dealloc_e_amd_vars, &
            e_amd_init, e_move_ions, e_write_ekin
@@ -18,12 +18,12 @@ CONTAINS
   SUBROUTINE allocate_e_amd_vars()
     USE ions_base, ONLY: nat
     IF (.NOT. ALLOCATED(mass)) ALLOCATE (mass(nat))
-    IF (.NOT. ALLOCATED(velocity)) ALLOCATE (velocity(3, nat))
+    IF (.NOT. ALLOCATED(e_velo)) ALLOCATE (e_velo(3, nat))
   END SUBROUTINE allocate_e_amd_vars
   ! ==================================================
   SUBROUTINE dealloc_e_amd_vars()
     IF (ALLOCATED(mass)) DEALLOCATE (mass)
-    IF (ALLOCATED(velocity)) DEALLOCATE (velocity)
+    IF (ALLOCATED(e_velo)) DEALLOCATE (e_velo)
   END SUBROUTINE dealloc_e_amd_vars
   ! ==================================================
   SUBROUTINE e_amd_init()
@@ -90,7 +90,7 @@ CONTAINS
     IF (ionode) THEN
       FORALL (iat=1:nat) &
         tau(:, iat) = tau(:, iat) &
-                      + velocity(:, iat)*dt_ry & ! v dt
+                      + e_velo(:, iat)*dt_ry & ! v dt
                       + 0.5_DP*(force_old(:, iat)/mass(iat)/alat)*dt_ry**2 ! 0.5 a dt^2
     END IF
     CALL mp_bcast(tau, ionode_id, intra_bgrp_comm)
@@ -110,12 +110,12 @@ CONTAINS
     REAL(DP)::ekin, tau_tmp(3, nat)
     CALL e_forces()
     FORALL (iat=1:nat) &
-      velocity(:, iat) = velocity(:, iat) &
+      e_velo(:, iat) = e_velo(:, iat) &
                          + 0.5_DP*(force_old(:, iat) + force_new(:, iat)) &
                          *dt_ry/mass(iat)/alat ! v += a dt
 
     IF (MOD(idx_time, energy_step) == 0) THEN
-      ekin = 0.5_DP*SUM(mass(1:nat)*SUM(velocity(:, 1:nat)**2, dim=1)) &
+      ekin = 0.5_DP*SUM(mass(1:nat)*SUM(e_velo(:, 1:nat)**2, dim=1)) &
              *alat**2 ! 0.5 m v^2
       temp_new = ekin*ry_to_kelvin
       tau_tmp = tau*alat*BOHR_RADIUS_ANGS
