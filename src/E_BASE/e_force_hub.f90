@@ -145,7 +145,7 @@ SUBROUTINE e_force_hub(forceh)
     npw = ngk(ik)
     !
     !> IPARD CHANGED
-    evc(:, :) = e_next_evc(:, :, 4)
+    evc(:, :) = e_next_evc(:, :, ik)
     ! IF (nks > 1) CALL get_buffer( evc, nwordwfc, iunwfc, ik )
     !$acc update device(evc)
     !
