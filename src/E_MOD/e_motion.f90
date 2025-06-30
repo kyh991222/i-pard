@@ -121,12 +121,12 @@ CONTAINS
       tau_tmp = tau*alat*BOHR_RADIUS_ANGS
       IF (ionode) THEN
         WRITE (iunesum, 2592) curtime, ekin + etot, etot, ekin, temp_new
-        WRITE (iunpos, 2593) (tau_tmp(:, iat), iat=1, nat)
+        WRITE (iunpos, 2593) curtime, (tau_tmp(:, iat), iat=1, nat)
       END IF
     END IF
 
     force_old(:, :) = force_new(:, :)
 2592 FORMAT(99(F14.6, 1X))
-2593 FORMAT(9999(F15.8, 1X))
+2593 FORMAT(F14.6, 9999(F15.8, 1X))
   END SUBROUTINE e_write_ekin
 END MODULE e_motion

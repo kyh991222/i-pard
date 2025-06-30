@@ -1,22 +1,21 @@
 !> Ref. Modules/read_cards.f90
 !> Need to totally copy.
 !> Because we will use custom cards.
-MODULE e_cards
+MODULE i_cards
   USE kinds, ONLY: DP
   USE parser, ONLY: read_line, field_count
   IMPLICIT NONE
   PRIVATE
-
   LOGICAL::tend
   CHARACTER(len=256)::line
   CHARACTER(len=80)::card
-  PUBLIC::e_read_cards
+  PUBLIC::i_read_cards
 
   !... ATOMIC_VELOCITIES
   LOGICAL, PUBLIC::tionvel = .FALSE.
   REAL(DP), PUBLIC::rd_vel(3, 1000)
 CONTAINS
-  SUBROUTINE e_read_cards()
+  SUBROUTINE i_read_cards()
     USE kinds, ONLY: DP
     USE parser, ONLY: parse_unit
     USE io_global, ONLY: qestdin
@@ -36,10 +35,10 @@ CONTAINS
       !
       SELECT CASE (TRIM(card))
       CASE ('ATOMIC_VELOCITIES')
-        CALL e_read_velocities()
+        CALL i_read_velocities()
       END SELECT
     END DO
-  END SUBROUTINE e_read_cards
+  END SUBROUTINE i_read_cards
   !
   FUNCTION empty_line()
     !> Check if the line is empty
@@ -51,13 +50,13 @@ CONTAINS
         line == 'END') empty_line = .TRUE.
   END FUNCTION empty_line
   !
-  SUBROUTINE e_post_read_cards(card_name)
+  SUBROUTINE i_post_read_cards(card_name)
     USE io_files, ONLY: stdout
     CHARACTER(LEN=*), INTENT(IN) :: card_name
-    WRITE (stdout, *) 'Read Card: ', TRIM(card_name)
-  END SUBROUTINE e_post_read_cards
+    WRITE (stdout, *) '    Read Card: ', TRIM(card_name)
+  END SUBROUTINE i_post_read_cards
   !
-  SUBROUTINE e_read_velocities()
+  SUBROUTINE i_read_velocities()
     INTEGER::nfield, idx
     INTEGER::iat, ipol
     REAL(DP)::vel_tmp(3)
@@ -87,6 +86,6 @@ CONTAINS
     END DO
     !
     tionvel = .TRUE.
-    CALL e_post_read_cards('ATOMIC_VELOCITIES')
-  END SUBROUTINE e_read_velocities
-END MODULE e_cards
+    CALL i_post_read_cards('ATOMIC_VELOCITIES')
+  END SUBROUTINE i_read_velocities
+END MODULE i_cards

@@ -7,7 +7,6 @@ CONTAINS
   !> Ref. PW/src/input.f90
   SUBROUTINE i_iosys_pw()
     USE kinds, ONLY: DP
-    USE i_input, ONLY: i_read_err
     !... control_iosys
     USE input_parameters, ONLY: tprnfor, ion_dynamics
     USE control_flags, ONLY: lmd, lforce => tprnfor
@@ -38,7 +37,7 @@ CONTAINS
       CASE ('langevin-smc', 'langevin+smc')
         calc = 'ls'
       CASE DEFAULT
-        CALL i_read_err('io_dynamics not supported:', TRIM(ion_dynamics), .TRUE.)
+        CALL errore('i_iosys', 'ion_dynamics not supported:'//TRIM(ion_dynamics), .TRUE.)
       END SELECT
     END IF
     ! ... tmpdir_iosys
@@ -52,16 +51,13 @@ CONTAINS
 
   SUBROUTINE i_iosys_ipard()
     USE kinds, ONLY: DP
+    USE input_parameters, ONLY: nstep, dt_in => dt
     USE i_const, ONLY: FS2RY
-    USE i_input, ONLY: i_read_err
-    USE i_io, ONLY: energy_step, wfc_step
     USE i_var, ONLY: dt, dt_ry, nmax
     !
+    dt = dt_in
     dt_ry = dt*FS2RY
-    CALL i_read_err('Time step (dt) is not positive:', dt, dt <= 0.0_DP)
-    CALL i_read_err('nmax must be positive:', nmax, nmax <= 0)
-    CALL i_read_err('energy_step must be positive:', energy_step, energy_step <= 0.0_DP)
-    CALL i_read_err('wfc_step must be positive:', wfc_step, wfc_step <= 0.0_DP)
+    nmax = nstep
   END SUBROUTINE i_iosys_ipard
 
 END SUBROUTINE i_iosys
