@@ -528,7 +528,7 @@ SUBROUTINE e_forces()
 !   !
 !   lforce = .TRUE.
 !   !
-!   CALL stop_clock('forces')
+  CALL stop_clock('forces')
 !   !
 !   IF ((sumfor < 10.D0*sumscf) .AND. (sumfor > nat*eps)) &
 !   WRITE (stdout, '(5x,"SCF correction compared to forces is large: ", &
