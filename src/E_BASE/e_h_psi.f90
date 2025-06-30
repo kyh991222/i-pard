@@ -7,6 +7,10 @@ SUBROUTINE e_h_psi(m, psi, hpsi)
   COMPLEX(DP), INTENT(IN):: psi(npwx*npol, m)
   COMPLEX(DP), INTENT(OUT):: hpsi(npwx*npol, m)
   !
+  CALL start_clock('e_h_psi')
+  !
   CALL h_psi(npwx, npw, m, psi, hpsi)
   ! CALL e_vp(npwx, npw, m, psi, hpsi)
+  !
+  CALL stop_clock('e_h_psi')
 END SUBROUTINE e_h_psi

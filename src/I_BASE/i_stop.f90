@@ -34,8 +34,10 @@ SUBROUTINE i_print_clock_ipard()
 
   WRITE (stdout, 7556) 'i_propagator'
   CALL print_clock("i_solver")
+  CALL print_clock("e_h_psi")
+  CALL print_clock("e_update_rho")
 
   WRITE (stdout, 7556) 'i_iter_end'
   CALL print_clock("i_write_wfc")
-7556 FORMAT(/,5X, 'Called by ', A, ':')
+7556 FORMAT(/, 5X, 'Called by ', A, ':')
 END SUBROUTINE i_print_clock_ipard

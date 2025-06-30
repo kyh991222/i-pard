@@ -24,6 +24,7 @@ SUBROUTINE e_update_rho()
   REAL(DP)::grids(dffts%nnr)
   REAL(DP)::gridd(dfftp%nnr)
   !
+  CALL start_clock('e_update_rho')
   ! ... Build rho
   ispin = 1
   e_new_rho_r(:, :) = 0._DP
@@ -70,5 +71,7 @@ SUBROUTINE e_update_rho()
   ! ... Compute total local potential
   CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin, doublegrid)
   e_next_vrs = vrs
+  !
+  CALL stop_clock('e_update_rho')
   RETURN
 END SUBROUTINE e_update_rho

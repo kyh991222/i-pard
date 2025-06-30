@@ -1,4 +1,4 @@
-SUBROUTINE e_etot(e_evc)
+SUBROUTINE e_etot()
   USE kinds, ONLY: DP
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: intra_bgrp_comm, inter_pool_comm
@@ -23,9 +23,8 @@ SUBROUTINE e_etot(e_evc)
   USE extfield, ONLY: etotefield
   USE ener, ONLY: etot, ewld, etxc, ehart, epaw
   USE i_const, ONLY: ZERO_DCMPLX
-  USE e_scf, ONLY: e_charge
+  USE e_scf, ONLY: e_charge, e_next_evc
   IMPLICIT NONE
-  COMPLEX(DP), INTENT(IN)::e_evc(npwx*npol, nbnd, nks)
   REAL(DP), EXTERNAL::ewald
   INTEGER::ibnd
   REAL(DP)::Energy !< Energy of the electrons
@@ -46,25 +45,25 @@ SUBROUTINE e_etot(e_evc)
     CALL init_us_2(npw, igk_k(1, current_k), xk(:, current_k), vkb)
 
     ! ... eigenvalue energy
-    CALL e_h_psi(nbnd, e_evc(:, :, current_k), h_evc(:, :))
+    CALL e_h_psi(nbnd, e_next_evc(:, :, current_k), h_evc(:, :))
 
     IF (okvan) THEN
       s_evc(:, :) = ZERO_DCMPLX
-      CALL s_psi(npwx, npw, nbnd, e_evc(:, :, current_k), s_evc(:, :))
+      CALL s_psi(npwx, npw, nbnd, e_next_evc(:, :, current_k), s_evc(:, :))
     END IF
 
     DO ibnd = 1, nbnd
-      h_sum = SUM(DBLE(CONJG(e_evc(1:npw, ibnd, current_k))*h_evc(1:npw, ibnd)))
-      IF (okvan) s_sum = SUM(DBLE(CONJG(e_evc(1:npw, ibnd, current_k))*s_evc(1:npw, ibnd)))
+      h_sum = SUM(DBLE(CONJG(e_next_evc(1:npw, ibnd, current_k))*h_evc(1:npw, ibnd)))
+      IF (okvan) s_sum = SUM(DBLE(CONJG(e_next_evc(1:npw, ibnd, current_k))*s_evc(1:npw, ibnd)))
 
       IF (noncolin) THEN
         h_sum = h_sum + &
                 SUM(DBLE( &
-                    CONJG(e_evc(npwx + 1:npwx + npw, ibnd, current_k)) &
+                    CONJG(e_next_evc(npwx + 1:npwx + npw, ibnd, current_k)) &
                     *h_evc(npwx + 1:npwx + npw, ibnd)))
         IF (okvan) s_sum = s_sum + &
                            SUM(DBLE( &
-                               CONJG(e_evc(npwx + 1:npwx + npw, ibnd, current_k)) &
+                               CONJG(e_next_evc(npwx + 1:npwx + npw, ibnd, current_k)) &
                                *s_evc(npwx + 1:npwx + npw, ibnd)))
       END IF
 
