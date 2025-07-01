@@ -12,7 +12,7 @@ SUBROUTINE i_propagator_CN()
                     deallocate_bec_type
   !
   USE scf, ONLY: vrs
-  USE lsda_mod, ONLY: nspin
+  USE lsda_mod, ONLY: nspin, lsda, current_spin, isk
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX
@@ -79,7 +79,7 @@ SUBROUTINE i_propagator_CN()
     ! ... finalize Hamiltonian
     l_sum = l_sum/DBLE(nbnd)/DBLE(nks)
     thr_sum = thr_sum/DBLE(nbnd)/DBLE(nks)
-    WRITE (stdout, '(10x," m, l_sum, thr: ",I4,2E14.5)') idx_ham, l_sum, thr_sum
+    WRITE (stdout, '(10x,"m, l_sum, thr: ",I4,2E14.5)') idx_ham, l_sum, thr_sum
 
     ! ... finalize wavefunctions and charge density
     CALL i_normalize(e_next_evc(:, :, :))
@@ -90,7 +90,7 @@ SUBROUTINE i_propagator_CN()
     ! ... check convergence
     CALL CN_check_convergence()
     IF (.NOT. biter) THEN
-      WRITE (stdout, '(5x,"drho: ",E12.5)') drho
+      WRITE (stdout, '(10x,"drho: ",E12.5)') drho
     END IF
   END DO
   CALL deallocate_bec_type(becp)

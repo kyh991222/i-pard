@@ -1,10 +1,13 @@
 SUBROUTINE i_iter_start()
   USE control_flags, ONLY: lmd
+  USE io_files, ONLY: stdout
   USE i_var, ONLY: dt, idx_time, curtime
   USE e_scf, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
                    e_curr_vrs, e_next_vrs
   USE e_motion, ONLY: e_move_ions
   IMPLICIT NONE
+  WRITE (stdout, *) '=================================================='
+  WRITE (stdout, '(5X, "Time step   :",I8)') idx_time
   curtime = dt*idx_time
   e_prev_evc = e_curr_evc
   e_curr_evc = e_next_evc
@@ -20,7 +23,6 @@ SUBROUTINE i_iter_end()
   USE io_global, ONLY: stdout
   USE control_flags, ONLY: lmd
   USE i_io, ONLY: i_write_energy, i_write_wfc
-  USE i_var, ONLY: curtime
   USE e_motion, ONLY: e_write_ekin
   IMPLICIT NONE
   REAL(DP), EXTERNAL::get_clock
@@ -32,7 +34,6 @@ SUBROUTINE i_iter_end()
   IF (lmd) CALL e_write_ekin()
 
   WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'
-  WRITE (stdout, *) '=================================================='
   CALL stop_clock('i_iter_end')
   CALL i_check_if_stop()
 212 FORMAT(5X, A12, ":", F18.2, ' ', A4)
