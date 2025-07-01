@@ -26,12 +26,12 @@ CONTAINS
   SUBROUTINE i_io_open()
     USE control_flags, ONLY: lmd
     OPEN (iunetot, file=file_etot)
-    WRITE (iunetot, 42914) 'etot(Ry)', 'hartree', 'XC', 'ewald', 'eigen sum', '[hubbard]', '[paw]'
+    WRITE (iunetot, 42914) 'etot(eV)', 'hartree', 'XC', 'ewald', 'eigen sum', '[hubbard]', '[paw]'
     OPEN (iuneigen, file=file_eigen)
     WRITE (iuneigen, 42915) 'eigenvalues(eV)'
     IF (lmd) THEN
       OPEN (iunesum, file=file_esum)
-      WRITE (iunesum, 42914) 'etot+ekin(Ry)', 'etot', 'ekin', 'temper.(K)'
+      WRITE (iunesum, 42914) 'etot+ekin(eV)', 'etot', 'ekin', 'temper.(K)'
       OPEN (iunpos, file=file_pos)
       WRITE (iunpos, 42915) 'XYZs(Angstrom)'
     END IF

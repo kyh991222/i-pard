@@ -98,7 +98,7 @@ CONTAINS
   END SUBROUTINE e_move_ions
   ! ==================================================
   SUBROUTINE e_write_ekin()
-    USE constants, ONLY: ry_to_kelvin, BOHR_RADIUS_ANGS
+    USE constants, ONLY: RYtoEV, ry_to_kelvin, BOHR_RADIUS_ANGS
     USE io_files, ONLY: ionode
     USE ions_base, ONLY: nat, tau
     USE cell_base, ONLY: alat
@@ -120,7 +120,8 @@ CONTAINS
       temp_new = ekin*ry_to_kelvin
       tau_tmp = tau*alat*BOHR_RADIUS_ANGS
       IF (ionode) THEN
-        WRITE (iunesum, 2592) curtime, ekin + etot, etot, ekin, temp_new
+        WRITE (iunesum, 2592) curtime, &
+          (ekin + etot)*RYtoEV, etot*RYtoEV, ekin*RYtoEV, temp_new
         WRITE (iunpos, 2593) curtime, (tau_tmp(:, iat), iat=1, nat)
       END IF
     END IF
