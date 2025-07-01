@@ -47,6 +47,7 @@ SUBROUTINE i_propagator_CN()
     vrs = 0.5_DP*(e_curr_vrs + e_next_vrs)
     DO idx_ks = 1, nks
       npw = ngk(idx_ks)
+      IF (lsda) current_spin = isk(idx_ks)
       current_k = idx_ks
       CALL g2_kin(idx_ks)
 
