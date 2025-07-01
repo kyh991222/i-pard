@@ -35,7 +35,7 @@ CONTAINS
       OPEN (iunpos, file=file_pos)
       WRITE (iunpos, 42915) 'XYZs(Angstrom)'
     END IF
-42914 FORMAT('#    time(fs)', 99(1X, A14))
+42914 FORMAT('#    time(fs)', 99(1X, A18))
 42915 FORMAT('#    time(fs)', 3X, A)
   END SUBROUTINE i_io_open
   !

@@ -5,8 +5,6 @@
 SUBROUTINE i_propagator_CN()
   USE kinds, ONLY: DP
   USE io_global, ONLY: stdout
-  USE mp, ONLY: mp_sum
-  USE fft_base, ONLY: dfftp
   USE wvfct, ONLY: npw, npwx, nbnd, current_k
   USE klist, ONLY: nks, ngk, igk_k, xk
   USE uspp, ONLY: okvan, nkb, vkb
@@ -99,6 +97,7 @@ SUBROUTINE i_propagator_CN()
   !
 CONTAINS
   SUBROUTINE CN_check_convergence()
+    USE i_var, ONLY: eps
     IF (l_sum > 10._DP) THEN
       RETURN
     ELSE IF (idx_ham > mmax) THEN
@@ -106,14 +105,18 @@ CONTAINS
       RETURN
     ELSE IF (idx_ham /= 1) THEN
       CALL calc_drho()
+      IF (eps > drho) THEN
+        biter = .FALSE.
+      END IF
     END IF
   END SUBROUTINE CN_check_convergence
   !
   SUBROUTINE calc_drho()
+    USE mp, ONLY: mp_sum
     USE mp_global, ONLY: intra_bgrp_comm, me_bgrp
+    USE fft_base, ONLY: dfftp
     USE cell_base, ONLY: omega
     USE e_scf, ONLY: e_charge
-    USE i_var, ONLY: eps
     INTEGER:: ix, iy, iz, iqq, jj
     INTEGER:: nr3_start
     REAL(DP):: drho_tmp(dfftp%nr1, dfftp%nr2, dfftp%nr3)
@@ -154,11 +157,6 @@ CONTAINS
     ! Normalize the charge density difference in each electron
     drho = drho/(dfftp%nr1*dfftp%nr2*dfftp%nr3)*omega
     drho = ABS(drho)/e_charge
-
-    ! Check convergence
-    IF (eps > drho) THEN
-      biter = .FALSE.
-    END IF
 
   END SUBROUTINE calc_drho
 END SUBROUTINE i_propagator_CN

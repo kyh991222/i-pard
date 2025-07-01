@@ -109,7 +109,7 @@ CONTAINS
 211 FORMAT(5X, A12, ":", F18.10, ' ', A2)
     WRITE (stdout, 211) "charge      ", e_charge
     WRITE (stdout, 211) "Total energy", etot, "Ry"
-2592 FORMAT(99(F14.6, 1X))
+2592 FORMAT(F14.6, 99(1X, F18.10))
     WRITE (iunetot, 2592) curtime, etot, ehart, etxc, ewld, Energy, eth, epaw
     WRITE (iuneigen, 2592) curtime, eigen(:, :)*RYtoEV
   END SUBROUTINE e_write_ener_info

@@ -126,7 +126,7 @@ CONTAINS
     END IF
 
     force_old(:, :) = force_new(:, :)
-2592 FORMAT(99(F14.6, 1X))
-2593 FORMAT(F14.6, 9999(F15.8, 1X))
+2592 FORMAT(F14.6, 99(1X, F18.10))
+2593 FORMAT(F14.6, 9999(F18.10, 1X))
   END SUBROUTINE e_write_ekin
 END MODULE e_motion

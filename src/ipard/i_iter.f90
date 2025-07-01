@@ -31,11 +31,9 @@ SUBROUTINE i_iter_end()
   CALL i_write_wfc()
   IF (lmd) CALL e_write_ekin()
 
-  WRITE (stdout, 211) 'current time', curtime, 'fs'
   WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'
   WRITE (stdout, *) '=================================================='
   CALL stop_clock('i_iter_end')
   CALL i_check_if_stop()
-211 FORMAT(5X, A12, ":", F18.10, ' ', A2)
 212 FORMAT(5X, A12, ":", F18.2, ' ', A4)
 END SUBROUTINE i_iter_end
