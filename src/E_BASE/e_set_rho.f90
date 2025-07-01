@@ -4,14 +4,14 @@ SUBROUTINE e_set_rho(e_rho_r, e_rho_g)
   USE fft_base, ONLY: dfftp
   USE gvect, ONLY: ngm
   USE scf, ONLY: rho
-  USE lsda_mod, ONLY: nspin
+  USE lsda_mod, ONLY: nspin, lsda
   IMPLICIT NONE
   REAL(DP), INTENT(IN) :: e_rho_r(dfftp%nnr, nspin)
   COMPLEX(DP), INTENT(IN) :: e_rho_g(ngm, nspin)
   !
   rho%of_r(:, :) = 0._DP
   rho%of_g(:, :) = 0._DP
-  IF (nspin /= 2) THEN
+  IF (.NOT. lsda) THEN
     rho%of_r(:, :) = e_rho_r(:, :)
     rho%of_g(:, :) = e_rho_g(:, :)
   ELSE

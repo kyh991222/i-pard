@@ -11,7 +11,7 @@ SUBROUTINE e_etot()
   USE cell_base, ONLY: omega, alat, at, bg
   USE ions_base, ONLY: nat, nsp, ityp, zv, tau
   !
-  USE lsda_mod, ONLY: isk, current_spin
+  USE lsda_mod, ONLY: isk, current_spin, nspin, lsda
   USE noncollin_module, ONLY: noncolin, npol
   USE becmod, ONLY: becp, allocate_bec_type, deallocate_bec_type
   USE uspp, ONLY: nkb, vkb, okvan
@@ -82,8 +82,13 @@ SUBROUTINE e_etot()
   CALL mp_sum(Energy, inter_pool_comm)
 
   ! ... E_pot = int {V*rho}d^3r
-  epot = SUM(v%of_r(:, :)*rho%of_r(:, :)) &
-         *omega/(dfftp%nr1*dfftp%nr2*dfftp%nr3)
+  IF (.NOT. lsda) THEN
+    epot = SUM(v%of_r(:, :)*rho%of_r(:, :))
+  ELSE
+    epot = SUM(v%of_r(:, 1)*(rho%of_r(:, 1) + rho%of_r(:, 2)) &
+               + v%of_r(:, 2)*(rho%of_r(:, 1) - rho%of_r(:, 2)))*0.5
+  END IF
+  epot = epot*omega/(dfftp%nr1*dfftp%nr2*dfftp%nr3)
   CALL mp_sum(epot, intra_bgrp_comm)
 
   ! ... ewald energy

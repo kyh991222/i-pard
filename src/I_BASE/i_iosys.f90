@@ -15,10 +15,10 @@ CONTAINS
     USE symm_base, ONLY: invsym, nosym
     !... tmpdir_iosys
     USE input_parameters, ONLY: prefix_ => prefix, outdir
-    CHARACTER(LEN=256), EXTERNAL :: trimcheck
     !... pseudo_iosys
     !... magnetization_iosys
     !
+    CHARACTER(LEN=256), EXTERNAL :: trimcheck
     ! ... control_iosys
     lforce = tprnfor
     IF (lmd) THEN

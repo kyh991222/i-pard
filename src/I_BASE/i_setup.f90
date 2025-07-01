@@ -20,14 +20,14 @@ CONTAINS
     USE scf, ONLY: v, vrs, vltot, kedtau
     USE fixed_occ, ONLY: tfixed_occ, f_inp
     USE ions_base, ONLY: if_pos, nat
+    USE noncollin_module, ONLY: noncolin
     !
     ! compute total local potential (external+scf)
     CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, &
                  nspin, doublegrid)
     ! Occupations
-    ! TODO: read occupations
     IF (tfixed_occ) THEN
-      IF (nspin == 4) THEN
+      IF (noncolin) THEN
         ALLOCATE (f_inp(nbnd, 1))
       ELSE
         ALLOCATE (f_inp(nbnd, nspin))
