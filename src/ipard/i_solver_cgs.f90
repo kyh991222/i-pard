@@ -211,10 +211,10 @@ SUBROUTINE i_solve_cgs(idx_ham, b_rhs, x_lhs, l_sum, thr_sum)
         H_evc(:) = d_evc + DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(:)
       END IF
 
-      r_evc(1:npw) = r_evc(1:npw) - H_evc(1:npw)
+      r_evc(1:npw) = r_evc(1:npw) - alpha*H_evc(1:npw)
       IF (noncolin) THEN
         r_evc(npwx + 1:npwx + npw) = r_evc(npwx + 1:npwx + npw) &
-                                     - H_evc(npwx + 1:npwx + npw)
+                                     - alpha*H_evc(npwx + 1:npwx + npw)
       END IF
     END DO
   END DO
