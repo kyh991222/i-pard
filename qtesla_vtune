@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+#PBS -l nodes=1:ppn=32
+#PBS -N IPARD_vtune
+#PBS -q tesla
+#PBS -r n
+#PBS -j oe
+
+NPROCS=$(wc -l <"$PBS_NODEFILE")
+export OMP_NUM_THREADS=1
+cd "$PBS_O_WORKDIR" || exit 1
+
+module load qe-7.3.1
+##############################
+## MPI run for ipard example ##
+##############################
+
+
+# User Must Set Collection Type
+postfix="ps"
+
+# Ready vtune
+datetime=$(date +%y%m%d_%H%M%S)
+
+# Collection Options
+declare -A collections=(
+    ["ps"]="performance-snapshot"
+    ["hs"]="hotspots"
+    ["th"]="threading"
+    ["ma"]="memory-access"
+    ["mc"]="memory-consumption"
+    ["hpc"]="hpc-performance"
+)
+
+if [[ ! "${collections[$postfix]}" ]]; then
+	echo "Error: Invalid collection '$postfix'"
+	exit 1
+fi
+
+collection="${collections[$postfix]}"
+echo "Using collection: $collection (postfix: $postfix)"
+
+# Ready Run
+cd test/debug_test || exit
+rm -r work
+cp -r work_scf work
+
+# Run vtune
+RESULT_DIR="$HOME/intel/vtune/projects/ipard/r${datetime}${postfix}"
+run_prof() {
+time mpirun -n "$NPROCS" \
+  vtune -r "$RESULT_DIR" \
+	-collect "$collection" \
+	--app-working-dir="$(pwd)" \
+	-data-limit=0 \
+	-- ipard.x <ipard.in >ipard.out
+}
+
+run_prof
