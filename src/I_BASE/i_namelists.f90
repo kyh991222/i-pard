@@ -7,6 +7,9 @@ MODULE i_namelists
   USE i_io, ONLY: energy_step, wfc_step
   !... &Ions
   USE input_parameters, ONLY: ion_dynamics
+  !... &Ipard
+  USE i_window, ONLY: win_min_enforce, win_max_enforce, &
+                      win_min_bnd, win_max_bnd, win_min_e, win_max_e
   !
   USE mp, ONLY: mp_bcast
   USE mp_images, ONLY: intra_image_comm
@@ -20,6 +23,8 @@ MODULE i_namelists
   NAMELIST /IONS/ ion_dynamics
 
   ! ... Namelist IPARD
+  NAMELIST /IPARD/ win_min_enforce, win_max_enforce, &
+    win_min_bnd, win_max_bnd, win_min_e, win_max_e
 CONTAINS
   SUBROUTINE i_read_namelists()
     USE read_namelists_module, ONLY: check_namelist_read
@@ -30,6 +35,7 @@ CONTAINS
     ios = 0
     CALL i_control_defaults()
     CALL i_ions_defaults()
+    CALL i_ipard_defaults()
     !... &Control
     IF (ionode) READ (qestdin, CONTROL, IOSTAT=ios)
     CALL check_namelist_read(ios, qestdin, 'CONTROL')
@@ -42,6 +48,12 @@ CONTAINS
     CALL i_ions_bcast()
     CALL i_ions_checkin()
     WRITE (stdout, 1221) 'IONS'
+    !... &Ipard
+    IF (ionode) READ (qestdin, IPARD, IOSTAT=ios)
+    CALL check_namelist_read(ios, qestdin, 'IPARD')
+    CALL i_ipard_bcast()
+    CALL i_ipard_checkin()
+    WRITE (stdout, 1221) 'IPARD'
 1221 FORMAT(5X, 'Read Namelist: &', A)
   END SUBROUTINE i_read_namelists
   ! ==================================================
@@ -66,10 +78,14 @@ CONTAINS
   !
   SUBROUTINE i_control_checkin()
     USE kinds, ONLY: DP
-    IF (dt <= 0.0_DP) CALL errore('i_control_checkin', 'dt must be positive', 1)
-    IF (nstep <= 0) CALL errore('i_control_checkin', 'nstep must be positive', 1)
-    IF (energy_step <= 0) CALL errore('i_control_checkin', 'energy_step must be positive', 1)
-    IF (wfc_step <= 0) CALL errore('i_control_checkin', 'wfc_step must be positive', 1)
+    IF (dt <= 0.0_DP) &
+      CALL errore('i_control_checkin', 'dt must be positive', 1)
+    IF (nstep <= 0) &
+      CALL errore('i_control_checkin', 'nstep must be positive', 1)
+    IF (energy_step <= 0) &
+      CALL errore('i_control_checkin', 'energy_step must be positive', 1)
+    IF (wfc_step <= 0) &
+      CALL errore('i_control_checkin', 'wfc_step must be positive', 1)
   END SUBROUTINE i_control_checkin
   ! ==================================================
   SUBROUTINE i_ions_defaults()
@@ -82,5 +98,26 @@ CONTAINS
   !
   SUBROUTINE i_ions_checkin()
   END SUBROUTINE i_ions_checkin
+  ! ==================================================
+  SUBROUTINE i_ipard_defaults()
+  END SUBROUTINE i_ipard_defaults
+  !
+  SUBROUTINE i_ipard_bcast()
+    CALL mp_bcast(win_min_enforce, ionode_id, intra_image_comm)
+    CALL mp_bcast(win_max_enforce, ionode_id, intra_image_comm)
+    CALL mp_bcast(win_min_bnd, ionode_id, intra_image_comm)
+    CALL mp_bcast(win_max_bnd, ionode_id, intra_image_comm)
+    CALL mp_bcast(win_min_e, ionode_id, intra_image_comm)
+    CALL mp_bcast(win_max_e, ionode_id, intra_image_comm)
+  END SUBROUTINE i_ipard_bcast
+  !
+  SUBROUTINE i_ipard_checkin()
+    IF (win_min_bnd < 1) &
+      CALL errore('i_ipard_checkin', 'win_min_bnd must be >= 1', 1)
+    IF (win_min_bnd >= win_max_bnd) &
+      CALL errore('i_ipard_checkin', 'win_max_bnd must be > win_min_bnd', 1)
+    IF (win_min_e >= win_max_e) &
+      CALL errore('i_ipard_checkin', 'win_max_e must be > win_min_e', 1)
+  END SUBROUTINE i_ipard_checkin
   ! ==================================================
 END MODULE i_namelists

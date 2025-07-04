@@ -25,7 +25,6 @@ SUBROUTINE i_propagator_CN()
   IMPLICIT NONE
   LOGICAL::biter !< flag for Hamiltonian iteration
   INTEGER::idx_ham !< iterative method to solve midpoint
-  INTEGER::idx_ks  !< k-point index
   REAL(DP)::drho !< change in charge density
   REAL(DP)::l_sum
   REAL(DP)::thr_sum
@@ -45,19 +44,18 @@ SUBROUTINE i_propagator_CN()
 
     ! midpoint Hamiltonian
     vrs = 0.5_DP*(e_curr_vrs + e_next_vrs)
-    DO idx_ks = 1, nks
-      npw = ngk(idx_ks)
-      current_k = idx_ks
-      IF (lsda) current_spin = isk(idx_ks)
-      CALL g2_kin(idx_ks)
+    DO current_k = 1, nks
+      npw = ngk(current_k)
+      IF (lsda) current_spin = isk(current_k)
+      CALL g2_kin(current_k)
 
-      CALL init_us_2(npw, igk_k(1, idx_ks), xk(:, idx_ks), vkb)
-      CALL e_h_psi(nbnd, e_curr_evc(:, :, idx_ks), H_evc)
+      CALL init_us_2(npw, igk_k(1, current_k), xk(:, current_k), vkb)
+      CALL e_h_psi(nbnd, e_curr_evc(:, :, current_k), H_evc)
 
       ! compute b (right-hand side) for linear system Ax=b
       b_rhs(:, :) = ZERO_DCMPLX
       IF (okvan) THEN
-        CALL s_psi(npwx, npw, nbnd, e_curr_evc(1:npwx*npol, :, idx_ks), S_evc(:, :))
+        CALL s_psi(npwx, npw, nbnd, e_curr_evc(1:npwx*npol, :, current_k), S_evc(:, :))
         b_rhs(1:npw, :) = S_evc(1:npw, :) &
                           - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(1:npw, :)
         IF (noncolin) THEN
@@ -65,15 +63,15 @@ SUBROUTINE i_propagator_CN()
                                           - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(npwx + 1:npwx + npw, :)
         END IF
       ELSE
-        b_rhs(1:npw, :) = e_curr_evc(1:npw, :, idx_ks) &
+        b_rhs(1:npw, :) = e_curr_evc(1:npw, :, current_k) &
                           - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(1:npw, :)
         IF (noncolin) THEN
-          b_rhs(npwx + 1:npwx + npw, :) = e_curr_evc(npwx + 1:npwx + npw, :, idx_ks) &
+          b_rhs(npwx + 1:npwx + npw, :) = e_curr_evc(npwx + 1:npwx + npw, :, current_k) &
                                           - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(npwx + 1:npwx + npw, :)
         END IF
       END IF
       ! solve linear system Ax=b
-      CALL i_solver(idx_ham, b_rhs(:, :), e_next_evc(:, :, idx_ks), &
+      CALL i_solver(idx_ham, b_rhs(:, :), e_next_evc(:, :, current_k), &
                     l_sum, thr_sum)
     END DO
 

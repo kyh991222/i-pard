@@ -11,6 +11,7 @@ SUBROUTINE i_solve_cgs(idx_ham, b_rhs, x_lhs, l_sum, thr_sum)
   !
   USE i_const, ONLY: ZERO_DCMPLX, ONE_DCMPLX
   USE i_var, ONLY: dt_ry, lmax
+  USE i_window, ONLY: i_is_out_win_range
   !
   IMPLICIT NONE
   INTEGER, INTENT(IN)::idx_ham !< index of Hamiltonian iteration
@@ -57,6 +58,7 @@ SUBROUTINE i_solve_cgs(idx_ham, b_rhs, x_lhs, l_sum, thr_sum)
   IF (idx_ham == 1) norm_0 = norm_0*1000
   !
   DO ibnd = 1, nbnd
+    IF (i_is_out_win_range(ibnd)) CYCLE
     ! ... compute initial residual
     H_evc(1:npwx*npol) = ZERO_DCMPLX
     r_evc(:) = ZERO_DCMPLX

@@ -14,18 +14,19 @@ i_forces.o :
 i_input.o : i_cards.o i_namelists.o 
 i_io.o : i_const.o e_scf.o i_var.o 
 i_iosys.o : i_var.o i_const.o 
-i_namelists.o : i_io.o 
+i_namelists.o : i_window.o i_io.o 
 i_normalize.o : i_const.o 
-i_setup.o : e_motion.o i_cards.o i_var.o e_scf.o 
+i_setup.o : e_motion.o i_cards.o i_var.o e_scf.o i_window.o 
 i_start.o : i_io.o 
 i_stop.o : i_io.o 
 i_utils.o : 
 i_var.o : 
+i_window.o : 
 i_init_run.o : e_motion.o i_var.o i_io.o 
 i_iter.o : i_io.o e_motion.o e_scf.o i_var.o 
 ipard.o : i_var.o 
 i_propagation.o : e_scf.o 
 i_propagator_CN.o : e_scf.o i_var.o i_const.o 
-i_solver_cgs.o : i_var.o i_const.o 
+i_solver_cgs.o : i_window.o i_var.o i_const.o 
 i_solver.o : 
 enum_calc.o : 

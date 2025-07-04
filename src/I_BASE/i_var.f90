@@ -17,6 +17,7 @@ MODULE i_var
   !... linear solver iter
   INTEGER::lmax = 300
 
-  !
+  !... Quantities
   REAL(DP), ALLOCATABLE::force(:, :) !< forces on atoms
+
 END MODULE i_var

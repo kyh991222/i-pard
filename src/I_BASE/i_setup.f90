@@ -39,8 +39,10 @@ CONTAINS
   END SUBROUTINE i_setup_pw
   ! ==================================================
   SUBROUTINE i_setup_ipard()
+    USE i_window, ONLY: i_win_init
     CALL i_rho_init()
     CALL i_amd_init()
+    CALL i_win_init()
   END SUBROUTINE i_setup_ipard
   !
   SUBROUTINE i_rho_init()
@@ -96,10 +98,10 @@ CONTAINS
     IF (.NOT. lmd) RETURN
     CALL allocate_e_amd_vars()
     IF (.NOT. tionvel) THEN
-      WRITE (stdout, *) 'No initial velocities provided. Setting to zero.'
+      WRITE (stdout, *) '    i_amd_init: No initial velocities provided. Setting to zero.'
       e_velo = 0.0_DP
     ELSE
-      WRITE (stdout, *) 'Initial velocities provided.'
+      WRITE (stdout, *) '    i_amd_init: Initial velocities provided.'
       DO iat = 1, nat
         factor = DSQRT(2.0D0/amass(ityp(iat))/amu_ry)/alat
         DO ipol = 1, 3
