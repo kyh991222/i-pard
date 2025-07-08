@@ -10,19 +10,8 @@ export OMP_NUM_THREADS=1
 cd "$PBS_O_WORKDIR" || exit 1
 
 module load qe-7.3.1
-##############################
-## MPI run for ipard example ##
-##############################
-
-
-# User Must Set Collection Type
-postfix="ps"
-
-# Ready vtune
-datetime=$(date +%y%m%d_%H%M%S)
-
-# Collection Options
-declare -A collections=(
+# Collection Option lists
+declare -A collect_list=(
     ["ps"]="performance-snapshot"
     ["hs"]="hotspots"
     ["th"]="threading"
@@ -30,13 +19,35 @@ declare -A collections=(
     ["mc"]="memory-consumption"
     ["hpc"]="hpc-performance"
 )
+declare -A option_list=(
+  ["hw"]="-knob sampling-mode=hw"
+)
+  
+##############################
+## MPI run for ipard example ##
+##############################
 
-if [[ ! "${collections[$postfix]}" ]]; then
+# User Must Set Collection Type
+postfix="hpc"
+options=()
+datetime=$(date +%y%m%d_%H%M%S)
+
+
+# Ready vtune
+if [[ ! "${collect_list[$postfix]}" ]]; then
 	echo "Error: Invalid collection '$postfix'"
 	exit 1
 fi
+option=()
+for opt in "${options[@]}"; do
+  if [[ "${option_list[$opt]}" ]]; then
+    option+=("${option_list[$opt]}")
+  else
+    echo "Warning: Invalid option '$opt', skipping."
+  fi
+done
 
-collection="${collections[$postfix]}"
+collection="${collect_list[$postfix]}"
 echo "Using collection: $collection (postfix: $postfix)"
 
 # Ready Run
@@ -50,6 +61,7 @@ run_prof() {
 time mpirun -n "$NPROCS" \
   vtune -r "$RESULT_DIR" \
 	-collect "$collection" \
+  "${option[@]}" \
 	--app-working-dir="$(pwd)" \
 	-data-limit=0 \
 	-- ipard.x <ipard.in >ipard.out
