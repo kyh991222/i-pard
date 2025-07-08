@@ -18,7 +18,7 @@ declare -A collect_list=(
     ["mc"]="memory-consumption"
     ["ad"]="anomaly-detection"
     # Microarchitecture
-    ["ua"]="uarch-exploration"
+    ["ue"]="uarch-exploration"
     ["ma"]="memory-access"
     # Parallelism
     ["th"]="threading"
@@ -47,7 +47,7 @@ declare -A option_list=(
 ##############################
 
 # User Must Set Collection Type
-postfix="ma"
+postfix="ue"
 options=()
 datetime=$(date +%y%m%d_%H%M%S)
 
