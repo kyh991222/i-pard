@@ -18,7 +18,7 @@ i_namelists.o : i_window.o i_io.o
 i_normalize.o : i_const.o 
 i_setup.o : e_motion.o i_cards.o i_var.o e_scf.o i_window.o 
 i_start.o : i_io.o 
-i_stop.o : i_io.o 
+i_stop.o : e_scf.o e_motion.o i_io.o 
 i_utils.o : 
 i_var.o : 
 i_window.o : 

@@ -11,6 +11,7 @@ SUBROUTINE i_finalize(code)
   CHARACTER(LEN=*), INTENT(IN) :: code
   !
   CALL i_io_close()
+  CALL dealloc_ipard()
   !
   ! print clock
   WRITE (stdout, '(/,A)', advance='NO') "  PW computation times:"
@@ -23,6 +24,25 @@ SUBROUTINE i_finalize(code)
   CALL stop_pp()
   CALL do_stop()
 END SUBROUTINE i_finalize
+!
+SUBROUTINE dealloc_ipard()
+  USE e_motion, ONLY: dealloc_e_amd_vars
+  USE e_scf, ONLY: e_init_evc, e_prev_evc, e_curr_evc, e_next_evc, &
+                   e_old_rho_r, e_new_rho_r, e_old_rho_g, e_new_rho_g, &
+                   e_curr_vrs, e_next_vrs
+  IMPLICIT NONE
+  CALL dealloc_e_amd_vars()
+  DEALLOCATE (e_init_evc)
+  DEALLOCATE (e_prev_evc)
+  DEALLOCATE (e_next_evc)
+  DEALLOCATE (e_curr_evc)
+  DEALLOCATE (e_new_rho_r)
+  DEALLOCATE (e_old_rho_r)
+  DEALLOCATE (e_new_rho_g)
+  DEALLOCATE (e_old_rho_g)
+  DEALLOCATE (e_next_vrs)
+  DEALLOCATE (e_curr_vrs)
+END SUBROUTINE dealloc_ipard
 !
 SUBROUTINE i_print_clock_ipard()
   USE io_global, ONLY: stdout
