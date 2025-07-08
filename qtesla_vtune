@@ -13,11 +13,30 @@ module load qe-7.3.1
 # Collection Option lists
 declare -A collect_list=(
     ["ps"]="performance-snapshot"
+    # Algorithm
     ["hs"]="hotspots"
-    ["th"]="threading"
-    ["ma"]="memory-access"
     ["mc"]="memory-consumption"
+    ["ad"]="anomaly-detection"
+    # Microarchitecture
+    ["ua"]="uarch-exploration"
+    ["ma"]="memory-access"
+    # Parallelism
+    ["th"]="threading"
     ["hpc"]="hpc-performance"
+    # I/O
+    ["io"]="io"
+    # Acclerators
+    ["go"]="gpu-offload"
+    ["gpu"]="gpu-hotspots"
+    ["fi"]="fpga-interaction"
+    # Platform Analysis
+    ["so"]="system-overview"
+    ["gr"]="graphics-rendering"
+    ["pp"]="platform-profiler"
+    # Transactional Analysis
+    ["te"]="transactional-exploration"
+    ["tsx"]="tsx-hotspots"
+    ["sgx"]="sgx-hotspots"
 )
 declare -A option_list=(
   ["hw"]="-knob sampling-mode=hw"
@@ -28,7 +47,7 @@ declare -A option_list=(
 ##############################
 
 # User Must Set Collection Type
-postfix="hpc"
+postfix="ma"
 options=()
 datetime=$(date +%y%m%d_%H%M%S)
 
