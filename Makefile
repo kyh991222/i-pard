@@ -12,7 +12,6 @@ _all_sub:depend ipard.x pp
 depend:
 	@$(call color_echo, Generating dependencies...)
 	- (makedepf90 src/**/*.f90 -b='' -nosrc >build/depend.mk)
-	- (cp build/depend.mk debug/depend.mk)
 build: ipard.x
 ipard.x: depend
 	@$(call color_echo, Building ipard project...)
