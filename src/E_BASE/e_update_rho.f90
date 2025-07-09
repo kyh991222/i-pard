@@ -23,102 +23,17 @@ SUBROUTINE e_update_rho()
   USE i_const, ONLY: ZERO_DCMPLX
   USE e_scf, ONLY: e_charge, e_next_evc, e_new_rho_r, e_new_rho_g, e_next_vrs
   IMPLICIT NONE
-  INTEGER::idx_ks, ibnd, ispin, j
-  REAL(DP)::grids(dffts%nnr)
-  REAL(DP)::gridd(dfftp%nnr)
-  REAL(DP)::grids1(dffts%nnr), grids2(dffts%nnr), grids3(dffts%nnr), grids4(dffts%nnr)
-  REAL(DP)::gridd1(dfftp%nnr), gridd2(dfftp%nnr), gridd3(dfftp%nnr), gridd4(dfftp%nnr)
+  INTEGER::ispin
   REAL(DP)::wg_val
-  REAL(DP)::re1_val, im1_val, re2_val, im2_val
-  REAL(DP)::abs2_1_val, abs2_2_val
-  COMPLEX(DP), ALLOCATABLE::cwfcs1(:, :), cwfcs2(:, :)
-  !DIR$ ATTRIBUTES ALIGN: 64 :: grids1, grids2, grids3, grids4
   !
   CALL start_clock('e_update_rho')
   ! ... Build rho
   ispin = 1
   e_new_rho_r = 0._DP
   IF (.NOT. noncolin) THEN
-    DO idx_ks = 1, nks
-      npw = ngk(idx_ks)
-      IF (lsda) ispin = isk(idx_ks)
-      !
-      grids(:) = 0._DP
-      DO ibnd = 1, nbnd
-        wg_val = wg(ibnd, idx_ks)
-        IF (wg_val == 0._DP) CYCLE
-        ! ... FFT from G-space to R-space
-        psic(:) = ZERO_DCMPLX
-        psic(dffts%nl(igk_k(1:npw, idx_ks))) = e_next_evc(1:npw, ibnd, idx_ks)
-        CALL invfft('Wave', psic, dffts)
-        ! ... charge density: rho = |psi|^2
-        !DIR$ VECTOR
-        DO j = 1, dffts%nnr
-          grids(j) = grids(j) + wg_val*(DBLE(psic(j))**2 + DIMAG(psic(j))**2)
-        END DO
-      END DO
-      CALL fft_interpolate(dffts, grids, dfftp, gridd)
-      !
-      e_new_rho_r(:, ispin) = e_new_rho_r(:, ispin) + gridd(:)
-    END DO
+    CALL e_update_rho_collin()
   ELSE
-    ALLOCATE (cwfcs1(dffts%nnr, nbnd))
-    ALLOCATE (cwfcs2(dffts%nnr, nbnd))
-
-    DO idx_ks = 1, nks
-      npw = ngk(idx_ks)
-
-      DO ibnd = 1, nbnd
-        IF (wg(ibnd, idx_ks) == 0._DP) CYCLE
-        CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), cwfcs1(:, ibnd), dffts, &
-                      igk=igk_k(:, idx_ks))
-        CALL wave_g2r(e_next_evc(npwx + 1:npwx + npw, ibnd:ibnd, idx_ks), cwfcs2(:, ibnd), dffts, &
-                      igk=igk_k(:, idx_ks))
-      END DO
-
-      ! Initialize temporary arrays for all spin components
-      grids1 = 0._DP
-      grids2 = 0._DP
-      grids3 = 0._DP
-      grids4 = 0._DP
-
-      DO ibnd = 1, nbnd
-        wg_val = wg(ibnd, idx_ks)
-        IF (wg_val == 0._DP) CYCLE
-
-        !DIR$ VECTOR
-        DO j = 1, dffts%nnr
-          re1_val = DBLE(cwfcs1(j, ibnd))
-          im1_val = DIMAG(cwfcs1(j, ibnd))
-          re2_val = DBLE(cwfcs2(j, ibnd))
-          im2_val = DIMAG(cwfcs2(j, ibnd))
-
-          abs2_1_val = re1_val**2 + im1_val**2
-          abs2_2_val = re2_val**2 + im2_val**2
-
-          ! rho = |psi1|^2 + |psi2|^2
-          grids1(j) = grids1(j) + wg_val*(abs2_1_val + abs2_2_val)
-          ! rho = 2*Re(psi1*Conj(psi2))
-          grids2(j) = grids2(j) + 2.0D0*wg_val*(re1_val*re2_val + im1_val*im2_val)
-          ! rho = 2*Im(psi1*Conj(psi2))
-          grids3(j) = grids3(j) + 2.0D0*wg_val*(re1_val*im2_val - im1_val*re2_val)
-          ! rho = |psi1|^2 - |psi2|^2
-          grids4(j) = grids4(j) + wg_val*(abs2_1_val - abs2_2_val)
-        END DO
-      END DO
-
-      ! FFT interpolations
-      CALL fft_interpolate(dffts, grids1, dfftp, gridd1)
-      CALL fft_interpolate(dffts, grids2, dfftp, gridd2)
-      CALL fft_interpolate(dffts, grids3, dfftp, gridd3)
-      CALL fft_interpolate(dffts, grids4, dfftp, gridd4)
-      e_new_rho_r(:, 1) = e_new_rho_r(:, 1) + gridd1(:)
-      e_new_rho_r(:, 2) = e_new_rho_r(:, 2) + gridd2(:)
-      e_new_rho_r(:, 3) = e_new_rho_r(:, 3) + gridd3(:)
-      e_new_rho_r(:, 4) = e_new_rho_r(:, 4) + gridd4(:)
-    END DO
-
-    DEALLOCATE (cwfcs1, cwfcs2)
+    CALL e_update_rho_noncolin()
   END IF
   CALL mp_sum(e_new_rho_r, inter_pool_comm)
   e_new_rho_r(:, :) = e_new_rho_r(:, :)/omega
@@ -126,7 +41,6 @@ SUBROUTINE e_update_rho()
   ! ... convert to G-space (optimized)
   DO ispin = 1, nspin
     psic(1:dfftp%nnr) = DCMPLX(e_new_rho_r(1:dfftp%nnr, ispin), 0._DP)
-    psic(dfftp%nnr + 1:) = ZERO_DCMPLX
     CALL fwfft('Rho', psic, dfftp)
     e_new_rho_g(:, ispin) = psic(dfftp%nl(:))
   END DO
@@ -145,4 +59,90 @@ SUBROUTINE e_update_rho()
   !
   CALL stop_clock('e_update_rho')
   RETURN
+
+CONTAINS
+  SUBROUTINE e_update_rho_collin()
+    REAL(DP)::grids_local(dffts%nnr)
+    REAL(DP)::gridd_local(dfftp%nnr)
+    INTEGER::idx_ks, ibnd, iir
+    DO idx_ks = 1, nks
+      npw = ngk(idx_ks)
+      IF (lsda) ispin = isk(idx_ks)
+      !
+      grids_local(:) = 0._DP
+      DO ibnd = 1, nbnd
+        wg_val = wg(ibnd, idx_ks)
+        IF (wg_val == 0._DP) CYCLE
+        ! ... FFT from G-space to R-space
+        CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), psic(:), dffts, &
+                      igk=igk_k(:, idx_ks))
+        ! ... charge density: rho = |psi|^2
+        DO iir = 1, dffts%nnr
+          grids_local(iir) = grids_local(iir) + wg_val*(DBLE(psic(iir))**2 + DIMAG(psic(iir))**2)
+        END DO
+      END DO
+      !
+      CALL fft_interpolate(dffts, grids_local, dfftp, gridd_local)
+      e_new_rho_r(:, ispin) = e_new_rho_r(:, ispin) + gridd_local(:)
+    END DO
+
+  END SUBROUTINE e_update_rho_collin
+  !
+  SUBROUTINE e_update_rho_noncolin()
+    REAL(DP)::grids1(dffts%nnr), grids2(dffts%nnr), grids3(dffts%nnr), grids4(dffts%nnr)
+    REAL(DP)::gridd1(dfftp%nnr), gridd2(dfftp%nnr), gridd3(dfftp%nnr), gridd4(dfftp%nnr)
+    COMPLEX(DP), ALLOCATABLE::cwfcs1(:, :), cwfcs2(:, :)
+    REAL(DP)::re1_val, im1_val, re2_val, im2_val
+    REAL(DP)::abs2_1_val, abs2_2_val
+    INTEGER::idx_ks, ibnd, iir
+    !
+    ALLOCATE (cwfcs1(dffts%nnr, nbnd))
+    ALLOCATE (cwfcs2(dffts%nnr, nbnd))
+    DO idx_ks = 1, nks
+      npw = ngk(idx_ks)
+      grids1 = 0._DP
+      grids2 = 0._DP
+      grids3 = 0._DP
+      grids4 = 0._DP
+      !
+      DO ibnd = 1, nbnd
+        wg_val = wg(ibnd, idx_ks)
+        IF (wg_val == 0._DP) CYCLE
+        ! ... FFT from G-space to R-space
+        CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), cwfcs1(:, ibnd), dffts, &
+                      igk=igk_k(:, idx_ks))
+        CALL wave_g2r(e_next_evc(npwx + 1:npwx + npw, ibnd:ibnd, idx_ks), cwfcs2(:, ibnd), dffts, &
+                      igk=igk_k(:, idx_ks))
+        !... charge density
+        DO iir = 1, dffts%nnr
+          re1_val = DBLE(cwfcs1(iir, ibnd))
+          im1_val = DIMAG(cwfcs1(iir, ibnd))
+          re2_val = DBLE(cwfcs2(iir, ibnd))
+          im2_val = DIMAG(cwfcs2(iir, ibnd))
+
+          abs2_1_val = re1_val**2 + im1_val**2
+          abs2_2_val = re2_val**2 + im2_val**2
+
+          ! rho = |psi1|^2 + |psi2|^2
+          grids1(iir) = grids1(iir) + wg_val*(abs2_1_val + abs2_2_val)
+          ! rho = 2*Re(psi1*Conj(psi2))
+          grids2(iir) = grids2(iir) + 2.0D0*wg_val*(re1_val*re2_val + im1_val*im2_val)
+          ! rho = 2*Im(psi1*Conj(psi2))
+          grids3(iir) = grids3(iir) + 2.0D0*wg_val*(re1_val*im2_val - im1_val*re2_val)
+          ! rho = |psi1|^2 - |psi2|^2
+          grids4(iir) = grids4(iir) + wg_val*(abs2_1_val - abs2_2_val)
+        END DO
+      END DO
+
+      CALL fft_interpolate(dffts, grids1, dfftp, gridd1)
+      CALL fft_interpolate(dffts, grids2, dfftp, gridd2)
+      CALL fft_interpolate(dffts, grids3, dfftp, gridd3)
+      CALL fft_interpolate(dffts, grids4, dfftp, gridd4)
+      e_new_rho_r(:, 1) = e_new_rho_r(:, 1) + gridd1(:)
+      e_new_rho_r(:, 2) = e_new_rho_r(:, 2) + gridd2(:)
+      e_new_rho_r(:, 3) = e_new_rho_r(:, 3) + gridd3(:)
+      e_new_rho_r(:, 4) = e_new_rho_r(:, 4) + gridd4(:)
+    END DO
+    DEALLOCATE (cwfcs1, cwfcs2)
+  END SUBROUTINE e_update_rho_noncolin
 END SUBROUTINE e_update_rho
