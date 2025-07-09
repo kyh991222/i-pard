@@ -14,3 +14,7 @@
 	path = Script
 	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
 	branch = Script
+[submodule "debug"]
+	path = debug
+	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
+	branch = debug
