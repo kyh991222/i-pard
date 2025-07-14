@@ -10,8 +10,10 @@ MODULE i_const
   COMPLEX(DP), PARAMETER::ONE_DCMPLX = DCMPLX(1.0_DP, 0.0_DP)
 
   !
-  REAL(DP), PARAMETER::SOL = 137.03599911_DP
+  REAL(DP), PARAMETER::SOL = 137.035999177_DP
   REAL(DP), PARAMETER::ALPHA = 1.0_DP/sol
+  !< fine-structure constant
+  !< alpha = e^2/(hbar*c) = 1/137.035 999 177(21) （codata 2022）
 
   ! ... time
   REAL(DP), PARAMETER::RY2FS = 4.837768653E-2_DP
