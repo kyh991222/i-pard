@@ -16,7 +16,7 @@ SUBROUTINE e_update_rho()
   !
   USE wavefunctions, ONLY: psic
   !
-  USE scf, ONLY: v, vnew, vltot, vrs, kedtau
+  USE scf, ONLY: rho, v, vnew, vltot, vrs, kedtau
   USE lsda_mod, ONLY: lsda, nspin, isk
   USE noncollin_module, ONLY: noncolin
   !
@@ -45,7 +45,8 @@ SUBROUTINE e_update_rho()
     e_new_rho_g(:, ispin) = psic(dfftp%nl(:))
   END DO
 
-  CALL e_set_rho(e_new_rho_r, e_new_rho_g)
+  rho%of_r(:, :) = e_new_rho_r(:, :)
+  rho%of_g(:, :) = e_new_rho_g(:, :)
 
   ! ... Compute Hartree and XC contribution of charge density
   e_charge = 0._DP
@@ -64,11 +65,16 @@ CONTAINS
   SUBROUTINE e_update_rho_collin()
     REAL(DP)::grids_local(dffts%nnr)
     REAL(DP)::gridd_local(dfftp%nnr)
+    REAL(DP)::spin_factor
     INTEGER::idx_ks, ibnd, iir
+
     DO idx_ks = 1, nks
       npw = ngk(idx_ks)
-      IF (lsda) ispin = isk(idx_ks)
-      !
+
+      ! Determine spin factor for magnetization: +1 for spin up, -1 for spin down
+      spin_factor = 1.0_DP
+      IF (lsda .AND. isk(idx_ks) == 2) spin_factor = -1.0_DP
+
       grids_local(:) = 0._DP
       DO ibnd = 1, nbnd
         wg_val = wg(ibnd, idx_ks)
@@ -81,9 +87,18 @@ CONTAINS
           grids_local(iir) = grids_local(iir) + wg_val*(DBLE(psic(iir))**2 + DIMAG(psic(iir))**2)
         END DO
       END DO
-      !
+
       CALL fft_interpolate(dffts, grids_local, dfftp, gridd_local)
-      e_new_rho_r(:, ispin) = e_new_rho_r(:, ispin) + gridd_local(:)
+
+      ! Optimized: directly compute total density (up+down) and magnetization (up-down)
+      IF (lsda) THEN
+        ! For LSDA: accumulate both total density and magnetization simultaneously
+        e_new_rho_r(:, 1) = e_new_rho_r(:, 1) + gridd_local(:)                    ! total density (up+down)
+        e_new_rho_r(:, 2) = e_new_rho_r(:, 2) + spin_factor*gridd_local(:)      ! magnetization (up-down)
+      ELSE
+        ! For non-spin-polarized case
+        e_new_rho_r(:, 1) = e_new_rho_r(:, 1) + gridd_local(:)
+      END IF
     END DO
 
   END SUBROUTINE e_update_rho_collin

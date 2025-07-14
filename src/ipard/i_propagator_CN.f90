@@ -119,14 +119,10 @@ CONTAINS
     INTEGER:: ix, iy, iz, iqq, jj
     INTEGER:: nr3_start
     REAL(DP):: drho_tmp(dfftp%nr1, dfftp%nr2, dfftp%nr3)
-    REAL(DP):: rho_r_tmp(dfftp%nnr, nspin)
+    REAL(DP):: rho_r_tmp(dfftp%nnr)
     !
     ! ... Difference of charge density
-    IF (noncolin) THEN
-      rho_r_tmp(:, 1) = e_old_rho_r(:, 1) - e_new_rho_r(:, 1)
-    ELSE
-      rho_r_tmp(:, :) = e_old_rho_r(:, :) - e_new_rho_r(:, :)
-    END IF
+    rho_r_tmp(:) = e_old_rho_r(:, 1) - e_new_rho_r(:, 1)
     !
     ! Parallelize the calculation
     nr3_start = 1
@@ -140,11 +136,7 @@ CONTAINS
       DO iy = 1, dfftp%nr2
         DO ix = 1, dfftp%nr1
           iqq = (iz - 1)*(dfftp%nr1x*dfftp%nr2x) + (iy - 1)*dfftp%nr1 + ix
-          IF (noncolin) THEN
-            drho_tmp(ix, iy, iz + nr3_start - 1) = drho_tmp(ix, iy, iz + nr3_start - 1) + rho_r_tmp(iqq, 1)
-          ELSE
-            drho_tmp(ix, iy, iz + nr3_start - 1) = drho_tmp(ix, iy, iz + nr3_start - 1) + SUM(rho_r_tmp(iqq, 1:nspin))
-          END IF
+          drho_tmp(ix, iy, iz + nr3_start - 1) = drho_tmp(ix, iy, iz + nr3_start - 1) + rho_r_tmp(iqq)
         END DO
       END DO
     END DO
