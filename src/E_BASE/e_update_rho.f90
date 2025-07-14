@@ -70,10 +70,7 @@ CONTAINS
 
     DO idx_ks = 1, nks
       npw = ngk(idx_ks)
-
-      ! Determine spin factor for magnetization: +1 for spin up, -1 for spin down
-      spin_factor = 1.0_DP
-      IF (lsda .AND. isk(idx_ks) == 2) spin_factor = -1.0_DP
+      IF (lsda) spin_factor = 3 - 2*isk(idx_ks)
 
       grids_local(:) = 0._DP
       DO ibnd = 1, nbnd
@@ -90,13 +87,10 @@ CONTAINS
 
       CALL fft_interpolate(dffts, grids_local, dfftp, gridd_local)
 
-      ! Optimized: directly compute total density (up+down) and magnetization (up-down)
       IF (lsda) THEN
-        ! For LSDA: accumulate both total density and magnetization simultaneously
-        e_new_rho_r(:, 1) = e_new_rho_r(:, 1) + gridd_local(:)                    ! total density (up+down)
-        e_new_rho_r(:, 2) = e_new_rho_r(:, 2) + spin_factor*gridd_local(:)      ! magnetization (up-down)
+        e_new_rho_r(:, 1) = e_new_rho_r(:, 1) + gridd_local(:)               ! total density (up+down)
+        e_new_rho_r(:, 2) = e_new_rho_r(:, 2) + spin_factor*gridd_local(:)   ! magnetization (up-down)
       ELSE
-        ! For non-spin-polarized case
         e_new_rho_r(:, 1) = e_new_rho_r(:, 1) + gridd_local(:)
       END IF
     END DO
