@@ -78,7 +78,8 @@ SUBROUTINE i_propagator_CN()
         END IF
       END IF
       ! solve linear system Ax=b
-      CALL i_solver(idx_ham, b_rhs(:, :), e_next_evc(:, :, current_k), &
+      CALL i_solver(idx_ham, current_k, &
+                    b_rhs(:, :), e_next_evc(:, :, current_k), &
                     l_sum, thr_sum)
     END DO
 

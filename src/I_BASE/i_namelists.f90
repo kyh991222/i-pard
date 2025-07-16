@@ -9,8 +9,7 @@ MODULE i_namelists
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
   USE i_vp, ONLY: lvp, vp_type, vp_amp
-  USE i_window, ONLY: win_min_enforce, win_max_enforce, &
-                      win_min_bnd, win_max_bnd, win_min_e, win_max_e
+  USE i_window, ONLY: win_enable, win_preview, window
   !
   USE mp, ONLY: mp_bcast
   USE mp_images, ONLY: intra_image_comm
@@ -25,8 +24,7 @@ MODULE i_namelists
 
   ! ... Namelist IPARD
   NAMELIST /IPARD/ lvp, vp_type, vp_amp, &
-    win_min_enforce, win_max_enforce, &
-    win_min_bnd, win_max_bnd, win_min_e, win_max_e
+    win_enable, win_preview
 CONTAINS
   SUBROUTINE i_read_namelists()
     USE read_namelists_module, ONLY: check_namelist_read
@@ -110,12 +108,7 @@ CONTAINS
     CALL mp_bcast(vp_type, ionode_id, intra_image_comm)
     CALL mp_bcast(vp_amp, ionode_id, intra_image_comm)
     ! window
-    CALL mp_bcast(win_min_enforce, ionode_id, intra_image_comm)
-    CALL mp_bcast(win_max_enforce, ionode_id, intra_image_comm)
-    CALL mp_bcast(win_min_bnd, ionode_id, intra_image_comm)
-    CALL mp_bcast(win_max_bnd, ionode_id, intra_image_comm)
-    CALL mp_bcast(win_min_e, ionode_id, intra_image_comm)
-    CALL mp_bcast(win_max_e, ionode_id, intra_image_comm)
+    CALL mp_bcast(win_enable, ionode_id, intra_image_comm)
   END SUBROUTINE i_ipard_bcast
   !
   SUBROUTINE i_ipard_checkin()
@@ -126,13 +119,6 @@ CONTAINS
       IF (ALL(vp_amp == 0)) &
         CALL errore('i_ipard_checkin', 'lvp given but vp_amp are all zero', 1)
     END IF
-    ! window
-    IF (win_min_bnd < 1) &
-      CALL errore('i_ipard_checkin', 'win_min_bnd must be >= 1', 1)
-    IF (win_min_bnd >= win_max_bnd) &
-      CALL errore('i_ipard_checkin', 'win_max_bnd must be > win_min_bnd', 1)
-    IF (win_min_e >= win_max_e) &
-      CALL errore('i_ipard_checkin', 'win_max_e must be > win_min_e', 1)
   END SUBROUTINE i_ipard_checkin
   ! ==================================================
 END MODULE i_namelists

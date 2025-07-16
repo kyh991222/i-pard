@@ -3,83 +3,55 @@ MODULE i_window
   IMPLICIT NONE
   PUBLIC
   SAVE
-  ! window fix enforce
-  ! if .TRUE., then enforce window even if wg != 0.0_DP
-  LOGICAL::win_min_enforce = .TRUE.
-  LOGICAL::win_max_enforce = .FALSE.
-
-  ! window by band
-  INTEGER::win_min_bnd = 1 !< minimum band index for window
-  INTEGER::win_max_bnd = 10000 !< maximum band index for window
-
-  ! window by energy
-  REAL(DP), ALLOCATABLE::i_eigen(:, :) !< initial eigen energy for window
-  REAL(DP)::win_min_e = -1.0E+30_DP !< minimum energy for window
-  REAL(DP)::win_max_e = 1.0E+30_DP !< maximum energy for window
+  ! use Full window
+  LOGICAL::win_enable = .FALSE.
+  LOGICAL::win_preview = .FALSE.
+  LOGICAL, ALLOCATABLE::window(:, :)
+  ! custom window will be re-developed in the future
 CONTAINS
   SUBROUTINE i_alloc_win()
     USE wvfct, ONLY: nbnd
     USE klist, ONLY: nks
-    ALLOCATE (i_eigen(nbnd, nks))
-    i_eigen = 0.0_DP
+    ALLOCATE (window(nbnd, nks))
   END SUBROUTINE i_alloc_win
   SUBROUTINE i_dealloc_win()
-    DEALLOCATE (i_eigen)
+    DEALLOCATE (window)
   END SUBROUTINE i_dealloc_win
   SUBROUTINE i_win_init()
-    USE io_files, ONLY: stdout
-    USE wvfct, ONLY: eigen => et
+    USE io_files, ONLY: stdout, ionode
+    USE wvfct, ONLY: nbnd
+    USE klist, ONLY: nks
+    USE i_io, ONLY: iunwin
+    INTEGER::iks, ibnd
     CALL i_alloc_win()
-    i_eigen = eigen
+    DO ibnd = 1, nbnd
+      DO iks = 1, nks
+        window(ibnd, iks) = i_is_out_win_range(ibnd, iks)
+      END DO
+    END DO
     WRITE (stdout, *) '    i_win_init:'
-    WRITE (stdout, '(8x,"enforce      = ",L15,  ",", L15)') win_min_enforce, win_max_enforce
-    WRITE (stdout, '(8x,"band range   = ",I15,  ",", I15)') win_min_bnd, win_max_bnd
-    WRITE (stdout, '(8x,"energy range = ",E15.8,",", E15.8)') win_min_e, win_max_e
+    WRITE (stdout, '(8x,"window enable = ",L15)') win_enable
+    ! write window data
+    IF (win_preview .AND. ionode) THEN
+      OPEN (iunwin, FILE='window.dat')
+      WRITE (iunwin, *) "# band index, ", "k_1, k_2, ..."
+      DO ibnd = 1, nbnd
+        WRITE (iunwin, '(I4,9999(1X,L1))') ibnd, window(ibnd, :)
+      END DO
+      CLOSE (iunwin)
+    END IF
   END SUBROUTINE i_win_init
   ! ==================================================
-  LOGICAL FUNCTION i_is_out_win_range(ibnd)
-    USE wvfct, ONLY: wg, current_k
-    INTEGER, INTENT(in) :: ibnd !< band index
+  LOGICAL FUNCTION i_is_out_win_range(ibnd, iks)
+    USE wvfct, ONLY: wg
+    INTEGER, INTENT(IN) :: ibnd !< band index
+    INTEGER, INTENT(IN) :: iks !< k-point index
+    !... Full
     i_is_out_win_range = .FALSE.
-
-    IF (ibnd < win_min_bnd) THEN
-      !... Smaller than window (bnd)
-      IF (win_min_enforce) THEN
+    !... Occupied Only
+    IF (.NOT. win_enable) THEN
+      IF (wg(ibnd, iks) == 0.0_DP) THEN
         i_is_out_win_range = .TRUE.
-        RETURN
-      ELSE IF (wg(ibnd, current_k) == 0.0_DP) THEN
-        i_is_out_win_range = .TRUE.
-        RETURN
-      END IF
-
-    ELSE IF (ibnd > win_max_bnd) THEN
-      !... Larger than window (bnd)
-      IF (win_max_enforce) THEN
-        i_is_out_win_range = .TRUE.
-        RETURN
-      ELSE IF (wg(ibnd, current_k) == 0.0_DP) THEN
-        i_is_out_win_range = .TRUE.
-        RETURN
-      END IF
-
-    ELSE IF (i_eigen(ibnd, current_k) < win_min_e) THEN
-      !... Smaller than window (energy)
-      IF (win_min_enforce) THEN
-        i_is_out_win_range = .TRUE.
-        RETURN
-      ELSE IF (wg(ibnd, current_k) == 0.0_DP) THEN
-        i_is_out_win_range = .TRUE.
-        RETURN
-      END IF
-
-    ELSE IF (i_eigen(ibnd, current_k) > win_max_e) THEN
-      !... Larger than window (energy)
-      IF (win_max_enforce) THEN
-        i_is_out_win_range = .TRUE.
-        RETURN
-      ELSE IF (wg(ibnd, current_k) == 0.0_DP) THEN
-        i_is_out_win_range = .TRUE.
-        RETURN
       END IF
     END IF
   END FUNCTION i_is_out_win_range
