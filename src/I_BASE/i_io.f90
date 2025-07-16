@@ -21,6 +21,8 @@ MODULE i_io
   !> io unit for atomic position
   INTEGER, PUBLIC, PARAMETER::iunpos = 203
   CHARACTER(len=20)::file_pos = "pos.txt"
+  !> io unit for window
+  INTEGER, PUBLIC, PARAMETER::iunwin = 204
 CONTAINS
   !> TODO: IO files.
   SUBROUTINE i_io_open()
@@ -51,7 +53,7 @@ CONTAINS
   ! ==============================
   SUBROUTINE i_write_energy()
     USE i_var, ONLY: idx_time
-    USE e_scf, ONLY: e_next_evc
+    USE e_wvfct, ONLY: e_next_evc
     IF (MOD(idx_time, energy_step) /= 0) RETURN
     !
     CALL e_etot(e_next_evc)
@@ -68,7 +70,7 @@ CONTAINS
     USE noncollin_module, ONLY: noncolin
     USE i_const, ONLY: ZERO_DCMPLX
     USE i_var, ONLY: idx_time
-    USE e_scf, ONLY: e_next_evc
+    USE e_wvfct, ONLY: e_next_evc
     INTEGER::idx_ks
     IF (MOD(idx_time, wfc_step) /= 0) RETURN
     !

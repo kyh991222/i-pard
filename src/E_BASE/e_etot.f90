@@ -23,7 +23,7 @@ SUBROUTINE e_etot()
   USE extfield, ONLY: etotefield
   USE ener, ONLY: etot, ewld, etxc, ehart, epaw
   USE i_const, ONLY: ZERO_DCMPLX
-  USE e_scf, ONLY: e_charge, e_next_evc
+  USE e_wvfct, ONLY: e_charge, e_next_evc
   USE i_vp, ONLY: lvp, i_gauge_vp, i_g2kin_vp
   IMPLICIT NONE
   REAL(DP), EXTERNAL::ewald

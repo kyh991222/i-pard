@@ -34,7 +34,7 @@ SUBROUTINE e_force_us(forcenl)
   USE mp, ONLY: mp_sum, mp_get_comm_null
   USE uspp_init, ONLY: init_us_2
   !
-  USE e_scf, ONLY: e_next_evc
+  USE e_wvfct, ONLY: e_next_evc
   IMPLICIT NONE
   !
   REAL(DP), INTENT(OUT) :: forcenl(3, nat)

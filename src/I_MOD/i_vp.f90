@@ -63,7 +63,7 @@ CONTAINS
     USE klist, ONLY: igk_k, ngk
     USE uspp, ONLY: nkb
     USE i_const, ONLY: alpha
-    USE i_var, ONLY: posi_d
+    USE e_wvfct, ONLY: posi_d
     COMPLEX(DP), INTENT(INOUT) :: psi(npwx, nkb)
     INTEGER::ikb, iir
     REAL(DP)::factor, phase

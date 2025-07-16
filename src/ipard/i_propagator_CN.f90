@@ -17,10 +17,10 @@ SUBROUTINE i_propagator_CN()
   !
   USE i_const, ONLY: ZERO_DCMPLX
   USE i_var, ONLY: dt_ry, mmax
-  USE e_scf, ONLY: e_curr_evc, e_next_evc, &
-                   e_old_rho_r, e_new_rho_r, &
-                   e_old_rho_g, e_new_rho_g, &
-                   e_curr_vrs, e_next_vrs
+  USE e_wvfct, ONLY: e_curr_evc, e_next_evc, &
+                     e_old_rho_r, e_new_rho_r, &
+                     e_old_rho_g, e_new_rho_g, &
+                     e_curr_vrs, e_next_vrs
   USE uspp_init, ONLY: init_us_2
   USE i_vp, ONLY: lvp, i_g2kin_vp, i_gauge_vp
   IMPLICIT NONE
@@ -122,7 +122,7 @@ CONTAINS
     USE mp_global, ONLY: intra_bgrp_comm, me_bgrp
     USE fft_base, ONLY: dfftp
     USE cell_base, ONLY: omega
-    USE e_scf, ONLY: e_charge
+    USE e_wvfct, ONLY: e_charge
     INTEGER:: ix, iy, iz, iqq, jj
     INTEGER:: nr3_start
     REAL(DP):: drho_tmp(dfftp%nr1, dfftp%nr2, dfftp%nr3)

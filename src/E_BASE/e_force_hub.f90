@@ -48,7 +48,7 @@ SUBROUTINE e_force_hub(forceh)
   USE mp, ONLY: mp_sum, mp_size
   USE mp_bands, ONLY: intra_bgrp_comm
   !
-  USE e_scf, ONLY: e_next_evc
+  USE e_wvfct, ONLY: e_next_evc
   IMPLICIT NONE
   !
   REAL(DP) :: forceh(3, nat)

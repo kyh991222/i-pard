@@ -2,8 +2,8 @@ SUBROUTINE i_iter_start()
   USE control_flags, ONLY: lmd
   USE io_files, ONLY: stdout
   USE i_var, ONLY: dt, idx_time, curtime
-  USE e_scf, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
-                   e_curr_vrs, e_next_vrs
+  USE e_wvfct, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
+                     e_curr_vrs, e_next_vrs
   USE e_motion, ONLY: e_move_ions
   IMPLICIT NONE
   WRITE (stdout, *) '=================================================='
