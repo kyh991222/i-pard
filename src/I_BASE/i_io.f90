@@ -26,12 +26,12 @@ MODULE i_io
 CONTAINS
   !> TODO: IO files.
   SUBROUTINE i_io_open()
-    USE control_flags, ONLY: lmd
+    USE e_motion, ONLY: lmotion
     OPEN (iunetot, file=file_etot)
     WRITE (iunetot, 42914) 'etot(eV)', 'hartree', 'XC', 'ewald', 'eigen sum', '[hubbard]', '[paw]'
     OPEN (iuneigen, file=file_eigen)
     WRITE (iuneigen, 42915) 'eigenvalues(eV)'
-    IF (lmd) THEN
+    IF (lmotion) THEN
       OPEN (iunesum, file=file_esum)
       WRITE (iunesum, 42914) 'etot+ekin(eV)', 'etot', 'ekin', 'temper.(K)'
       OPEN (iunpos, file=file_pos)
@@ -42,10 +42,10 @@ CONTAINS
   END SUBROUTINE i_io_open
   !
   SUBROUTINE i_io_close()
-    USE control_flags, ONLY: lmd
+    USE e_motion, ONLY: lmotion
     CLOSE (iunetot)
     CLOSE (iuneigen)
-    IF (lmd) THEN
+    IF (lmotion) THEN
       CLOSE (iunesum)
       CLOSE (iunpos)
     END IF

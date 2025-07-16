@@ -36,7 +36,7 @@ CONTAINS
     USE e_motion, ONLY: e_motion_init
     USE i_window, ONLY: i_win_init
     CALL e_rho_init()
-    CALL i_amd_init()
+    CALL e_motion_init()
     CALL i_win_init()
   END SUBROUTINE i_setup_ipard
 END SUBROUTINE i_setup

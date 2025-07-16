@@ -1,36 +1,63 @@
 !> Ref. PW/src/dynamics_module.f90
 !> Totally replace the feature of dynamics_module.f90
-!> It performs the atomic motion description.
+!> It performs the atomic motion.
 MODULE e_motion
   USE kinds, ONLY: DP
   IMPLICIT NONE
   SAVE
   PRIVATE
+  LOGICAL, PUBLIC::lmotion = .FALSE.
+  CHARACTER(LEN=2), PUBLIC::calc = '  '
   INTEGER::ndof !< number of degrees of freedom
   REAL(DP), ALLOCATABLE::mass(:) !< atomic masses in ry
   REAL(DP)::total_mass !< total atomic mass in ry
   REAL(DP)::temp_new !< temperature in K
   REAL(DP), ALLOCATABLE, PUBLIC::e_velo(:, :) !< velocities of ions
   !
-  PUBLIC::allocate_e_amd_vars, dealloc_e_amd_vars, &
-           e_amd_init, e_move_ions, e_write_ekin
+  PUBLIC::dealloc_e_motion_vars, e_motion_init, e_move_ions, e_write_ekin
 CONTAINS
-  SUBROUTINE allocate_e_amd_vars()
+  SUBROUTINE allocate_e_motion_vars()
     USE ions_base, ONLY: nat
     IF (.NOT. ALLOCATED(mass)) ALLOCATE (mass(nat))
     IF (.NOT. ALLOCATED(e_velo)) ALLOCATE (e_velo(3, nat))
-  END SUBROUTINE allocate_e_amd_vars
+  END SUBROUTINE allocate_e_motion_vars
   ! ==================================================
-  SUBROUTINE dealloc_e_amd_vars()
+  SUBROUTINE dealloc_e_motion_vars()
     IF (ALLOCATED(mass)) DEALLOCATE (mass)
     IF (ALLOCATED(e_velo)) DEALLOCATE (e_velo)
-  END SUBROUTINE dealloc_e_amd_vars
+  END SUBROUTINE dealloc_e_motion_vars
   ! ==================================================
-  SUBROUTINE e_amd_init()
+  SUBROUTINE e_motion_init()
     USE constants, ONLY: amu_ry
     USE io_files, ONLY: stdout
+    USE cell_base, ONLY: alat
     USE ions_base, ONLY: amass, ityp, nat, if_pos
-    WRITE (stdout, '(/,5X,"Molecular Dynamics Calculation")')
+    USE i_var, ONLY: force_old => force
+    USE i_cards, ONLY: tionvel, rd_vel
+    INTEGER::iat, ipol
+    REAL(DP)::factor
+    !
+    IF (.NOT. lmotion) RETURN
+    CALL allocate_e_motion_vars()
+    IF (.NOT. tionvel) THEN
+      WRITE (stdout, *) '    i_amd_init: No initial velocities provided. Setting to zero.'
+      e_velo = 0.0_DP
+    ELSE
+      WRITE (stdout, *) '    i_amd_init: Initial velocities provided.'
+      DO iat = 1, nat
+        factor = DSQRT(2.0D0/amass(ityp(iat))/amu_ry)/alat
+        DO ipol = 1, 3
+          IF (rd_vel(ipol, iat) >= 0.0_DP) THEN
+            e_velo(ipol, iat) = factor*DSQRT(rd_vel(ipol, iat))
+          ELSE
+            e_velo(ipol, iat) = factor*-DSQRT(-rd_vel(ipol, iat))
+          END IF
+        END DO
+      END DO
+    END IF
+    ALLOCATE (force_old(3, nat))
+
+    WRITE (stdout, '(/,5X,"Atomic Motion Calculation")')
     ! ... masses in rydberg atomic units
     mass(1:nat) = amass(ityp(1:nat))*amu_ry
     total_mass = SUM(mass)
@@ -40,9 +67,9 @@ CONTAINS
     ELSE
       ndof = 3*nat - 3
     END IF
-  END SUBROUTINE e_amd_init
+  END SUBROUTINE e_motion_init
   ! ==================================================
-  SUBROUTINE e_amd_hinit0()
+  SUBROUTINE e_motion_hinit0()
     USE mp_bands, ONLY: intra_bgrp_comm
     USE control_flags, ONLY: tbeta_smoothing, tq_smoothing, tqr
     USE io_files, ONLY: stdout
@@ -77,7 +104,7 @@ CONTAINS
       CALL init_realspace_vars()
       WRITE (stdout, '(5X,"Real space initialisation completed")')
     END IF
-  END SUBROUTINE e_amd_hinit0
+  END SUBROUTINE e_motion_hinit0
   ! ==================================================
   SUBROUTINE e_move_ions()
     USE mp, ONLY: mp_bcast
@@ -94,7 +121,7 @@ CONTAINS
                       + 0.5_DP*(force_old(:, iat)/mass(iat)/alat)*dt_ry**2 ! 0.5 a dt^2
     END IF
     CALL mp_bcast(tau, ionode_id, intra_bgrp_comm)
-    CALL e_amd_hinit0()
+    CALL e_motion_hinit0()
   END SUBROUTINE e_move_ions
   ! ==================================================
   SUBROUTINE e_write_ekin()
