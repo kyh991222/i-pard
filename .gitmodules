@@ -1,20 +1,20 @@
 [submodule "example"]
 	path = example
-	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
+	url = https://github.com/I-CCPL/ipard.git
 	branch = example
 [submodule "test"]
 	path = test
-	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
+	url = https://github.com/I-CCPL/ipard.git
 	branch = test
 [submodule "Doc"]
 	path = Doc
-	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
+	url = https://github.com/I-CCPL/ipard.git
 	branch = Doc
 [submodule "Script"]
 	path = Script
-	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
+	url = https://github.com/I-CCPL/ipard.git
 	branch = Script
 [submodule "debug"]
 	path = debug
-	url = https://github.com/ComputationalCondensed-matterPhysicsLab/ipard.git
+	url = https://github.com/I-CCPL/ipard.git
 	branch = debug
