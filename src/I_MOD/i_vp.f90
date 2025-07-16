@@ -1,0 +1,124 @@
+MODULE i_vp
+  USE kinds, ONLY: DP
+  IMPLICIT NONE
+  LOGICAL::lvp = .FALSE.
+  INTEGER::vp_type
+  !< Vector Potential type
+  !  0: A(r,t) = A
+  !  1: A(r,t) = A*t = -c(E_0)t
+  !
+  REAL(DP)::vp_amp(3) !< vp amplitude
+  !
+  REAL(DP)::vec_pot(3) !< vector potential
+  REAL(DP)::E_amp(3)
+  !< electric field amplitude
+  !< E = -(1/c)(∂A/∂t)
+CONTAINS
+  !> Ref) PW/src/g2_kin.f90
+  SUBROUTINE i_g2kin_vp(ik)
+    USE constants, ONLY: sqrt2
+    USE cell_base, ONLY: tpiba2, tpiba
+    USE gvecw, ONLY: ecfixed, qcutz, q2sigma
+    USE klist, ONLY: xk, ngk, igk_k
+    USE gvect, ONLY: g
+    USE wvfct, ONLY: g2kin
+    USE i_const, ONLY: alpha
+    IMPLICIT NONE
+    INTEGER, INTENT(IN)::ik
+    INTEGER::ig, npw, i
+    REAL(DP)::xk1, xk2, xk3
+    !
+    npw = ngk(ik)
+    xk1 = xk(1, ik)
+    xk2 = xk(2, ik)
+    xk3 = xk(3, ik)
+    !
+    !$acc parallel loop present(g2kin, g, igk_k)
+    DO i = 1, npw
+      ! IPARD CHANGED
+      g2kin(i) = ((xk1 + g(1, igk_k(i, ik)) + vec_pot(1)*alpha/sqrt2/tpiba)**2 + &
+                  (xk2 + g(2, igk_k(i, ik)) + vec_pot(2)*alpha/sqrt2/tpiba)**2 + &
+                  (xk3 + g(3, igk_k(i, ik)) + vec_pot(3)*alpha/sqrt2/tpiba)**2)*tpiba2
+    END DO
+    !
+    IF (qcutz > 0.D0) THEN
+      !$acc parallel loop present(g2kin)
+      DO ig = 1, npw
+        g2kin(ig) = g2kin(ig) + qcutz* &
+                    (1.D0 + ERF((g2kin(ig) - ecfixed)/q2sigma))
+      END DO
+    END IF
+    !$acc update self(g2kin)
+    RETURN
+    !
+  END SUBROUTINE i_g2kin_vp
+  ! ==================================================
+  SUBROUTINE i_gauge_vp(psi)
+    USE constants, ONLY: sqrt2
+    USE fft_interfaces, ONLY: fft_interpolate
+    USE fft_base, ONLY: dffts, dfftp
+    USE fft_wave, ONLY: wave_g2r, wave_r2g
+    USE cell_base, ONLY: alat
+    USE wvfct, ONLY: npw, npwx, current_k
+    USE klist, ONLY: igk_k, ngk
+    USE uspp, ONLY: nkb
+    USE i_const, ONLY: alpha
+    USE i_var, ONLY: posi_d
+    COMPLEX(DP), INTENT(INOUT) :: psi(npwx, nkb)
+    INTEGER::ikb, iir
+    REAL(DP)::factor, phase
+    COMPLEX(DP) :: grids(dffts%nnr), gridd(dfftp%nnr)
+    !
+    npw = ngk(current_k)
+    factor = alpha*alat/sqrt2
+    DO ikb = 1, nkb
+      CALL wave_g2r(psi(:, ikb:ikb), grids, dffts, igk=igk_k(:, current_k))
+      CALL fft_interpolate(dffts, grids, dfftp, gridd)
+
+      !... psi(r,t) -> psi(r) * exp(i alpha A(r))
+      DO iir = 1, dfftp%nnr
+        phase = SUM(vec_pot(1:3)*posi_d(1:3, iir)*factor)
+        gridd(iir) = gridd(iir)*DCMPLX(DCOS(phase), -DSIN(phase))
+      END DO
+
+      CALL fft_interpolate(dfftp, gridd, dffts, grids)
+      CALL wave_r2g(grids, psi(:, ikb:ikb), dffts, igk=igk_k(:, current_k))
+    END DO
+  END SUBROUTINE i_gauge_vp
+  ! ==================================================
+  SUBROUTINE i_calc_vp()
+    USE i_const, ONLY: alpha
+    USE i_var, ONLY: idx_time, dt_ry
+    REAL(DP)::cur_time_ry
+    cur_time_ry = (idx_time - 1)*dt_ry
+    SELECT CASE (vp_type)
+    CASE (0)
+      ! A(r,t) = A
+      vec_pot = vp_amp
+      E_amp = 0
+    CASE (1)
+      ! A(r,t) = A*t
+      vec_pot = vp_amp*cur_time_ry
+      E_amp = -vp_amp*alpha/2.0_DP
+    END SELECT
+  END SUBROUTINE i_calc_vp
+  ! ==================================================
+  SUBROUTINE i_force_vp(force)
+    !> This subroutine computes the forces on ions due to the vector potential.
+    !> Ref) PW/src/add_efield.f90
+    USE kinds, ONLY: DP
+    USE constants, ONLY: e2
+    USE ions_base, ONLY: nat, ityp, zv
+    IMPLICIT NONE
+    REAL(DP), INTENT(INOUT) :: force(3, nat)
+    INTEGER::iat
+    REAL(DP)::e1
+    !
+    IF (.NOT. lvp) RETURN !< early return
+    e1 = SQRT(e2)
+    DO iat = 1, nat
+      force(:, iat) = force(:, iat) + e1*E_amp(:) &
+                      *zv(ityp(iat))
+    END DO
+  END SUBROUTINE i_force_vp
+END MODULE i_vp

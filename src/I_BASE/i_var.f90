@@ -20,4 +20,8 @@ MODULE i_var
   !... Quantities
   REAL(DP), ALLOCATABLE::force(:, :) !< forces on atoms
 
+  !... FFT
+  ! relative positions from atomic charge center
+  REAL(DP), ALLOCATABLE::posi_d(:, :)
+  REAL(DP), ALLOCATABLE::posi_s(:, :)
 END MODULE i_var

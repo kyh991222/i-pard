@@ -11,7 +11,7 @@ SUBROUTINE e_etot()
   USE cell_base, ONLY: omega, alat, at, bg
   USE ions_base, ONLY: nat, nsp, ityp, zv, tau
   !
-  USE lsda_mod, ONLY: isk, current_spin, nspin, lsda
+  USE lsda_mod, ONLY: isk, current_spin, lsda
   USE noncollin_module, ONLY: noncolin, npol
   USE becmod, ONLY: becp, allocate_bec_type, deallocate_bec_type
   USE uspp, ONLY: nkb, vkb, okvan
@@ -24,6 +24,7 @@ SUBROUTINE e_etot()
   USE ener, ONLY: etot, ewld, etxc, ehart, epaw
   USE i_const, ONLY: ZERO_DCMPLX
   USE e_scf, ONLY: e_charge, e_next_evc
+  USE i_vp, ONLY: lvp, i_gauge_vp, i_g2kin_vp
   IMPLICIT NONE
   REAL(DP), EXTERNAL::ewald
   INTEGER::ibnd
@@ -40,9 +41,14 @@ SUBROUTINE e_etot()
     npw = ngk(current_k)
     current_spin = isk(current_k)
 
-    ! ... Kinetic energy
-    CALL g2_kin(current_k)
     CALL init_us_2(npw, igk_k(1, current_k), xk(:, current_k), vkb)
+    ! ... Kinetic energy
+    IF (lvp) THEN
+      CALL i_g2kin_vp(current_k)
+      CALL i_gauge_vp(vkb)
+    ELSE
+      CALL g2_kin(current_k)
+    END IF
 
     ! ... eigenvalue energy
     CALL e_h_psi(nbnd, e_next_evc(:, :, current_k), h_evc(:, :))

@@ -12,7 +12,7 @@ SUBROUTINE i_propagator_CN()
                     deallocate_bec_type
   !
   USE scf, ONLY: vrs
-  USE lsda_mod, ONLY: nspin, lsda, current_spin, isk
+  USE lsda_mod, ONLY: lsda, current_spin, isk
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX
@@ -22,6 +22,7 @@ SUBROUTINE i_propagator_CN()
                    e_old_rho_g, e_new_rho_g, &
                    e_curr_vrs, e_next_vrs
   USE uspp_init, ONLY: init_us_2
+  USE i_vp, ONLY: lvp, i_g2kin_vp, i_gauge_vp
   IMPLICIT NONE
   LOGICAL::biter !< flag for Hamiltonian iteration
   INTEGER::idx_ham !< iterative method to solve midpoint
@@ -47,9 +48,15 @@ SUBROUTINE i_propagator_CN()
     DO current_k = 1, nks
       npw = ngk(current_k)
       IF (lsda) current_spin = isk(current_k)
-      CALL g2_kin(current_k)
 
       CALL init_us_2(npw, igk_k(1, current_k), xk(:, current_k), vkb)
+      IF (lvp) THEN
+        CALL i_g2kin_vp(current_k)
+        CALL i_gauge_vp(vkb)
+      ELSE
+        CALL g2_kin(current_k)
+      END IF
+
       CALL e_h_psi(nbnd, e_curr_evc(:, :, current_k), H_evc)
 
       ! compute b (right-hand side) for linear system Ax=b

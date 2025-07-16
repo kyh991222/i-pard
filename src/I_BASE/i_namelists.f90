@@ -8,6 +8,7 @@ MODULE i_namelists
   !... &Ions
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
+  USE i_vp, ONLY: lvp, vp_type, vp_amp
   USE i_window, ONLY: win_min_enforce, win_max_enforce, &
                       win_min_bnd, win_max_bnd, win_min_e, win_max_e
   !
@@ -23,7 +24,8 @@ MODULE i_namelists
   NAMELIST /IONS/ ion_dynamics
 
   ! ... Namelist IPARD
-  NAMELIST /IPARD/ win_min_enforce, win_max_enforce, &
+  NAMELIST /IPARD/ lvp, vp_type, vp_amp, &
+    win_min_enforce, win_max_enforce, &
     win_min_bnd, win_max_bnd, win_min_e, win_max_e
 CONTAINS
   SUBROUTINE i_read_namelists()
@@ -103,6 +105,11 @@ CONTAINS
   END SUBROUTINE i_ipard_defaults
   !
   SUBROUTINE i_ipard_bcast()
+    ! vector potential
+    CALL mp_bcast(lvp, ionode_id, intra_image_comm)
+    CALL mp_bcast(vp_type, ionode_id, intra_image_comm)
+    CALL mp_bcast(vp_amp, ionode_id, intra_image_comm)
+    ! window
     CALL mp_bcast(win_min_enforce, ionode_id, intra_image_comm)
     CALL mp_bcast(win_max_enforce, ionode_id, intra_image_comm)
     CALL mp_bcast(win_min_bnd, ionode_id, intra_image_comm)
@@ -112,6 +119,14 @@ CONTAINS
   END SUBROUTINE i_ipard_bcast
   !
   SUBROUTINE i_ipard_checkin()
+    ! vector potential
+    IF (lvp) THEN
+      IF (vp_type < 0 .OR. vp_type > 2) &
+        CALL errore('i_ipard_checkin', 'vp_type must be between 0 and 2', 1)
+      IF (ALL(vp_amp == 0)) &
+        CALL errore('i_ipard_checkin', 'lvp given but vp_amp are all zero', 1)
+    END IF
+    ! window
     IF (win_min_bnd < 1) &
       CALL errore('i_ipard_checkin', 'win_min_bnd must be >= 1', 1)
     IF (win_min_bnd >= win_max_bnd) &

@@ -265,7 +265,7 @@ SUBROUTINE e_forces()
   !
   DO ipol = 1, 3
     !
-    sumfor = 0.D0
+    ! sumfor = 0.D0
     !
     DO na = 1, nat
       !
@@ -293,31 +293,32 @@ SUBROUTINE e_forces()
       IF (do_comp_mt) force(ipol, na) = force(ipol, na) + force_mt(ipol, na)
       IF (lrism) force(ipol, na) = force(ipol, na) + force_sol(ipol, na)
       !
-      sumfor = sumfor + force(ipol, na)
+      ! sumfor = sumfor + force(ipol, na)
       !
     END DO
     !
-    !TB
-    IF ((gate .AND. relaxz) .AND. (ipol == 3)) WRITE (stdout, '("Total force in z direction = 0 disabled")')
-    !
-    IF ((do_comp_esm .AND. (esm_bc /= 'pbc')) .OR. (gate .AND. relaxz)) THEN
-      !
-      ! ... impose total force along xy = 0
-      !
-      DO na = 1, nat
-        IF (ipol /= 3) force(ipol, na) = force(ipol, na) &
-                                         - sumfor/DBLE(nat)
-      END DO
-      !
-    ELSEIF (qmmm_mode < 0) THEN
-      !
-      ! ... impose total force = 0 except in a QM-MM calculation
-      !
-      DO na = 1, nat
-        force(ipol, na) = force(ipol, na) - sumfor/DBLE(nat)
-      END DO
-      !
-    END IF
+    !> IPARD CHANGED for forces by electrons
+    ! !TB
+    ! IF ((gate .AND. relaxz) .AND. (ipol == 3)) WRITE (stdout, '("Total force in z direction = 0 disabled")')
+    ! !
+    ! IF ((do_comp_esm .AND. (esm_bc /= 'pbc')) .OR. (gate .AND. relaxz)) THEN
+    !   !
+    !   ! ... impose total force along xy = 0
+    !   !
+    !   DO na = 1, nat
+    !     IF (ipol /= 3) force(ipol, na) = force(ipol, na) &
+    !                                      - sumfor/DBLE(nat)
+    !   END DO
+    !   !
+    ! ELSEIF (qmmm_mode < 0) THEN
+    !   !
+    !   ! ... impose total force = 0 except in a QM-MM calculation
+    !   !
+    !   DO na = 1, nat
+    !     force(ipol, na) = force(ipol, na) - sumfor/DBLE(nat)
+    !   END DO
+    !   !
+    ! END IF
     !
   END DO
   !

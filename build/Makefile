@@ -17,9 +17,7 @@ SRC_EXT := f90
 SRCS := $(foreach ext,$(SRC_EXT),$(foreach dir,$(VPATH),$(wildcard $(dir)/*.$(ext))))
 OBJS := $(patsubst %.f90,%.o,$(notdir $(SRCS)))
 
-FFLAGS+=-ipo
 LDFLAGS+=-qopenmp
-LDFLAGS+=-ipo
 
 # Makefile
 default: all

@@ -49,6 +49,7 @@ CONTAINS
     USE buffers, ONLY: get_buffer
     USE io_files, ONLY: diropn, iunwfc, nwordwfc, tmp_dir
     !
+    USE i_var, ONLY: posi_s, posi_d
     USE e_scf, ONLY: e_init_evc, e_prev_evc, e_curr_evc, e_next_evc, &
                      e_old_rho_r, e_new_rho_r, e_old_rho_g, e_new_rho_g, &
                      e_curr_vrs, e_next_vrs
@@ -56,6 +57,10 @@ CONTAINS
     INTEGER, EXTERNAL:: find_free_unit
     INTEGER::ik
     LOGICAL::exst
+    !
+    ALLOCATE (posi_s(3, dffts%nnr))
+    ALLOCATE (posi_d(3, dfftp%nnr))
+    CALL i_posi_init()
     !
     ALLOCATE (e_init_evc(npwx*npol, nbnd, nks))
     ALLOCATE (e_prev_evc(npwx*npol, nbnd, nks))
@@ -81,6 +86,7 @@ CONTAINS
     CALL e_update_rho()
     e_old_rho_r = e_new_rho_r
     e_old_rho_g = e_new_rho_g
+    !
   END SUBROUTINE i_rho_init
   ! ==================================================
   SUBROUTINE i_amd_init()

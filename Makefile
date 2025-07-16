@@ -1,5 +1,5 @@
 define build
-	cd build;	$(MAKE) $@
+	cd build;	$(MAKE) -j8 $@
 endef
 TOPDIR=../
 include mods.mk
