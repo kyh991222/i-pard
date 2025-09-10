@@ -137,9 +137,9 @@ CONTAINS
 
           ! rho = |psi1|^2 + |psi2|^2
           grids1(iir) = grids1(iir) + wg_val*(abs2_1_val + abs2_2_val)
-          ! rho = 2*Re(psi1*Conj(psi2))
+          ! rho = 2*Re(<psi1 | psi2>)
           grids2(iir) = grids2(iir) + 2.0D0*wg_val*(re1_val*re2_val + im1_val*im2_val)
-          ! rho = 2*Im(psi1*Conj(psi2))
+          ! rho = 2*Im(<psi1 | psi2>)
           grids3(iir) = grids3(iir) + 2.0D0*wg_val*(re1_val*im2_val - im1_val*re2_val)
           ! rho = |psi1|^2 - |psi2|^2
           grids4(iir) = grids4(iir) + wg_val*(abs2_1_val - abs2_2_val)
