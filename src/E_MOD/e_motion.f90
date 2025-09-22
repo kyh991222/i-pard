@@ -6,7 +6,7 @@ MODULE e_motion
   IMPLICIT NONE
   SAVE
   PRIVATE
-  LOGICAL, PUBLIC::lmotion = .FALSE.
+  LOGICAL, PUBLIC::lmotion = .TRUE.
   CHARACTER(LEN=2), PUBLIC::calc = '  '
   INTEGER::ndof !< number of degrees of freedom
   REAL(DP), ALLOCATABLE::mass(:) !< atomic masses in ry
