@@ -1,21 +1,38 @@
-MODULE i_vp
+MODULE i_ext
   USE kinds, ONLY: DP
   IMPLICIT NONE
-  LOGICAL::lvp = .FALSE.
-  INTEGER::vp_type
-  !< Vector Potential type
-  !  0: A(r,t) = A
-  !  1: A(r,t) = A*t = -c(E_0)t
+  LOGICAL::lext = .FALSE.
+  INTEGER::field_type = 0
+  !< Field type
+  !  1: A(r,t) = A(r)
+  !  2: A(r,t) = A*t = -c(E_0)t
   !
-  REAL(DP)::vp_amp(3) !< vp amplitude
+  ! E = -(1/c)(∂A/∂t)
+  REAL(DP)::E_amp(3) = 0  !< electric field amplitude
+  REAL(DP)::E_cur(3) !< electric field current at current time step
   !
   REAL(DP)::vec_pot(3) !< vector potential
-  REAL(DP)::E_amp(3)
-  !< electric field amplitude
-  !< E = -(1/c)(∂A/∂t)
 CONTAINS
+  SUBROUTINE i_ext_checkin()
+    IF (field_type == 0) RETURN
+    IF (field_type < 0 .OR. field_type > 2) &
+      CALL errore('i_ipard_checkin', 'field_type must be between 0 and 2', 1)
+    !
+    IF (ALL(E_amp == 0)) &
+      CALL errore('i_ipard_checkin', 'No E_amp with but field_type given.', 1)
+  END SUBROUTINE
+  ! ==================================================
+  SUBROUTINE i_ext_init()
+    IF (.NOT. lext) RETURN
+    SELECT CASE (field_type)
+    CASE (1)
+    CASE (2)
+      ! vp_amp =
+    END SELECT
+  END SUBROUTINE i_ext_init
+  ! ==================================================
   !> Ref) PW/src/g2_kin.f90
-  SUBROUTINE i_g2kin_vp(ik)
+  SUBROUTINE i_g2kin_ext(ik)
     USE constants, ONLY: sqrt2
     USE cell_base, ONLY: tpiba2, tpiba
     USE gvecw, ONLY: ecfixed, qcutz, q2sigma
@@ -51,9 +68,9 @@ CONTAINS
     !$acc update self(g2kin)
     RETURN
     !
-  END SUBROUTINE i_g2kin_vp
+  END SUBROUTINE i_g2kin_ext
   ! ==================================================
-  SUBROUTINE i_gauge_vp(psi)
+  SUBROUTINE i_gauge_ext(psi)
     USE constants, ONLY: sqrt2
     USE fft_interfaces, ONLY: fft_interpolate
     USE fft_base, ONLY: dffts, dfftp
@@ -84,26 +101,26 @@ CONTAINS
       CALL fft_interpolate(dfftp, gridd, dffts, grids)
       CALL wave_r2g(grids, psi(:, ikb:ikb), dffts, igk=igk_k(:, current_k))
     END DO
-  END SUBROUTINE i_gauge_vp
+  END SUBROUTINE i_gauge_ext
   ! ==================================================
-  SUBROUTINE i_calc_vp()
+  SUBROUTINE i_calc_ext()
     USE i_const, ONLY: alpha
     USE i_var, ONLY: idx_time, dt_ry
     REAL(DP)::cur_time_ry
     cur_time_ry = (idx_time - 1)*dt_ry
-    SELECT CASE (vp_type)
-    CASE (0)
-      ! A(r,t) = A
-      vec_pot = vp_amp
-      E_amp = 0
+    SELECT CASE (field_type)
     CASE (1)
+      ! A(r,t) = A
+      vec_pot = E_amp
+      E_cur = 0
+    CASE (2)
       ! A(r,t) = A*t
-      vec_pot = vp_amp*cur_time_ry
-      E_amp = -vp_amp*alpha/2.0_DP
+      vec_pot = (E_amp/ALPHA*2.0_DP)*cur_time_ry
+      E_cur = E_amp
     END SELECT
-  END SUBROUTINE i_calc_vp
+  END SUBROUTINE i_calc_ext
   ! ==================================================
-  SUBROUTINE i_force_vp(force)
+  SUBROUTINE i_force_ext(force)
     !> This subroutine computes the forces on ions due to the vector potential.
     !> Ref) PW/src/add_efield.f90
     USE kinds, ONLY: DP
@@ -114,11 +131,11 @@ CONTAINS
     INTEGER::iat
     REAL(DP)::e1
     !
-    IF (.NOT. lvp) RETURN !< early return
+    IF (.NOT. lext) RETURN !< early return
     e1 = SQRT(e2)
     DO iat = 1, nat
-      force(:, iat) = force(:, iat) + e1*E_amp(:) &
+      force(:, iat) = force(:, iat) + e1*E_cur(:) &
                       *zv(ityp(iat))
     END DO
-  END SUBROUTINE i_force_vp
-END MODULE i_vp
+  END SUBROUTINE i_force_ext
+END MODULE i_ext

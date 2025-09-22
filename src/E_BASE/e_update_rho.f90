@@ -22,7 +22,7 @@ SUBROUTINE e_update_rho()
   !
   USE i_const, ONLY: ZERO_DCMPLX
   USE e_wvfct, ONLY: e_charge, e_next_evc, e_new_rho_r, e_new_rho_g, e_next_vrs
-  USE i_vp, ONLY: lvp, i_calc_vp
+  USE i_ext, ONLY: i_calc_ext
   IMPLICIT NONE
   INTEGER::ispin
   REAL(DP)::wg_val
@@ -49,7 +49,7 @@ SUBROUTINE e_update_rho()
   rho%of_r(:, :) = e_new_rho_r(:, :)
   rho%of_g(:, :) = e_new_rho_g(:, :)
 
-  IF (lvp) CALL i_calc_vp()
+  CALL i_calc_ext()
 
   ! ... Compute Hartree and XC contribution of charge density
   e_charge = 0._DP

@@ -9,6 +9,7 @@
 !
 !----------------------------------------------------------------------------
 SUBROUTINE e_forces()
+  USE i_ext, ONLY: i_force_ext
   !----------------------------------------------------------------------------
   !! This routine is a driver routine which computes the forces
   !! acting on the atoms. The complete expression of the forces
@@ -258,7 +259,6 @@ SUBROUTINE e_forces()
     END IF
   END IF
   !
-  CALL i_force_int(force) !< IPARD CHANGED
   !
   ! ... here we sum all the contributions and compute the total force acting
   ! ... on the crystal

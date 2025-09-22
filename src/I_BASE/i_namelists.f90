@@ -8,7 +8,7 @@ MODULE i_namelists
   !... &Ions
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
-  USE i_vp, ONLY: lvp, vp_type, vp_amp
+  USE i_ext, ONLY: field_type, E_amp
   USE i_window, ONLY: win_enable, win_preview, window
   !
   USE mp, ONLY: mp_bcast
@@ -23,8 +23,9 @@ MODULE i_namelists
   NAMELIST /IONS/ ion_dynamics
 
   ! ... Namelist IPARD
-  NAMELIST /IPARD/ lvp, vp_type, vp_amp, &
-    win_enable, win_preview
+  NAMELIST /IPARD/ &
+    field_type, E_amp, & ! external field
+    win_enable, win_preview ! window
 CONTAINS
   SUBROUTINE i_read_namelists()
     USE read_namelists_module, ONLY: check_namelist_read
@@ -104,21 +105,15 @@ CONTAINS
   !
   SUBROUTINE i_ipard_bcast()
     ! vector potential
-    CALL mp_bcast(lvp, ionode_id, intra_image_comm)
-    CALL mp_bcast(vp_type, ionode_id, intra_image_comm)
-    CALL mp_bcast(vp_amp, ionode_id, intra_image_comm)
+    CALL mp_bcast(field_type, ionode_id, intra_image_comm)
+    CALL mp_bcast(E_amp, ionode_id, intra_image_comm)
     ! window
     CALL mp_bcast(win_enable, ionode_id, intra_image_comm)
   END SUBROUTINE i_ipard_bcast
   !
   SUBROUTINE i_ipard_checkin()
-    ! vector potential
-    IF (lvp) THEN
-      IF (vp_type < 0 .OR. vp_type > 2) &
-        CALL errore('i_ipard_checkin', 'vp_type must be between 0 and 2', 1)
-      IF (ALL(vp_amp == 0)) &
-        CALL errore('i_ipard_checkin', 'lvp given but vp_amp are all zero', 1)
-    END IF
+    USE i_ext, ONLY: i_ext_checkin
+    CALL i_ext_checkin()
   END SUBROUTINE i_ipard_checkin
   ! ==================================================
 END MODULE i_namelists
