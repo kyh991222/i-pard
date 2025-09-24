@@ -131,7 +131,7 @@ CONTAINS
     USE cell_base, ONLY: alat
     USE force_mod, ONLY: force_new => force
     USE ener, ONLY: etot
-    USE i_io, ONLY: energy_step, iunesum, iunpos
+    USE i_io_param, ONLY: energy_step, iunesum, iunpos
     USE i_var, ONLY: idx_time, dt_ry, curtime, force_old => force
     INTEGER::iat
     REAL(DP)::ekin, tau_tmp(3, nat)

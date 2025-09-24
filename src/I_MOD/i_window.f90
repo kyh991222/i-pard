@@ -21,7 +21,7 @@ CONTAINS
     USE io_files, ONLY: stdout, ionode
     USE wvfct, ONLY: nbnd
     USE klist, ONLY: nks
-    USE i_io, ONLY: iunwin
+    USE i_io_param, ONLY: iunwin
     INTEGER::iks, ibnd
     CALL i_alloc_win()
     DO ibnd = 1, nbnd

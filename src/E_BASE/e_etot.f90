@@ -24,7 +24,7 @@ SUBROUTINE e_etot()
   USE ener, ONLY: etot, ewld, etxc, ehart, epaw
   USE i_const, ONLY: ZERO_DCMPLX
   USE e_wvfct, ONLY: e_charge, e_next_evc
-  USE i_vp, ONLY: lvp, i_gauge_vp, i_g2kin_vp
+  USE i_ext, ONLY: lext, i_g2kin_ext, i_gauge_ext
   IMPLICIT NONE
   REAL(DP), EXTERNAL::ewald
   INTEGER::ibnd
@@ -43,9 +43,9 @@ SUBROUTINE e_etot()
 
     CALL init_us_2(npw, igk_k(1, current_k), xk(:, current_k), vkb)
     ! ... Kinetic energy
-    IF (lvp) THEN
-      CALL i_g2kin_vp(current_k)
-      CALL i_gauge_vp(vkb)
+    IF (lext) THEN
+      CALL i_g2kin_ext(current_k)
+      CALL i_gauge_ext(vkb)
     ELSE
       CALL g2_kin(current_k)
     END IF
@@ -114,7 +114,7 @@ CONTAINS
   SUBROUTINE e_write_ener_info()
     USE constants, ONLY: RYtoEV
     USE ldau, ONLY: eth
-    USE i_io, ONLY: iunetot, iuneigen
+    USE i_io_param, ONLY: iunetot, iuneigen
     USE i_var, ONLY: curtime
     !
 211 FORMAT(5X, A12, ":", F18.10, ' ', A2)

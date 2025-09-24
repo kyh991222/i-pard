@@ -1,28 +1,10 @@
 MODULE i_io
+  USE i_io_param
   IMPLICIT NONE
   PRIVATE
   !
-  INTEGER, PUBLIC:: energy_step
-  INTEGER, PUBLIC:: wfc_step
-  !
   PUBLIC::i_io_open, i_io_close
   PUBLIC::i_write_energy, i_write_wfc
-  !
-  ! ... IO units
-  !> io unit for total energy
-  INTEGER, PUBLIC, PARAMETER::iunetot = 200
-  CHARACTER(len=20)::file_etot = "Etot.txt"
-  !> io unit for eigenvalues
-  INTEGER, PUBLIC, PARAMETER::iuneigen = 201
-  CHARACTER(len=20)::file_eigen = "eigen.txt"
-  !> io unit for energy sum
-  INTEGER, PUBLIC, PARAMETER::iunesum = 202
-  CHARACTER(len=20)::file_esum = "Esum.txt"
-  !> io unit for atomic position
-  INTEGER, PUBLIC, PARAMETER::iunpos = 203
-  CHARACTER(len=20)::file_pos = "pos.txt"
-  !> io unit for window
-  INTEGER, PUBLIC, PARAMETER::iunwin = 204
 CONTAINS
   !> TODO: IO files.
   SUBROUTINE i_io_open()

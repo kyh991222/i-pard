@@ -4,7 +4,7 @@ MODULE i_namelists
   USE input_parameters, ONLY: prefix, outdir, dt, nstep, &
                               tprnfor
   USE e_motion, ONLY: lmotion
-  USE i_io, ONLY: energy_step, wfc_step
+  USE i_io_param, ONLY: energy_step, wfc_step
   !... &Ions
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
