@@ -30,12 +30,16 @@ CONTAINS
         calc = 'sp'
       CASE ('verlet')
         calc = 'vd'
+        CALL errore('i_iosys', 'ion_dynamics verlet is not implmented', .TRUE.)
       CASE ('velocity-verlet')
         calc = 'wd'
+        CALL errore('i_iosys', 'ion_dynamics velocity-verlet is not implmented', .TRUE.)
       CASE ('langevin')
         calc = 'ld'
+        CALL errore('i_iosys', 'ion_dynamics langevin is not implmented', .TRUE.)
       CASE ('langevin-smc', 'langevin+smc')
         calc = 'ls'
+        CALL errore('i_iosys', 'ion_dynamics langevin-smc is not implmented', .TRUE.)
       CASE DEFAULT
         CALL errore('i_iosys', 'ion_dynamics not supported:'//TRIM(ion_dynamics), .TRUE.)
       END SELECT

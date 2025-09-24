@@ -22,9 +22,7 @@ i_var.o :
 i_ext.o : i_var.o e_scf.o i_const.o 
 i_window.o : i_io_param.o 
 i_init_run.o : e_motion.o i_var.o i_io.o 
-i_iter.o : i_io.o e_motion.o e_scf.o i_var.o 
-ipard.o : i_var.o 
-i_propagation.o : e_scf.o 
+ipard.o : i_io.o e_motion.o e_scf.o i_var.o 
 i_propagator_CN.o : i_ext.o e_scf.o i_var.o i_const.o 
 i_solver_cgs.o : i_window.o i_var.o i_const.o 
 i_solver.o : 

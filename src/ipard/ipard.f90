@@ -21,4 +21,59 @@ PROGRAM ipard
   END DO iter_time
   !
   CALL i_finalize("ipard")
+  !
+CONTAINS
+  SUBROUTINE i_iter_start()
+    USE io_files, ONLY: stdout
+    USE i_var, ONLY: dt, idx_time, curtime
+    USE e_wvfct, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
+                       e_curr_vrs, e_next_vrs
+    USE e_motion, ONLY: lmotion, e_move_ions
+    IMPLICIT NONE
+    WRITE (stdout, *) '=================================================='
+    WRITE (stdout, '(5X, "Time step   :",I8)') idx_time
+    curtime = dt*idx_time
+    e_prev_evc = e_curr_evc
+    e_curr_evc = e_next_evc
+    e_curr_vrs = e_next_vrs
+    IF (lmotion) THEN
+      CALL e_move_ions()
+      CALL e_update_rho()
+    END IF
+  END SUBROUTINE i_iter_start
+  ! ================================================== !
+  SUBROUTINE i_propagation()
+    USE e_wvfct, ONLY: e_prev_evc, e_curr_evc, e_next_evc
+    IMPLICIT NONE
+    CALL start_clock("i_propagation")
+    ! ... next time step wavefunctions
+    ! ! Simple start
+    ! e_next_evc = e_curr_evc
+    ! Linear extrapolation.
+    e_next_evc = e_curr_evc + (e_curr_evc - e_prev_evc)
+
+    CALL i_propagator_CN()
+
+    CALL stop_clock("i_propagation")
+  END SUBROUTINE i_propagation
+! ================================================== !
+  SUBROUTINE i_iter_end()
+    USE constants, ONLY: DP
+    USE io_global, ONLY: stdout
+    USE i_io, ONLY: i_write_energy, i_write_wfc
+    USE e_motion, ONLY: lmotion, e_write_ekin
+    IMPLICIT NONE
+    REAL(DP), EXTERNAL::get_clock
+    CALL start_clock('i_iter_end')
+    WRITE (stdout, *)
+
+    CALL i_write_energy()
+    CALL i_write_wfc()
+    IF (lmotion) CALL e_write_ekin()
+
+    WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'
+    CALL stop_clock('i_iter_end')
+    CALL i_check_if_stop()
+212 FORMAT(5X, A12, ":", F18.2, ' ', A4)
+  END SUBROUTINE i_iter_end
 END PROGRAM ipard

@@ -27,7 +27,7 @@ CONTAINS
     SELECT CASE (field_type)
     CASE (1)
     CASE (2)
-      ! vp_amp =
+      ! vec_pot =
     END SELECT
   END SUBROUTINE i_ext_init
   ! ==================================================
