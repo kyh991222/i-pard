@@ -6,30 +6,21 @@ SUBROUTINE e_update_rho()
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: inter_pool_comm
   USE fft_base, ONLY: dffts, dfftp
-  USE fft_interfaces, ONLY: fwfft, invfft, fft_interpolate
-  USE fft_wave, ONLY: wave_g2r
-  !
-  USE cell_base, ONLY: omega
-  USE klist, ONLY: nks, ngk, igk_k
+  USE fft_rho, ONLY: rho_r2g, rho_g2r
+
   USE gvecs, ONLY: doublegrid
   USE wvfct, ONLY: npwx, npw, nbnd, wg
   !
-  USE wavefunctions, ONLY: psic
-  !
-  USE scf, ONLY: rho, v, vnew, vltot, kedtau
-  USE lsda_mod, ONLY: lsda, nspin, isk
+  USE scf, ONLY: v, vnew, vltot, kedtau, rhoz_or_updw
+  USE lsda_mod, ONLY: lsda, nspin
   USE noncollin_module, ONLY: noncolin
   !
-  USE i_const, ONLY: ZERO_DCMPLX
-  USE e_wvfct, ONLY: e_charge, e_next_evc, e_new_rho, e_next_vrs
+  USE e_wvfct, ONLY: e_charge, e_new_rho, e_next_vrs
   USE i_ext, ONLY: i_calc_ext
   IMPLICIT NONE
-  INTEGER::ispin
-  REAL(DP)::wg_val
   !
   CALL start_clock('e_update_rho')
   ! ... Build rho
-  ispin = 1
   e_new_rho%of_r = 0._DP
   IF (.NOT. noncolin) THEN
     CALL e_update_rho_collin()
@@ -39,11 +30,8 @@ SUBROUTINE e_update_rho()
   CALL mp_sum(e_new_rho%of_r, inter_pool_comm)
 
   ! ... convert to G-space (optimized)
-  DO ispin = 1, nspin
-    psic(1:dfftp%nnr) = DCMPLX(e_new_rho%of_r(1:dfftp%nnr, ispin), 0._DP)
-    CALL fwfft('Rho', psic, dfftp)
-    e_new_rho%of_g(:, ispin) = psic(dfftp%nl(:))
-  END DO
+  CALL rho_r2g(dfftp, e_new_rho%of_r, e_new_rho%of_g)
+  IF (lsda) CALL rhoz_or_updw(e_new_rho, 'r_and_g', '->rhoz')
 
   CALL i_calc_ext()
 
@@ -61,95 +49,139 @@ SUBROUTINE e_update_rho()
 
 CONTAINS
   SUBROUTINE e_update_rho_collin()
+    USE fft_wave, ONLY: wave_g2r
+    USE fft_interfaces, ONLY: fft_interpolate
+    USE cell_base, ONLY: omega
+    USE klist, ONLY: igk_k, ngk, nks
+    USE wavefunctions, ONLY: psic
+    USE lsda_mod, ONLY: lsda, isk, current_spin
+    USE e_wvfct, ONLY: e_next_evc
     REAL(DP)::grids_local(dffts%nnr)
     REAL(DP)::gridd_local(dfftp%nnr)
-    REAL(DP)::spin_factor
     INTEGER::idx_ks, ibnd, iir
+    REAL(DP)::w1
 
     DO idx_ks = 1, nks
       npw = ngk(idx_ks)
-      IF (lsda) spin_factor = 3 - 2*isk(idx_ks)
+      IF (lsda) current_spin = isk(idx_ks)
 
-      grids_local(:) = 0._DP
+      grids_local = 0._DP
       DO ibnd = 1, nbnd
-        wg_val = wg(ibnd, idx_ks)/omega
-        IF (wg_val == 0._DP) CYCLE
+        w1 = wg(ibnd, idx_ks)/omega
+        IF (w1 == 0._DP) CYCLE
         ! ... FFT from G-space to R-space
-        CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), psic(:), dffts, &
-                      igk=igk_k(:, idx_ks))
-        ! ... charge density: rho = |psi|^2
-        DO iir = 1, dffts%nnr
-          grids_local(iir) = grids_local(iir) + wg_val*(DBLE(psic(iir))**2 + DIMAG(psic(iir))**2)
-        END DO
+        CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), &
+                      psic, dffts, igk=igk_k(:, idx_ks))
+        !
+        ! ... increment the charge density ...
+        !
+        CALL get_rho(grids_local, dffts%nnr, w1, psic)
       END DO
 
       CALL fft_interpolate(dffts, grids_local, dfftp, gridd_local)
 
-      IF (lsda) THEN
-        e_new_rho%of_r(:, 1) = e_new_rho%of_r(:, 1) + gridd_local(:)               ! total density (up+down)
-        e_new_rho%of_r(:, 2) = e_new_rho%of_r(:, 2) + spin_factor*gridd_local(:)   ! magnetization (up-down)
-      ELSE
-        e_new_rho%of_r(:, 1) = e_new_rho%of_r(:, 1) + gridd_local(:)
-      END IF
+      e_new_rho%of_r(:, current_spin) = &
+        e_new_rho%of_r(:, current_spin) + gridd_local(:)
     END DO
 
   END SUBROUTINE e_update_rho_collin
   !
   SUBROUTINE e_update_rho_noncolin()
-    REAL(DP)::grids1(dffts%nnr), grids2(dffts%nnr), grids3(dffts%nnr), grids4(dffts%nnr)
-    REAL(DP)::gridd1(dfftp%nnr), gridd2(dfftp%nnr), gridd3(dfftp%nnr), gridd4(dfftp%nnr)
-    COMPLEX(DP), ALLOCATABLE::cwfcs1(:, :), cwfcs2(:, :)
+    USE fft_wave, ONLY: wave_g2r
+    USE fft_interfaces, ONLY: fft_interpolate
+    USE cell_base, ONLY: omega
+    USE klist, ONLY: igk_k, ngk, nks
+    USE wavefunctions, ONLY: psic_nc
+    USE noncollin_module, ONLY: domag, npol
+    USE e_wvfct, ONLY: e_next_evc
+    REAL(DP)::grids(dffts%nnr, 4)
+    REAL(DP)::gridd(dfftp%nnr, 4)
     REAL(DP)::re1_val, im1_val, re2_val, im2_val
     REAL(DP)::abs2_1_val, abs2_2_val
-    INTEGER::idx_ks, ibnd, iir
+    INTEGER::idx_ks, ibnd, ipol
+    REAL(DP)::w1
     !
-    ALLOCATE (cwfcs1(dffts%nnr, nbnd))
-    ALLOCATE (cwfcs2(dffts%nnr, nbnd))
     DO idx_ks = 1, nks
       npw = ngk(idx_ks)
-      grids1 = 0._DP
-      grids2 = 0._DP
-      grids3 = 0._DP
-      grids4 = 0._DP
+      grids = 0._DP
       !
       DO ibnd = 1, nbnd
-        wg_val = wg(ibnd, idx_ks)/omega
-        IF (wg_val == 0._DP) CYCLE
-        ! ... FFT from G-space to R-space
-        CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), cwfcs1(:, ibnd), dffts, &
-                      igk=igk_k(:, idx_ks))
-        CALL wave_g2r(e_next_evc(npwx + 1:npwx + npw, ibnd:ibnd, idx_ks), cwfcs2(:, ibnd), dffts, &
-                      igk=igk_k(:, idx_ks))
-        !... charge density
-        DO iir = 1, dffts%nnr
-          re1_val = DBLE(cwfcs1(iir, ibnd))
-          im1_val = DIMAG(cwfcs1(iir, ibnd))
-          re2_val = DBLE(cwfcs2(iir, ibnd))
-          im2_val = DIMAG(cwfcs2(iir, ibnd))
-
-          abs2_1_val = re1_val**2 + im1_val**2
-          abs2_2_val = re2_val**2 + im2_val**2
-
-          ! rho = |psi1|^2 + |psi2|^2
-          grids1(iir) = grids1(iir) + wg_val*(abs2_1_val + abs2_2_val)
-          ! rho = 2*Re(<psi1 | psi2>)
-          grids2(iir) = grids2(iir) + 2.0D0*wg_val*(re1_val*re2_val + im1_val*im2_val)
-          ! rho = 2*Im(<psi1 | psi2>)
-          grids3(iir) = grids3(iir) + 2.0D0*wg_val*(re1_val*im2_val - im1_val*re2_val)
-          ! rho = |psi1|^2 - |psi2|^2
-          grids4(iir) = grids4(iir) + wg_val*(abs2_1_val - abs2_2_val)
+        w1 = wg(ibnd, idx_ks)/omega
+        IF (w1 == 0._DP) CYCLE
+        ! Noncollinear case without task groups
+        !
+        CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), &
+                      psic_nc(:, 1), dffts, igk=igk_k(:, idx_ks))
+        CALL wave_g2r(e_next_evc(npwx + 1:npwx + npw, ibnd:ibnd, idx_ks), &
+                      psic_nc(:, 2), dffts, igk=igk_k(:, idx_ks))
+        !
+        ! increment the charge density ...
+        !
+        DO ipol = 1, npol
+          CALL get_rho(grids(:, 1), dffts%nnr, w1, psic_nc(:, ipol))
         END DO
+        !
+        ! In this case, calculate also the three
+        ! components of the magnetization (stored in rho%of_r(ir,2-4))
+        !
+        IF (domag) THEN
+          CALL get_rho_domag(grids(:, :), dffts%nnr, w1, psic_nc(:, :))
+        ELSE
+          grids(:, 2:4) = 0.0_DP
+        END IF
       END DO
 
-      CALL fft_interpolate(dffts, grids1, dfftp, gridd1)
-      CALL fft_interpolate(dffts, grids2, dfftp, gridd2)
-      CALL fft_interpolate(dffts, grids3, dfftp, gridd3)
-      CALL fft_interpolate(dffts, grids4, dfftp, gridd4)
-      e_new_rho%of_r(:, 1) = e_new_rho%of_r(:, 1) + gridd1(:)
-      e_new_rho%of_r(:, 2) = e_new_rho%of_r(:, 2) + gridd2(:)
-      e_new_rho%of_r(:, 3) = e_new_rho%of_r(:, 3) + gridd3(:)
-      e_new_rho%of_r(:, 4) = e_new_rho%of_r(:, 4) + gridd4(:)
+      CALL fft_interpolate(dffts, grids(:, 1), dfftp, gridd(:, 1))
+      CALL fft_interpolate(dffts, grids(:, 2), dfftp, gridd(:, 2))
+      CALL fft_interpolate(dffts, grids(:, 3), dfftp, gridd(:, 3))
+      CALL fft_interpolate(dffts, grids(:, 4), dfftp, gridd(:, 4))
+      e_new_rho%of_r = e_new_rho%of_r + gridd
     END DO
-    DEALLOCATE (cwfcs1, cwfcs2)
   END SUBROUTINE e_update_rho_noncolin
 END SUBROUTINE e_update_rho
+! ================================================== !
+SUBROUTINE get_rho(rho_loc, nrxxs_loc, w1_loc, psic_loc)
+  USE kinds, ONLY: DP
+  IMPLICIT NONE
+  INTEGER :: nrxxs_loc
+  REAL(DP) :: rho_loc(nrxxs_loc)
+  REAL(DP) :: w1_loc
+  COMPLEX(DP) :: psic_loc(nrxxs_loc)
+  INTEGER :: ir
+  !$omp parallel do
+  DO ir = 1, nrxxs_loc
+    !
+    rho_loc(ir) = rho_loc(ir) + &
+                  w1_loc*(DBLE(psic_loc(ir))**2 + &
+                          AIMAG(psic_loc(ir))**2)
+    !
+  END DO
+  !$omp end parallel do
+END SUBROUTINE get_rho
+! ================================================== !
+SUBROUTINE get_rho_domag(rho_loc, nrxxs_loc, w1_loc, psic_loc)
+  USE kinds, ONLY: DP
+  IMPLICIT NONE
+  INTEGER :: nrxxs_loc
+  REAL(DP) :: rho_loc(:, :)
+  REAL(DP) :: w1_loc
+  COMPLEX(DP) :: psic_loc(:, :)
+  INTEGER :: ir
+  !$omp parallel do
+  DO ir = 1, nrxxs_loc
+    !
+    rho_loc(ir, 2) = rho_loc(ir, 2) + w1_loc*2.D0* &
+                     (DBLE(psic_loc(ir, 1))*DBLE(psic_loc(ir, 2)) + &
+                      AIMAG(psic_loc(ir, 1))*AIMAG(psic_loc(ir, 2)))
+
+    rho_loc(ir, 3) = rho_loc(ir, 3) + w1_loc*2.D0* &
+                     (DBLE(psic_loc(ir, 1))*AIMAG(psic_loc(ir, 2)) - &
+                      DBLE(psic_loc(ir, 2))*AIMAG(psic_loc(ir, 1)))
+
+    rho_loc(ir, 4) = rho_loc(ir, 4) + w1_loc* &
+                     (DBLE(psic_loc(ir, 1))**2 + AIMAG(psic_loc(ir, 1))**2 &
+                      - DBLE(psic_loc(ir, 2))**2 - AIMAG(psic_loc(ir, 2))**2)
+    !
+  END DO
+  !$omp end parallel do
+END SUBROUTINE get_rho_domag

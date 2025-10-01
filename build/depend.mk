@@ -4,7 +4,7 @@ e_forces.o : i_ext.o
 e_force_us.o : e_scf.o 
 e_hs_1psi.o : 
 e_scf.o : 
-e_update_rho.o : i_ext.o e_scf.o i_const.o 
+e_update_rho.o : i_ext.o e_scf.o 
 e_v_of_rho.o : 
 e_motion.o : i_io_param.o i_cards.o i_var.o 
 i_cards.o : i_utils.o 
