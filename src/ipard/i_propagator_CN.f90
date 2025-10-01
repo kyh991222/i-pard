@@ -26,12 +26,13 @@ SUBROUTINE i_propagator_CN()
   IMPLICIT NONE
   LOGICAL::biter !< flag for Hamiltonian iteration
   INTEGER::idx_ham !< iterative method to solve midpoint
+  INTEGER::ibnd, ipw
   REAL(DP)::drho !< change in charge density
   REAL(DP)::l_sum
   REAL(DP)::thr_sum
   !
-  COMPLEX(DP)::H_evc(npwx*npol, nbnd) ! H |evc>
-  COMPLEX(DP)::S_evc(npwx*npol, nbnd) ! S |evc>
+  COMPLEX(DP)::H_evc(npwx*npol) ! H |evc>
+  COMPLEX(DP)::S_evc(npwx*npol) ! S |evc>
   COMPLEX(DP)::b_rhs(npwx*npol, nbnd) ! right-hand side for linear system Ax=b
   !
   biter = .TRUE.
@@ -57,30 +58,23 @@ SUBROUTINE i_propagator_CN()
         CALL g2_kin(current_k)
       END IF
 
-      CALL e_h_psi(nbnd, e_curr_evc(:, :, current_k), H_evc)
-
       ! compute b (right-hand side) for linear system Ax=b
-      b_rhs(:, :) = ZERO_DCMPLX
-      IF (okvan) THEN
-        CALL s_psi(npwx, npw, nbnd, e_curr_evc(1:npwx*npol, :, current_k), S_evc(:, :))
-        b_rhs(1:npw, :) = S_evc(1:npw, :) &
-                          - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(1:npw, :)
-        IF (noncolin) THEN
-          b_rhs(npwx + 1:npwx + npw, :) = S_evc(npwx + 1:npwx + npw, :) &
-                                          - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(npwx + 1:npwx + npw, :)
-        END IF
-      ELSE
-        b_rhs(1:npw, :) = e_curr_evc(1:npw, :, current_k) &
-                          - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(1:npw, :)
-        IF (noncolin) THEN
-          b_rhs(npwx + 1:npwx + npw, :) = e_curr_evc(npwx + 1:npwx + npw, :, current_k) &
-                                          - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(npwx + 1:npwx + npw, :)
-        END IF
-      END IF
-      ! solve linear system Ax=b
-      CALL i_solver(idx_ham, current_k, &
-                    b_rhs(:, :), e_next_evc(:, :, current_k), &
-                    l_sum, thr_sum)
+      DO ibnd = 1, nbnd
+        b_rhs(:, ibnd) = ZERO_DCMPLX
+        CALL e_hs_1psi(e_curr_evc(:, ibnd, current_k), H_evc, S_evc)
+        DO ipw = 1, npw
+          b_rhs(ipw, ibnd) = S_evc(ipw) &
+                             - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(ipw)
+          IF (noncolin) THEN
+            b_rhs(npwx + ipw, ibnd) = S_evc(npwx + ipw) &
+                                      - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(npwx + ipw)
+          END IF
+        END DO
+        ! solve linear system Ax=b
+        CALL i_solver(idx_ham, current_k, ibnd, &
+                      b_rhs(:, ibnd), e_next_evc(:, ibnd, current_k), &
+                      l_sum, thr_sum)
+      END DO
     END DO
 
     ! ... finalize Hamiltonian

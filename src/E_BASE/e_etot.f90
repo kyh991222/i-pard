@@ -27,13 +27,13 @@ SUBROUTINE e_etot()
   USE i_ext, ONLY: lext, i_g2kin_ext, i_gauge_ext
   IMPLICIT NONE
   REAL(DP), EXTERNAL::ewald
-  INTEGER::ibnd
+  INTEGER::ibnd, ipw
   REAL(DP)::Energy !< Energy of the electrons
   REAL(DP)::epot   !< Potential energy of the electrons
   REAL(DP)::h_sum
   REAL(DP)::s_sum
-  COMPLEX(DP)::H_evc(npwx*npol, nbnd)
-  COMPLEX(DP)::S_evc(npwx*npol, nbnd)
+  COMPLEX(DP)::H_evc(npwx*npol)
+  COMPLEX(DP)::S_evc(npwx*npol)
   !
   CALL allocate_bec_type(nkb, nbnd, becp, intra_bgrp_comm)
   Energy = 0.0_DP
@@ -51,27 +51,30 @@ SUBROUTINE e_etot()
     END IF
 
     ! ... eigenvalue energy
-    CALL e_h_psi(nbnd, e_next_evc(:, :, current_k), h_evc(:, :))
-
-    IF (okvan) THEN
-      s_evc(:, :) = ZERO_DCMPLX
-      CALL s_psi(npwx, npw, nbnd, e_next_evc(:, :, current_k), s_evc(:, :))
-    END IF
 
     DO ibnd = 1, nbnd
-      h_sum = SUM(DBLE(CONJG(e_next_evc(1:npw, ibnd, current_k))*h_evc(1:npw, ibnd)))
-      IF (okvan) s_sum = SUM(DBLE(CONJG(e_next_evc(1:npw, ibnd, current_k))*s_evc(1:npw, ibnd)))
+      CALL e_hs_1psi(e_next_evc(:, ibnd, current_k), H_evc, S_evc)
+      h_sum = 0.0_DP
+      s_sum = 0.0_DP
+      DO ipw = 1, npw
+        h_sum = h_sum + DBLE(CONJG(e_next_evc(ipw, ibnd, current_k))*H_evc(ipw))
+        IF (okvan) THEN
+          s_sum = s_sum + DBLE(CONJG(e_next_evc(ipw, ibnd, current_k))*S_evc(ipw))
+        END IF
 
-      IF (noncolin) THEN
-        h_sum = h_sum + &
-                SUM(DBLE( &
-                    CONJG(e_next_evc(npwx + 1:npwx + npw, ibnd, current_k)) &
-                    *h_evc(npwx + 1:npwx + npw, ibnd)))
-        IF (okvan) s_sum = s_sum + &
-                           SUM(DBLE( &
-                               CONJG(e_next_evc(npwx + 1:npwx + npw, ibnd, current_k)) &
-                               *s_evc(npwx + 1:npwx + npw, ibnd)))
-      END IF
+        IF (noncolin) THEN
+          h_sum = h_sum + &
+                  DBLE( &
+                  CONJG(e_next_evc(npwx + ipw, ibnd, current_k)) &
+                  *H_evc(npwx + ipw))
+          IF (okvan) THEN
+            s_sum = s_sum + &
+                    DBLE( &
+                    CONJG(e_next_evc(npwx + ipw, ibnd, current_k)) &
+                    *S_evc(npwx + ipw))
+          END IF
+        END IF
+      END DO
 
       CALL mp_sum(h_sum, intra_bgrp_comm)
       IF (okvan) THEN
@@ -80,10 +83,8 @@ SUBROUTINE e_etot()
       ELSE
         eigen(ibnd, current_k) = h_sum
       END IF
+      Energy = Energy + eigen(ibnd, current_k)*wg(ibnd, current_k)
     END DO
-
-    Energy = Energy + &
-             SUM(eigen(:, current_k)*wg(:, current_k))
   END DO
   CALL mp_sum(Energy, inter_pool_comm)
 

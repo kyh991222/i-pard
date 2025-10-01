@@ -1,11 +1,11 @@
 !> Conjugate Gradient Squared method
 !> for solving the linear system of equations
 !> Ref) Sonneveld, Peter. (1989)
-SUBROUTINE i_solve_cgs(idx_ham, iks, b_rhs, x_lhs, l_sum, thr_sum)
+SUBROUTINE i_solve_cgs(idx_ham, iks, ibnd, b_rhs, x_lhs, l_sum, thr_sum)
   USE constants, ONLY: DP
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: intra_bgrp_comm
-  USE wvfct, ONLY: npw, npwx, nbnd
+  USE wvfct, ONLY: npw, npwx
   USE uspp, ONLY: okvan
   USE noncollin_module, ONLY: npol, noncolin
   !
@@ -16,17 +16,17 @@ SUBROUTINE i_solve_cgs(idx_ham, iks, b_rhs, x_lhs, l_sum, thr_sum)
   IMPLICIT NONE
   INTEGER, INTENT(IN)::idx_ham !< index of Hamiltonian iteration
   INTEGER, INTENT(IN)::iks !< k-point index
-  COMPLEX(DP), INTENT(IN)::b_rhs(npwx*npol, nbnd)
-  COMPLEX(DP), INTENT(INOUT)::x_lhs(npwx*npol, nbnd) !< Guess of solution
+  INTEGER, INTENT(IN)::ibnd !< band index
+  COMPLEX(DP), INTENT(IN)::b_rhs(npwx*npol)
+  COMPLEX(DP), INTENT(INOUT)::x_lhs(npwx*npol) !< Guess of solution
   REAL(DP), INTENT(INOUT)::l_sum
   REAL(DP), INTENT(INOUT)::thr_sum
   !
-  INTEGER::ibnd
-  LOGICAL::biter  !< flag for iterative
+  INTEGER::ipw
   INTEGER::iter_n !< iteration index
   !
-  REAL(DP)::norm_0(nbnd)!< initial norm of residual
-  REAL(DP)::norm_n      !< current norm of residual
+  REAL(DP)::norm_0 !< initial norm of residual
+  REAL(DP)::norm_n !< current norm of residual
   !
   COMPLEX(DP)::alpha    !< step size
   COMPLEX(DP)::sigma    !< denominator for alpha
@@ -36,188 +36,162 @@ SUBROUTINE i_solve_cgs(idx_ham, iks, b_rhs, x_lhs, l_sum, thr_sum)
   !
   COMPLEX(DP)::H_evc(npwx*npol) !< Hamiltonian applied wavefunction
   COMPLEX(DP)::S_evc(npwx*npol) !< S matrix applied wavefunction
-  COMPLEX(DP)::r_evc(npwx*npol) !< current residual
-  COMPLEX(DP)::z_evc(npwx*npol) !< initial residual
+  COMPLEX(DP)::r_evc(npwx*npol) !< current residual vector
+  COMPLEX(DP)::z_evc(npwx*npol) !< initial residual vector (conjugated value)
   COMPLEX(DP)::d_evc(npwx*npol) !< direction vector (sum)
   COMPLEX(DP)::u_evc(npwx*npol) !< search direction 1
   COMPLEX(DP)::q_evc(npwx*npol) !< search direction 2
   COMPLEX(DP)::p_evc(npwx*npol) !< auxiliary vector
   COMPLEX(DP)::v_evc(npwx*npol) !< auxiliary vector
+  COMPLEX(DP)::i_half_dt
   !
-  norm_0(:) = 0.0_DP
-  DO ibnd = 1, nbnd
-    norm_0(ibnd) = SUM(b_rhs(1:npw, ibnd)*CONJG(b_rhs(1:npw, ibnd)))
+  ! fixed wavefunction
+  IF (window(ibnd, iks)) RETURN
+  i_half_dt = DCMPLX(0.0_DP, 0.5_DP*dt_ry)
+
+  norm_0 = 0.0_DP
+  DO ipw = 1, npw
+    norm_0 = norm_0 + b_rhs(ipw)*CONJG(b_rhs(ipw))
     IF (noncolin) THEN
-      norm_0(ibnd) = norm_0(ibnd) &
-                     + SUM(b_rhs(npwx + 1:npwx + npw, ibnd) &
-                           *CONJG(b_rhs(npwx + 1:npwx + npw, ibnd)))
+      norm_0 = norm_0 + b_rhs(npwx + ipw)*CONJG(b_rhs(npwx + ipw))
     END IF
   END DO
   CALL mp_sum(norm_0, intra_bgrp_comm)
   ! TODO: 필요?
   norm_0 = DSQRT(ABS(norm_0))*1.E-7_DP**2
   IF (idx_ham == 1) norm_0 = norm_0*1000
-  !
-  DO ibnd = 1, nbnd
-    IF (window(ibnd, iks)) CYCLE
-    ! ... compute initial residual
-    H_evc(1:npwx*npol) = ZERO_DCMPLX
-    r_evc(:) = ZERO_DCMPLX
-    CALL e_h_psi(1, x_lhs(1:npwx*npol, ibnd), H_evc(1:npwx*npol))
-    IF (okvan) THEN
-      S_evc = ZERO_DCMPLX
-      CALL s_psi(npwx, npw, 1, x_lhs(1:npwx*npol, ibnd), S_evc(1:npwx*npol))
-      r_evc = b_rhs(:, ibnd) - (S_evc + DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc)
-    ELSE
-      r_evc = b_rhs(:, ibnd) - (x_lhs(:, ibnd) + DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc)
-    END IF
-    !
-    d_evc(:) = ZERO_DCMPLX
-    z_evc(:) = r_evc(:)
-    d_evc(1:npw) = r_evc(1:npw)
-    z_evc(1:npw) = r_evc(1:npw)
+
+  ! ... compute initial residual
+  CALL e_hs_1psi(x_lhs, H_evc, S_evc)
+  DO ipw = 1, npw
+    r_evc(ipw) = b_rhs(ipw) - (S_evc(ipw) + i_half_dt*H_evc(ipw))
+    z_evc(ipw) = CONJG(r_evc(ipw))
     IF (noncolin) THEN
-      d_evc(npwx + 1:npwx + npw) = r_evc(npwx + 1:npwx + npw)
-      z_evc(npwx + 1:npwx + npw) = r_evc(npwx + 1:npwx + npw)
+      r_evc(npwx + ipw) = b_rhs(npwx + ipw) &
+                          - (S_evc(npwx + ipw) &
+                             + i_half_dt*H_evc(npwx + ipw))
+      z_evc(npwx + ipw) = CONJG(r_evc(npwx + ipw))
     END IF
-    ! ... initialization
-    biter = .TRUE.
-    iter_n = 0
-    alpha = ONE_DCMPLX
-    rho_new = ONE_DCMPLX
-    q_evc(:) = ZERO_DCMPLX
-    u_evc(:) = ZERO_DCMPLX
-    p_evc(:) = ZERO_DCMPLX
-    !
-    DO WHILE (biter)
-      iter_n = iter_n + 1
-      rho_old = rho_new
-      ! ... rho = <r, z>
-      rho_new = SUM(r_evc(1:npw)*CONJG(z_evc(1:npw)))
+  END DO
+  !
+  ! ... initialization
+  iter_n = 0
+  rho_new = ONE_DCMPLX
+  q_evc = ZERO_DCMPLX
+  u_evc = ZERO_DCMPLX
+  p_evc = ZERO_DCMPLX
+  !
+  DO ! WHILE (.TRUE.)
+    iter_n = iter_n + 1
+    ! ... rho = <r, z>
+    rho_old = rho_new
+    rho_new = ZERO_DCMPLX
+    DO ipw = 1, npw
+      rho_new = rho_new + r_evc(ipw)*z_evc(ipw)
       IF (noncolin) THEN
-        rho_new = rho_new &
-                  + SUM(r_evc(npwx + 1:npwx + npw) &
-                        *CONJG(z_evc(npwx + 1:npwx + npw)))
+        rho_new = rho_new + r_evc(npwx + ipw)*z_evc(npwx + ipw)
       END IF
-      CALL mp_sum(rho_new, intra_bgrp_comm)
+    END DO
+    CALL mp_sum(rho_new, intra_bgrp_comm)
 
+    ! ... beta = rho_new / rho_old
+    IF (iter_n == 1) THEN
+      beta = ONE_DCMPLX
+    ELSE
+      beta = rho_new/rho_old
+    END IF
+
+    DO ipw = 1, npw
       IF (iter_n == 1) THEN
-        beta = ONE_DCMPLX
-        u_evc(1:npw) = r_evc(1:npw)
+        u_evc(ipw) = r_evc(ipw)
+        p_evc(ipw) = u_evc(ipw)
         IF (noncolin) THEN
-          u_evc(npwx + 1:npwx + npw) = r_evc(npwx + 1:npwx + npw)
-        END IF
-
-        p_evc(1:npw) = u_evc(1:npw)
-        IF (noncolin) THEN
-          p_evc(npwx + 1:npwx + npw) = u_evc(npwx + 1:npwx + npw)
+          u_evc(npwx + ipw) = r_evc(npwx + ipw)
+          p_evc(npwx + ipw) = u_evc(npwx + ipw)
         END IF
       ELSE
-        ! ... beta = rho_new / rho_old
-        beta = rho_new/rho_old
         ! ... u = r + beta*q
-        u_evc(1:npw) = r_evc(1:npw) + beta*q_evc(1:npw)
-        IF (noncolin) THEN
-          u_evc(npwx + 1:npwx + npw) = r_evc(npwx + 1:npwx + npw) &
-                                       + beta*q_evc(npwx + 1:npwx + npw)
-        END IF
+        u_evc(ipw) = r_evc(ipw) + beta*q_evc(ipw)
         ! ... p_new = u + beta*(q+beta*p_old)
-        p_evc(1:npw) = u_evc(1:npw) + beta &
-                       *(q_evc(1:npw) + beta*p_evc(1:npw))
+        p_evc(ipw) = u_evc(ipw) + beta &
+                     *(q_evc(ipw) + beta*p_evc(ipw))
         IF (noncolin) THEN
-          p_evc(npwx + 1:npwx + npw) = u_evc(npwx + 1:npwx + npw) + beta &
-                                       *(q_evc(npwx + 1:npwx + npw) + beta*p_evc(npwx + 1:npwx + npw))
+          u_evc(npwx + ipw) = r_evc(npwx + ipw) &
+                              + beta*q_evc(npwx + ipw)
+          p_evc(npwx + ipw) = u_evc(npwx + ipw) + beta &
+                              *(q_evc(npwx + ipw) + beta*p_evc(npwx + ipw))
         END IF
       END IF
+    END DO
 
-      ! ... v = Ap, A=(I-i dt/2 H)
-      H_evc = ZERO_DCMPLX
-      CALL e_h_psi(1, p_evc(1:npwx*npol), H_evc(1:npwx*npol))
-      IF (okvan) THEN
-        S_evc = ZERO_DCMPLX
-        CALL s_psi(npwx, npw, 1, p_evc(1:npwx*npol), S_evc(1:npwx*npol))
-        v_evc = S_evc + DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc
-      ELSE
-        v_evc = p_evc + DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc
-      END IF
+    ! ... v = Ap, A=(I-i dt/2 H)
+    CALL e_hs_1psi(p_evc, H_evc, S_evc)
 
-      ! ... sigma = <v, z>
-      sigma = SUM(v_evc(1:npw)*CONJG(z_evc(1:npw)))
+    ! ... sigma = <v, z>
+    sigma = ZERO_DCMPLX
+    DO ipw = 1, npw
+      v_evc(ipw) = S_evc(ipw) + i_half_dt*H_evc(ipw)
+      sigma = sigma + v_evc(ipw)*z_evc(ipw)
       IF (noncolin) THEN
-        sigma = sigma &
-                + SUM(v_evc(npwx + 1:npwx + npw) &
-                      *CONJG(z_evc(npwx + 1:npwx + npw)))
+        v_evc(npwx + ipw) = S_evc(npwx + ipw) &
+                            + i_half_dt*H_evc(npwx + ipw)
+        sigma = sigma + v_evc(npwx + ipw)*z_evc(npwx + ipw)
       END IF
-      CALL mp_sum(sigma, intra_bgrp_comm)
-      ! ... alpha = rho / sigma
-      alpha = rho_new/sigma
+    END DO
+    CALL mp_sum(sigma, intra_bgrp_comm)
+    ! ... alpha = rho / sigma
+    alpha = rho_new/sigma
 
+    DO ipw = 1, npw
       ! ... q = u - alpha*v
-      q_evc(1:npw) = u_evc(1:npw) - alpha*v_evc(1:npw)
-      IF (noncolin) THEN
-        q_evc(npwx + 1:npwx + npw) = u_evc(npwx + 1:npwx + npw) &
-                                     - alpha*v_evc(npwx + 1:npwx + npw)
-      END IF
-
+      q_evc(ipw) = u_evc(ipw) - alpha*v_evc(ipw)
       ! ... d = u + q
-      d_evc = ZERO_DCMPLX
-      d_evc(1:npw) = u_evc(1:npw) + q_evc(1:npw)
-      IF (noncolin) THEN
-        d_evc(npwx + 1:npwx + npw) = u_evc(npwx + 1:npwx + npw) &
-                                     + q_evc(npwx + 1:npwx + npw)
-      END IF
-
+      d_evc(ipw) = u_evc(ipw) + q_evc(ipw)
       ! ... x = x + alpha*d
-      x_lhs(1:npw, ibnd) = x_lhs(1:npw, ibnd) + alpha*d_evc(1:npw)
+      x_lhs(ipw) = x_lhs(ipw) + alpha*d_evc(ipw)
       IF (noncolin) THEN
-        x_lhs(npwx + 1:npwx + npw, ibnd) = x_lhs(npwx + 1:npwx + npw, ibnd) &
-                                           + alpha*d_evc(npwx + 1:npwx + npw)
+        q_evc(npwx + ipw) = u_evc(npwx + ipw) - alpha*v_evc(npwx + ipw)
+        d_evc(npwx + ipw) = u_evc(npwx + ipw) + q_evc(npwx + ipw)
+        x_lhs(npwx + ipw) = x_lhs(npwx + ipw) + alpha*d_evc(npwx + ipw)
       END IF
+    END DO
 
+    CALL e_hs_1psi(x_lhs, H_evc, S_evc)
+    norm_n = 0.0_DP
+    DO ipw = 1, npw
       ! ... r = b - Ax
-      H_evc = ZERO_DCMPLX
-      CALL e_h_psi(1, x_lhs(1:npwx*npol, ibnd), H_evc(1:npwx*npol))
-      IF (okvan) THEN
-        S_evc = ZERO_DCMPLX
-        CALL s_psi(npwx, npw, 1, x_lhs(1:npwx*npol, ibnd), S_evc(1:npwx*npol))
-        H_evc(:) = b_rhs(:, ibnd) - (S_evc(:) + DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(:))
-      ELSE
-        H_evc(:) = b_rhs(:, ibnd) - (x_lhs(:, ibnd) + DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(:))
-      END IF
+      H_evc(ipw) = b_rhs(ipw) - (S_evc(ipw) + i_half_dt*H_evc(ipw))
       ! ... norm
-      norm_n = SUM(H_evc(1:npw)*CONJG(H_evc(1:npw)))
+      norm_n = norm_n + H_evc(ipw)*CONJG(H_evc(ipw))
       IF (noncolin) THEN
-        norm_n = norm_n &
-                 + SUM(H_evc(npwx + 1:npwx + npw) &
-                       *CONJG(H_evc(npwx + 1:npwx + npw)))
+        H_evc(npwx + ipw) = b_rhs(npwx + ipw) &
+                            - (S_evc(npwx + ipw) &
+                               + i_half_dt*H_evc(npwx + ipw))
+        norm_n = norm_n + H_evc(npwx + ipw)*CONJG(H_evc(npwx + ipw))
       END IF
-      CALL mp_sum(norm_n, intra_bgrp_comm)
-      ! ... convergence check
-      IF ((norm_n < norm_0(ibnd)) &
-          .OR. (iter_n == lmax) &
-          .OR. ((iter_n > 10) .AND. (norm_n < norm_0(ibnd)*1000))) THEN
-        l_sum = l_sum + iter_n
-        thr_sum = thr_sum + ABS(norm_n)
+    END DO
+    CALL mp_sum(norm_n, intra_bgrp_comm)
 
-        biter = .FALSE.
-      END IF
+    ! ... convergence check
+    IF ((norm_n < norm_0) &
+        .OR. (iter_n == lmax) &
+        .OR. ((iter_n > 10) .AND. (norm_n < norm_0*1000))) THEN
+      l_sum = l_sum + iter_n
+      thr_sum = thr_sum + ABS(norm_n)
+      EXIT
+    END IF
 
+    CALL e_hs_1psi(d_evc, H_evc, S_evc)
+    DO ipw = 1, npw
+      ! ... alpha*Ad
+      H_evc(ipw) = S_evc(ipw) + i_half_dt*H_evc(ipw)
       ! ... r = r - alpha*Ad
-      H_evc(:) = ZERO_DCMPLX
-      CALL e_h_psi(1, d_evc(1:npwx*npol), H_evc(1:npwx*npol))
-
-      IF (okvan) THEN
-        S_evc = ZERO_DCMPLX
-        CALL s_psi(npwx, npw, 1, d_evc(1:npwx*npol), S_evc(1:npwx*npol))
-        H_evc(:) = S_evc + DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(:)
-      ELSE
-        H_evc(:) = d_evc + DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(:)
-      END IF
-
-      r_evc(1:npw) = r_evc(1:npw) - alpha*H_evc(1:npw)
+      r_evc(ipw) = r_evc(ipw) - alpha*H_evc(ipw)
       IF (noncolin) THEN
-        r_evc(npwx + 1:npwx + npw) = r_evc(npwx + 1:npwx + npw) &
-                                     - alpha*H_evc(npwx + 1:npwx + npw)
+        H_evc(npwx + ipw) = S_evc(npwx + ipw) &
+                            + i_half_dt*H_evc(npwx + ipw)
+        r_evc(npwx + ipw) = r_evc(npwx + ipw) &
+                            - alpha*H_evc(npwx + ipw)
       END IF
     END DO
   END DO

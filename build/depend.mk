@@ -2,7 +2,7 @@ e_etot.o : i_var.o i_io_param.o i_ext.o e_scf.o i_const.o
 e_force_hub.o : e_scf.o 
 e_forces.o : i_ext.o 
 e_force_us.o : e_scf.o 
-e_h_psi.o : 
+e_hs_1psi.o : 
 e_scf.o : 
 e_update_rho.o : i_ext.o e_scf.o i_const.o 
 e_v_of_rho.o : 
