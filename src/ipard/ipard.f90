@@ -30,6 +30,7 @@ CONTAINS
                        e_curr_vrs, e_next_vrs
     USE e_motion, ONLY: lmotion, e_move_ions
     IMPLICIT NONE
+    CALL start_clock("i_iter_start")
     WRITE (stdout, *) '=================================================='
     WRITE (stdout, '(5X, "Time step   :",I8)') idx_time
     curtime = dt*idx_time
@@ -40,6 +41,7 @@ CONTAINS
       CALL e_move_ions()
       CALL e_update_rho()
     END IF
+    CALL stop_clock("i_iter_start")
   END SUBROUTINE i_iter_start
   ! ================================================== !
   SUBROUTINE i_propagation()

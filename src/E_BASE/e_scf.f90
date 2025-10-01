@@ -19,7 +19,7 @@ MODULE e_wvfct
   !< next (time step) wavefunctions. \
   !< size (npwx*npol, nbnd, nks)
 
-  ! ... charge density
+  ! ... charge density (next time step)
   REAL(DP)::e_charge
   TYPE(scf_type)::e_old_rho
   !< old (previous hamiltonian step) charge density

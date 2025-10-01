@@ -1,6 +1,7 @@
 !> Update rho and potentials
 !> Ref 1. PW/src/sum_band.f90
 !> Ref 2. PP/src/local_dos.f90
+!> Ref 3. PW/src/electrons.f90 (vnew)
 SUBROUTINE e_update_rho()
   USE kinds, ONLY: DP
   USE mp, ONLY: mp_sum
@@ -21,7 +22,6 @@ SUBROUTINE e_update_rho()
   !
   CALL start_clock('e_update_rho')
   ! ... Build rho
-  e_new_rho%of_r = 0._DP
   IF (.NOT. noncolin) THEN
     CALL e_update_rho_collin()
   ELSE
@@ -30,13 +30,14 @@ SUBROUTINE e_update_rho()
   CALL mp_sum(e_new_rho%of_r, inter_pool_comm)
 
   ! ... convert to G-space (optimized)
-  CALL rho_r2g(dfftp, e_new_rho%of_r, e_new_rho%of_g)
+  CALL rho_r2g(dffts, e_new_rho%of_r, e_new_rho%of_g)
+  CALL rho_g2r(dfftp, e_new_rho%of_g, e_new_rho%of_r)
   IF (lsda) CALL rhoz_or_updw(e_new_rho, 'r_and_g', '->rhoz')
 
   CALL i_calc_ext()
 
   ! ... Compute Hartree and XC contribution of charge density
-  e_charge = 0._DP
+  e_charge = 0.0_DP
   vnew%of_r(:, :) = v%of_r(:, :)
   CALL e_v_of_rho(e_charge)
   vnew%of_r(:, :) = v%of_r(:, :) - vnew%of_r(:, :)
@@ -56,34 +57,26 @@ CONTAINS
     USE wavefunctions, ONLY: psic
     USE lsda_mod, ONLY: lsda, isk, current_spin
     USE e_wvfct, ONLY: e_next_evc
-    REAL(DP)::grids_local(dffts%nnr)
-    REAL(DP)::gridd_local(dfftp%nnr)
     INTEGER::idx_ks, ibnd, iir
     REAL(DP)::w1
-
+    !
+    e_new_rho%of_r = 0.0_DP
     DO idx_ks = 1, nks
       npw = ngk(idx_ks)
       IF (lsda) current_spin = isk(idx_ks)
-
-      grids_local = 0._DP
       DO ibnd = 1, nbnd
         w1 = wg(ibnd, idx_ks)/omega
-        IF (w1 == 0._DP) CYCLE
+        IF (w1 == 0.0_DP) CYCLE
         ! ... FFT from G-space to R-space
         CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), &
                       psic, dffts, igk=igk_k(:, idx_ks))
         !
         ! ... increment the charge density ...
         !
-        CALL get_rho(grids_local, dffts%nnr, w1, psic)
+        CALL get_rho(e_new_rho%of_r(:, current_spin), &
+                     dffts%nnr, w1, psic)
       END DO
-
-      CALL fft_interpolate(dffts, grids_local, dfftp, gridd_local)
-
-      e_new_rho%of_r(:, current_spin) = &
-        e_new_rho%of_r(:, current_spin) + gridd_local(:)
     END DO
-
   END SUBROUTINE e_update_rho_collin
   !
   SUBROUTINE e_update_rho_noncolin()
@@ -94,20 +87,15 @@ CONTAINS
     USE wavefunctions, ONLY: psic_nc
     USE noncollin_module, ONLY: domag, npol
     USE e_wvfct, ONLY: e_next_evc
-    REAL(DP)::grids(dffts%nnr, 4)
-    REAL(DP)::gridd(dfftp%nnr, 4)
-    REAL(DP)::re1_val, im1_val, re2_val, im2_val
-    REAL(DP)::abs2_1_val, abs2_2_val
     INTEGER::idx_ks, ibnd, ipol
     REAL(DP)::w1
     !
+    e_new_rho%of_r = 0.0_DP
     DO idx_ks = 1, nks
       npw = ngk(idx_ks)
-      grids = 0._DP
-      !
       DO ibnd = 1, nbnd
         w1 = wg(ibnd, idx_ks)/omega
-        IF (w1 == 0._DP) CYCLE
+        IF (w1 == 0.0_DP) CYCLE
         ! Noncollinear case without task groups
         !
         CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), &
@@ -118,24 +106,16 @@ CONTAINS
         ! increment the charge density ...
         !
         DO ipol = 1, npol
-          CALL get_rho(grids(:, 1), dffts%nnr, w1, psic_nc(:, ipol))
+          CALL get_rho(e_new_rho%of_r(:, 1), dffts%nnr, w1, psic_nc(:, ipol))
         END DO
         !
         ! In this case, calculate also the three
         ! components of the magnetization (stored in rho%of_r(ir,2-4))
         !
         IF (domag) THEN
-          CALL get_rho_domag(grids(:, :), dffts%nnr, w1, psic_nc(:, :))
-        ELSE
-          grids(:, 2:4) = 0.0_DP
+          CALL get_rho_domag(e_new_rho%of_r(:, :), dffts%nnr, w1, psic_nc(:, :))
         END IF
       END DO
-
-      CALL fft_interpolate(dffts, grids(:, 1), dfftp, gridd(:, 1))
-      CALL fft_interpolate(dffts, grids(:, 2), dfftp, gridd(:, 2))
-      CALL fft_interpolate(dffts, grids(:, 3), dfftp, gridd(:, 3))
-      CALL fft_interpolate(dffts, grids(:, 4), dfftp, gridd(:, 4))
-      e_new_rho%of_r = e_new_rho%of_r + gridd
     END DO
   END SUBROUTINE e_update_rho_noncolin
 END SUBROUTINE e_update_rho
