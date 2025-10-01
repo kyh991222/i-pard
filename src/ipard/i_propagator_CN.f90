@@ -1,6 +1,6 @@
-!> @brief Time propagator using Crank-Nicolson method. \n
-!! \f$ (1+i\frac{\Delta t}{2} H^{n+1/2}_m)\psi^{n+1}_{m+1} = (1-i\frac{\Delta t}{2} H^{n+1/2}_m)\psi^n \f$ \n
-!! Use self-consistent method to compute \f$ H^{n+1/2}_m \f$ \n
+!> @brief Time propagator using Crank-Nicolson method. \
+!! \f$ (1+i\frac{\Delta t}{2} H^{n+1/2}_m)\psi^{n+1}_{m+1} = (1-i\frac{\Delta t}{2} H^{n+1/2}_m)\psi^n \f$ \
+!! Use self-consistent method to compute \f$ H^{n+1/2}_m \f$ \
 !! \f$ n \f$ is idx_time, \f$ m \f$ is idx_ham.
 SUBROUTINE i_propagator_CN()
   USE kinds, ONLY: DP
@@ -18,8 +18,8 @@ SUBROUTINE i_propagator_CN()
   USE i_const, ONLY: ZERO_DCMPLX
   USE i_var, ONLY: dt_ry, mmax
   USE e_wvfct, ONLY: e_curr_evc, e_next_evc, &
-                     e_old_rho_r, e_new_rho_r, &
-                     e_old_rho_g, e_new_rho_g, &
+                     e_old_rho, &
+                     e_new_rho, &
                      e_curr_vrs, e_next_vrs
   USE uspp_init, ONLY: init_us_2
   USE i_ext, ONLY: lext, i_g2kin_ext, i_gauge_ext
@@ -84,8 +84,8 @@ SUBROUTINE i_propagator_CN()
 
     ! ... finalize wavefunctions and charge density
     CALL i_normalize(e_next_evc(:, :, :))
-    e_old_rho_r = e_new_rho_r
-    e_old_rho_g = e_new_rho_g
+    e_old_rho%of_r = e_new_rho%of_r
+    e_old_rho%of_g = e_new_rho%of_g
     CALL e_update_rho()
 
     ! ... check convergence
@@ -124,7 +124,7 @@ CONTAINS
     REAL(DP):: rho_r_tmp(dfftp%nnr)
     !
     ! ... Difference of charge density
-    rho_r_tmp(:) = e_old_rho_r(:, 1) - e_new_rho_r(:, 1)
+    rho_r_tmp(:) = e_old_rho%of_r(:, 1) - e_new_rho%of_r(:, 1)
     !
     ! Parallelize the calculation
     nr3_start = 1

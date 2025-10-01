@@ -16,12 +16,12 @@ SUBROUTINE e_update_rho()
   !
   USE wavefunctions, ONLY: psic
   !
-  USE scf, ONLY: rho, v, vnew, vltot, vrs, kedtau
+  USE scf, ONLY: rho, v, vnew, vltot, kedtau
   USE lsda_mod, ONLY: lsda, nspin, isk
   USE noncollin_module, ONLY: noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX
-  USE e_wvfct, ONLY: e_charge, e_next_evc, e_new_rho_r, e_new_rho_g, e_next_vrs
+  USE e_wvfct, ONLY: e_charge, e_next_evc, e_new_rho, e_next_vrs
   USE i_ext, ONLY: i_calc_ext
   IMPLICIT NONE
   INTEGER::ispin
@@ -30,24 +30,20 @@ SUBROUTINE e_update_rho()
   CALL start_clock('e_update_rho')
   ! ... Build rho
   ispin = 1
-  e_new_rho_r = 0._DP
+  e_new_rho%of_r = 0._DP
   IF (.NOT. noncolin) THEN
     CALL e_update_rho_collin()
   ELSE
     CALL e_update_rho_noncolin()
   END IF
-  CALL mp_sum(e_new_rho_r, inter_pool_comm)
-  e_new_rho_r(:, :) = e_new_rho_r(:, :)/omega
+  CALL mp_sum(e_new_rho%of_r, inter_pool_comm)
 
   ! ... convert to G-space (optimized)
   DO ispin = 1, nspin
-    psic(1:dfftp%nnr) = DCMPLX(e_new_rho_r(1:dfftp%nnr, ispin), 0._DP)
+    psic(1:dfftp%nnr) = DCMPLX(e_new_rho%of_r(1:dfftp%nnr, ispin), 0._DP)
     CALL fwfft('Rho', psic, dfftp)
-    e_new_rho_g(:, ispin) = psic(dfftp%nl(:))
+    e_new_rho%of_g(:, ispin) = psic(dfftp%nl(:))
   END DO
-
-  rho%of_r(:, :) = e_new_rho_r(:, :)
-  rho%of_g(:, :) = e_new_rho_g(:, :)
 
   CALL i_calc_ext()
 
@@ -58,8 +54,7 @@ SUBROUTINE e_update_rho()
   vnew%of_r(:, :) = v%of_r(:, :) - vnew%of_r(:, :)
 
   ! ... Compute total local potential
-  CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin, doublegrid)
-  e_next_vrs = vrs
+  CALL set_vrs(e_next_vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin, doublegrid)
   !
   CALL stop_clock('e_update_rho')
   RETURN
@@ -77,7 +72,7 @@ CONTAINS
 
       grids_local(:) = 0._DP
       DO ibnd = 1, nbnd
-        wg_val = wg(ibnd, idx_ks)
+        wg_val = wg(ibnd, idx_ks)/omega
         IF (wg_val == 0._DP) CYCLE
         ! ... FFT from G-space to R-space
         CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), psic(:), dffts, &
@@ -91,10 +86,10 @@ CONTAINS
       CALL fft_interpolate(dffts, grids_local, dfftp, gridd_local)
 
       IF (lsda) THEN
-        e_new_rho_r(:, 1) = e_new_rho_r(:, 1) + gridd_local(:)               ! total density (up+down)
-        e_new_rho_r(:, 2) = e_new_rho_r(:, 2) + spin_factor*gridd_local(:)   ! magnetization (up-down)
+        e_new_rho%of_r(:, 1) = e_new_rho%of_r(:, 1) + gridd_local(:)               ! total density (up+down)
+        e_new_rho%of_r(:, 2) = e_new_rho%of_r(:, 2) + spin_factor*gridd_local(:)   ! magnetization (up-down)
       ELSE
-        e_new_rho_r(:, 1) = e_new_rho_r(:, 1) + gridd_local(:)
+        e_new_rho%of_r(:, 1) = e_new_rho%of_r(:, 1) + gridd_local(:)
       END IF
     END DO
 
@@ -118,7 +113,7 @@ CONTAINS
       grids4 = 0._DP
       !
       DO ibnd = 1, nbnd
-        wg_val = wg(ibnd, idx_ks)
+        wg_val = wg(ibnd, idx_ks)/omega
         IF (wg_val == 0._DP) CYCLE
         ! ... FFT from G-space to R-space
         CALL wave_g2r(e_next_evc(1:npw, ibnd:ibnd, idx_ks), cwfcs1(:, ibnd), dffts, &
@@ -150,10 +145,10 @@ CONTAINS
       CALL fft_interpolate(dffts, grids2, dfftp, gridd2)
       CALL fft_interpolate(dffts, grids3, dfftp, gridd3)
       CALL fft_interpolate(dffts, grids4, dfftp, gridd4)
-      e_new_rho_r(:, 1) = e_new_rho_r(:, 1) + gridd1(:)
-      e_new_rho_r(:, 2) = e_new_rho_r(:, 2) + gridd2(:)
-      e_new_rho_r(:, 3) = e_new_rho_r(:, 3) + gridd3(:)
-      e_new_rho_r(:, 4) = e_new_rho_r(:, 4) + gridd4(:)
+      e_new_rho%of_r(:, 1) = e_new_rho%of_r(:, 1) + gridd1(:)
+      e_new_rho%of_r(:, 2) = e_new_rho%of_r(:, 2) + gridd2(:)
+      e_new_rho%of_r(:, 3) = e_new_rho%of_r(:, 3) + gridd3(:)
+      e_new_rho%of_r(:, 4) = e_new_rho%of_r(:, 4) + gridd4(:)
     END DO
     DEALLOCATE (cwfcs1, cwfcs2)
   END SUBROUTINE e_update_rho_noncolin

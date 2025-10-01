@@ -28,7 +28,7 @@ END SUBROUTINE i_finalize
 SUBROUTINE dealloc_ipard()
   USE e_motion, ONLY: dealloc_e_motion_vars
   USE e_wvfct, ONLY: e_init_evc, e_prev_evc, e_curr_evc, e_next_evc, &
-                     e_old_rho_r, e_new_rho_r, e_old_rho_g, e_new_rho_g, &
+                     e_old_rho, &
                      e_curr_vrs, e_next_vrs
   IMPLICIT NONE
   CALL dealloc_e_motion_vars()
@@ -36,11 +36,8 @@ SUBROUTINE dealloc_ipard()
   DEALLOCATE (e_prev_evc)
   DEALLOCATE (e_next_evc)
   DEALLOCATE (e_curr_evc)
-  DEALLOCATE (e_new_rho_r)
-  DEALLOCATE (e_old_rho_r)
-  DEALLOCATE (e_new_rho_g)
-  DEALLOCATE (e_old_rho_g)
-  DEALLOCATE (e_next_vrs)
+  DEALLOCATE (e_old_rho%of_r)
+  DEALLOCATE (e_old_rho%of_g)
   DEALLOCATE (e_curr_vrs)
 END SUBROUTINE dealloc_ipard
 !
