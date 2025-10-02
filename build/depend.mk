@@ -10,7 +10,7 @@ e_motion.o : i_io_param.o i_cards.o i_var.o
 i_cards.o : i_utils.o 
 i_const.o : 
 i_input.o : i_cards.o i_namelists.o 
-i_io.o : i_const.o e_scf.o i_var.o e_motion.o i_io_param.o 
+i_io.o : e_scf.o i_const.o i_var.o e_motion.o i_io_param.o 
 i_iosys.o : i_var.o i_const.o e_motion.o 
 i_namelists.o : i_window.o i_ext.o i_io_param.o e_motion.o 
 i_normalize.o : i_const.o 

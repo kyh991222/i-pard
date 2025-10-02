@@ -35,10 +35,9 @@ CONTAINS
   ! ==============================
   SUBROUTINE i_write_energy()
     USE i_var, ONLY: idx_time
-    USE e_wvfct, ONLY: e_next_evc
     IF (MOD(idx_time, energy_step) /= 0) RETURN
     !
-    CALL e_etot(e_next_evc)
+    CALL e_etot()
   END SUBROUTINE i_write_energy
   !
   SUBROUTINE i_write_wfc()
