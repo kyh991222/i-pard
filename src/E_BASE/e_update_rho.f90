@@ -5,10 +5,11 @@
 SUBROUTINE e_update_rho()
   USE kinds, ONLY: DP
   USE mp, ONLY: mp_sum
-  USE mp_global, ONLY: inter_pool_comm
+  USE mp_global, ONLY: inter_pool_comm, inter_bgrp_comm
   USE fft_base, ONLY: dffts, dfftp
   USE fft_rho, ONLY: rho_r2g, rho_g2r
-
+  USE control_flags, ONLY: many_fft
+  !
   USE gvecs, ONLY: doublegrid
   USE wvfct, ONLY: npwx, npw, nbnd, wg
   !
@@ -19,8 +20,14 @@ SUBROUTINE e_update_rho()
   USE e_wvfct, ONLY: e_charge, e_new_rho, e_next_vrs
   USE i_ext, ONLY: i_calc_ext
   IMPLICIT NONE
+  INTEGER::ibnd_start, ibnd_end
   !
   CALL start_clock('e_update_rho')
+
+  ! ... for band parallelization: set band computed by this processor
+  !
+  CALL divide(inter_bgrp_comm, nbnd, ibnd_start, ibnd_end)
+  !
   ! ... Build rho
   IF (.NOT. noncolin) THEN
     CALL e_update_rho_collin()
@@ -28,6 +35,7 @@ SUBROUTINE e_update_rho()
     CALL e_update_rho_noncolin()
   END IF
   CALL mp_sum(e_new_rho%of_r, inter_pool_comm)
+  CALL mp_sum(e_new_rho%of_r, inter_bgrp_comm)
 
   ! ... convert to G-space (optimized)
   CALL rho_r2g(dffts, e_new_rho%of_r, e_new_rho%of_g)
@@ -64,7 +72,7 @@ CONTAINS
     DO idx_ks = 1, nks
       npw = ngk(idx_ks)
       IF (lsda) current_spin = isk(idx_ks)
-      DO ibnd = 1, nbnd
+      DO ibnd = ibnd_start, ibnd_end
         w1 = wg(ibnd, idx_ks)/omega
         IF (w1 == 0.0_DP) CYCLE
         ! ... FFT from G-space to R-space
@@ -93,7 +101,7 @@ CONTAINS
     e_new_rho%of_r = 0.0_DP
     DO idx_ks = 1, nks
       npw = ngk(idx_ks)
-      DO ibnd = 1, nbnd
+      DO ibnd = ibnd_start, ibnd_end
         w1 = wg(ibnd, idx_ks)/omega
         IF (w1 == 0.0_DP) CYCLE
         ! Noncollinear case without task groups
