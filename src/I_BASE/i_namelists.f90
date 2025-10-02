@@ -104,9 +104,8 @@ CONTAINS
   END SUBROUTINE i_ipard_defaults
   !
   SUBROUTINE i_ipard_bcast()
-    ! vector potential
-    CALL mp_bcast(field_type, ionode_id, intra_image_comm)
-    CALL mp_bcast(E_amp, ionode_id, intra_image_comm)
+    USE i_ext, ONLY: i_ext_bcast
+    CALL i_ext_bcast()
     ! window
     CALL mp_bcast(win_enable, ionode_id, intra_image_comm)
   END SUBROUTINE i_ipard_bcast

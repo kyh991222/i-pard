@@ -1,7 +1,7 @@
 MODULE i_ext
   USE kinds, ONLY: DP
   IMPLICIT NONE
-  LOGICAL::lext = .FALSE.
+  LOGICAL::lext
   INTEGER::field_type = 0
   !< Field type
   !  1: A(r,t) = A(r)
@@ -9,10 +9,18 @@ MODULE i_ext
   !
   ! E = -(1/c)(∂A/∂t)
   REAL(DP)::E_amp(3) = 0  !< electric field amplitude
-  REAL(DP)::E_cur(3) !< electric field current at current time step
+  REAL(DP)::E_current(3)  !< electric field current at current time step
   !
   REAL(DP)::vec_pot(3) !< vector potential
 CONTAINS
+  SUBROUTINE i_ext_bcast()
+    USE mp, ONLY: mp_bcast
+    USE mp_images, ONLY: intra_image_comm
+    USE io_files, ONLY: ionode_id
+    CALL mp_bcast(field_type, ionode_id, intra_image_comm)
+    CALL mp_bcast(E_amp, ionode_id, intra_image_comm)
+  END SUBROUTINE i_ext_bcast
+  ! ==================================================
   SUBROUTINE i_ext_checkin()
     IF (field_type == 0) RETURN
     IF (field_type < 0 .OR. field_type > 2) &
@@ -23,11 +31,17 @@ CONTAINS
   END SUBROUTINE
   ! ==================================================
   SUBROUTINE i_ext_init()
-    IF (.NOT. lext) RETURN
+    USE io_files, ONLY: stdout
+    lext = .TRUE.
+    WRITE (stdout, "(5X,A,I)") 'Field type:', field_type
+    WRITE (stdout, "(5X,A,3F)") 'E_amp:', E_amp
     SELECT CASE (field_type)
+    CASE (0)
+      lext = .FALSE.
     CASE (1)
     CASE (2)
-      ! vec_pot =
+    CASE default
+      CALL errore('i_ext_init', 'Unknown field_type', 1)
     END SELECT
   END SUBROUTINE i_ext_init
   ! ==================================================
@@ -112,11 +126,13 @@ CONTAINS
     CASE (1)
       ! A(r,t) = A
       vec_pot = E_amp
-      E_cur = 0
+      E_current = 0
     CASE (2)
       ! A(r,t) = A*t
-      vec_pot = (E_amp/ALPHA*2.0_DP)*cur_time_ry
-      E_cur = E_amp
+      ! vec_pot = E_amp*cur_time_ry
+      ! E_cur = -E_amp*alpha/2.0_DP
+      vec_pot = -(E_amp/ALPHA*2.0_DP)*cur_time_ry
+      E_current = E_amp
     END SELECT
   END SUBROUTINE i_calc_ext
   ! ==================================================
@@ -134,7 +150,7 @@ CONTAINS
     IF (.NOT. lext) RETURN !< early return
     e1 = SQRT(e2)
     DO iat = 1, nat
-      force(:, iat) = force(:, iat) + e1*E_cur(:) &
+      force(:, iat) = force(:, iat) + e1*E_current(:) &
                       *zv(ityp(iat))
     END DO
   END SUBROUTINE i_force_ext

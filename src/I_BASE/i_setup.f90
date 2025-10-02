@@ -33,12 +33,12 @@ CONTAINS
   ! ==================================================
   SUBROUTINE i_setup_ipard()
     USE e_wvfct, ONLY: e_rho_init
-    USE e_motion, ONLY: e_motion_init
     USE i_ext, ONLY: i_ext_init
     USE i_window, ONLY: i_win_init
+    USE e_motion, ONLY: e_motion_init
     CALL e_rho_init()
-    CALL e_motion_init()
     CALL i_ext_init()
     CALL i_win_init()
+    CALL e_motion_init()
   END SUBROUTINE i_setup_ipard
 END SUBROUTINE i_setup

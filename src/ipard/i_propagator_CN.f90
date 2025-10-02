@@ -22,7 +22,6 @@ SUBROUTINE i_propagator_CN()
                      e_new_rho, &
                      e_curr_vrs, e_next_vrs
   USE uspp_init, ONLY: init_us_2
-  USE i_ext, ONLY: lext, i_g2kin_ext, i_gauge_ext
   IMPLICIT NONE
   LOGICAL::biter !< flag for Hamiltonian iteration
   INTEGER::idx_ham !< iterative method to solve midpoint
@@ -51,12 +50,7 @@ SUBROUTINE i_propagator_CN()
       IF (lsda) current_spin = isk(current_k)
 
       CALL init_us_2(npw, igk_k(1, current_k), xk(:, current_k), vkb)
-      IF (lext) THEN
-        CALL i_g2kin_ext(current_k)
-        CALL i_gauge_ext(vkb)
-      ELSE
-        CALL g2_kin(current_k)
-      END IF
+      CALL i_g2kin(current_k, vkb)
 
       ! compute b (right-hand side) for linear system Ax=b
       DO ibnd = 1, nbnd
