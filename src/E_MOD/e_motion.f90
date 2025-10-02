@@ -14,19 +14,20 @@ MODULE e_motion
   REAL(DP)::temp_new !< temperature in K
   REAL(DP), ALLOCATABLE, PUBLIC::e_velo(:, :) !< velocities of ions
   !
-  PUBLIC::dealloc_e_motion_vars, e_motion_init, e_move_ions, e_write_ekin
+  PUBLIC::dealloc_e_motion_vars, e_motion_init, e_move_ions, e_calc_force, &
+           e_write_ekin
 CONTAINS
   SUBROUTINE allocate_e_motion_vars()
     USE ions_base, ONLY: nat
     IF (.NOT. ALLOCATED(mass)) ALLOCATE (mass(nat))
     IF (.NOT. ALLOCATED(e_velo)) ALLOCATE (e_velo(3, nat))
   END SUBROUTINE allocate_e_motion_vars
-  ! ==================================================
+  ! ================================================== !
   SUBROUTINE dealloc_e_motion_vars()
     IF (ALLOCATED(mass)) DEALLOCATE (mass)
     IF (ALLOCATED(e_velo)) DEALLOCATE (e_velo)
   END SUBROUTINE dealloc_e_motion_vars
-  ! ==================================================
+  ! ================================================== !
   SUBROUTINE e_motion_init()
     USE constants, ONLY: amu_ry
     USE io_files, ONLY: stdout
@@ -68,7 +69,7 @@ CONTAINS
       ndof = 3*nat - 3
     END IF
   END SUBROUTINE e_motion_init
-  ! ==================================================
+  ! ================================================== !
   SUBROUTINE e_motion_hinit0()
     USE mp_bands, ONLY: intra_bgrp_comm
     USE control_flags, ONLY: tbeta_smoothing, tq_smoothing, tqr
@@ -82,6 +83,7 @@ CONTAINS
     USE realus, ONLY: generate_qpointlist, betapointlist, init_realspace_vars, real_space
     USE ldaU, ONLY: lda_plus_U, Hubbard_projectors
     !
+    IF (.NOT. lmotion) RETURN
     CALL init_vloc()
     IF (tbeta_smoothing) CALL init_us_b0(ecutwfc, intra_bgrp_comm)
     IF (tq_smoothing) CALL init_us_0(ecutrho, intra_bgrp_comm)
@@ -105,7 +107,7 @@ CONTAINS
       WRITE (stdout, '(5X,"Real space initialisation completed")')
     END IF
   END SUBROUTINE e_motion_hinit0
-  ! ==================================================
+  ! ================================================== !
   SUBROUTINE e_move_ions()
     USE mp, ONLY: mp_bcast
     USE mp_bands, ONLY: intra_bgrp_comm
@@ -114,6 +116,7 @@ CONTAINS
     USE ions_base, ONLY: tau, nat
     USE i_var, ONLY: dt_ry, force_old => force
     INTEGER::iat
+    IF (.NOT. lmotion) RETURN
     IF (ionode) THEN
       FORALL (iat=1:nat) &
         tau(:, iat) = tau(:, iat) &
@@ -123,37 +126,44 @@ CONTAINS
     CALL mp_bcast(tau, ionode_id, intra_bgrp_comm)
     CALL e_motion_hinit0()
   END SUBROUTINE e_move_ions
-  ! ==================================================
-  SUBROUTINE e_write_ekin()
-    USE constants, ONLY: RYtoEV, ry_to_kelvin, BOHR_RADIUS_ANGS
-    USE io_files, ONLY: ionode
-    USE ions_base, ONLY: nat, tau
+  ! ================================================== !
+  SUBROUTINE e_calc_force()
+    USE ions_base, ONLY: nat
     USE cell_base, ONLY: alat
     USE force_mod, ONLY: force_new => force
-    USE ener, ONLY: etot
-    USE i_io_param, ONLY: energy_step, iunesum, iunpos
-    USE i_var, ONLY: idx_time, dt_ry, curtime, force_old => force
+    USE i_var, ONLY: dt_ry, force_old => force
     INTEGER::iat
-    REAL(DP)::ekin, tau_tmp(3, nat)
+    IF (.NOT. lmotion) RETURN
     CALL e_forces()
     FORALL (iat=1:nat) &
       e_velo(:, iat) = e_velo(:, iat) &
                        + 0.5_DP*(force_old(:, iat) + force_new(:, iat)) &
                        *dt_ry/mass(iat)/alat ! v += a dt
-
-    IF (MOD(idx_time, energy_step) == 0) THEN
-      ekin = 0.5_DP*SUM(mass(1:nat)*SUM(e_velo(:, 1:nat)**2, dim=1)) &
-             *alat**2 ! 0.5 m v^2
-      temp_new = ekin*ry_to_kelvin
-      tau_tmp = tau*alat*BOHR_RADIUS_ANGS
-      IF (ionode) THEN
-        WRITE (iunesum, 2592) curtime, &
-          (ekin + etot)*RYtoEV, etot*RYtoEV, ekin*RYtoEV, temp_new
-        WRITE (iunpos, 2593) curtime, (tau_tmp(:, iat), iat=1, nat)
-      END IF
+    force_old(:, :) = force_new(:, :)
+  END SUBROUTINE e_calc_force
+  ! ================================================== !
+  SUBROUTINE e_write_ekin()
+    USE constants, ONLY: RYtoEV, ry_to_kelvin, BOHR_RADIUS_ANGS
+    USE io_files, ONLY: ionode
+    USE ions_base, ONLY: nat, tau
+    USE cell_base, ONLY: alat
+    USE ener, ONLY: etot
+    USE i_io_param, ONLY: energy_step, iunesum, iunpos
+    USE i_var, ONLY: idx_time, curtime
+    INTEGER::iat
+    REAL(DP)::ekin, tau_tmp(3, nat)
+    IF (.NOT. lmotion) RETURN
+    IF (MOD(idx_time, energy_step) /= 0) RETURN
+    ekin = 0.5_DP*SUM(mass(1:nat)*SUM(e_velo(:, 1:nat)**2, dim=1)) &
+           *alat**2 ! 0.5 m v^2
+    temp_new = ekin*ry_to_kelvin
+    tau_tmp = tau*alat*BOHR_RADIUS_ANGS
+    IF (ionode) THEN
+      WRITE (iunesum, 2592) curtime, &
+        (ekin + etot)*RYtoEV, etot*RYtoEV, ekin*RYtoEV, temp_new
+      WRITE (iunpos, 2593) curtime, (tau_tmp(:, iat), iat=1, nat)
     END IF
 
-    force_old(:, :) = force_new(:, :)
 2592 FORMAT(F14.6, 99(1X, F18.10))
 2593 FORMAT(F14.6, 9999(F18.10, 1X))
   END SUBROUTINE e_write_ekin
