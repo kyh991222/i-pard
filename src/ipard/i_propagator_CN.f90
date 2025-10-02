@@ -4,9 +4,11 @@
 !! \f$ n \f$ is idx_time, \f$ m \f$ is idx_ham.
 SUBROUTINE i_propagator_CN()
   USE kinds, ONLY: DP
+  USE mp, ONLY: mp_sum
+  USE mp_global, ONLY: inter_pool_comm
   USE io_global, ONLY: stdout
   USE wvfct, ONLY: npw, npwx, nbnd, current_k
-  USE klist, ONLY: nks, ngk, igk_k, xk
+  USE klist, ONLY: nkstot, nks, ngk, igk_k, xk
   USE uspp, ONLY: okvan, nkb, vkb
   USE becmod, ONLY: becp, allocate_bec_type, &
                     deallocate_bec_type
@@ -22,6 +24,7 @@ SUBROUTINE i_propagator_CN()
                      e_new_rho, &
                      e_curr_vrs, e_next_vrs
   USE uspp_init, ONLY: init_us_2
+
   IMPLICIT NONE
   LOGICAL::biter !< flag for Hamiltonian iteration
   INTEGER::idx_ham !< iterative method to solve midpoint
@@ -72,8 +75,11 @@ SUBROUTINE i_propagator_CN()
     END DO
 
     ! ... finalize Hamiltonian
-    l_sum = l_sum/DBLE(nbnd)/DBLE(nks)
-    thr_sum = thr_sum/DBLE(nbnd)/DBLE(nks)
+
+    CALL mp_sum(l_sum, inter_pool_comm)
+    CALL mp_sum(thr_sum, inter_pool_comm)
+    l_sum = l_sum/nbnd/nkstot
+    thr_sum = thr_sum/nbnd/nkstot
     WRITE (stdout, '(10x,"m, l_sum, thr: ",I4,2E14.5)') idx_ham, l_sum, thr_sum
 
     ! ... finalize wavefunctions and charge density
@@ -84,10 +90,8 @@ SUBROUTINE i_propagator_CN()
 
     ! ... check convergence
     CALL CN_check_convergence()
-    IF (.NOT. biter) THEN
-      WRITE (stdout, '(10x,"drho: ",E12.5)') drho
-    END IF
   END DO
+  WRITE (stdout, '(10x,"drho: ",E12.5)') drho
   CALL deallocate_bec_type(becp)
   !
 CONTAINS
