@@ -2,7 +2,6 @@ SUBROUTINE e_etot()
   USE kinds, ONLY: DP
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: intra_bgrp_comm, inter_pool_comm
-  USE io_global, ONLY: stdout
   USE control_flags, ONLY: gamma_only
   USE wvfct, ONLY: npw, npwx, nbnd, current_k, eigen => et, wg
   USE klist, ONLY: nks, ngk, igk_k, xk
@@ -108,10 +107,15 @@ SUBROUTINE e_etot()
 CONTAINS
   SUBROUTINE e_write_ener_info()
     USE constants, ONLY: RYtoEV
+    USE io_files, ONLY: ionode, stdout
+    USE klist, ONLY: nkstot
     USE ldau, ONLY: eth
     USE i_io_param, ONLY: iunetot, iuneigen
     USE i_var, ONLY: curtime
+    REAL(DP)::eigen_tot(nbnd, nkstot)
     !
+    CALL poolcollect(nbnd, nks, eigen, nkstot, eigen_tot)
+    IF (.NOT. ionode) RETURN
 211 FORMAT(5X, A12, ":", F18.10, ' ', A2)
     WRITE (stdout, 211) "charge      ", e_charge
     WRITE (stdout, 211) "Total energy", etot, "Ry"
