@@ -8,7 +8,7 @@ MODULE i_namelists
   !... &Ions
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
-  USE i_ext, ONLY: field_type, E_amp
+  USE i_ext, ONLY: use_tot_fint, field_type, E_amp
   USE i_window, ONLY: win_enable, win_preview, window
   !
   USE mp, ONLY: mp_bcast
@@ -24,7 +24,8 @@ MODULE i_namelists
 
   ! ... Namelist IPARD
   NAMELIST /IPARD/ &
-    field_type, E_amp, & ! external field
+    use_tot_fint, &!< internal forces
+    field_type, E_amp, & ! external forces
     win_enable, win_preview ! window
 CONTAINS
   SUBROUTINE i_read_namelists()

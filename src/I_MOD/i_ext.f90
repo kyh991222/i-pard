@@ -1,6 +1,10 @@
+!> Extra forces
 MODULE i_ext
   USE kinds, ONLY: DP
   IMPLICIT NONE
+  LOGICAL::use_tot_fint = .FALSE.
+  !< use total internal forces
+  !< not impose: total internal forces = 0
   LOGICAL::lext
   INTEGER::field_type = 0
   !< Field type
@@ -56,7 +60,6 @@ CONTAINS
     USE gvect, ONLY: g
     USE wvfct, ONLY: g2kin
     USE i_const, ONLY: alpha
-    IMPLICIT NONE
     INTEGER, INTENT(IN)::ik
     INTEGER::ig, npw, i
     REAL(DP)::xk1, xk2, xk3
@@ -138,13 +141,18 @@ CONTAINS
     END SELECT
   END SUBROUTINE i_calc_ext
   ! ==================================================
+  SUBROUTINE i_force_int(force)
+    !> Internal Forces.
+    USE kinds, ONLY: DP
+    USE ions_base, ONLY: nat
+    REAL(DP), INTENT(INOUT) :: force(3, nat)
+  END SUBROUTINE i_force_int
   SUBROUTINE i_force_ext(force)
-    !> This subroutine computes the forces on ions due to the vector potential.
+    !> External Forces.
     !> Ref) PW/src/add_efield.f90
     USE kinds, ONLY: DP
     USE constants, ONLY: e2
     USE ions_base, ONLY: nat, ityp, zv
-    IMPLICIT NONE
     REAL(DP), INTENT(INOUT) :: force(3, nat)
     INTEGER::iat
     REAL(DP)::e1

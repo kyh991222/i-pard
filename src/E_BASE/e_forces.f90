@@ -9,7 +9,7 @@
 !
 !----------------------------------------------------------------------------
 SUBROUTINE e_forces()
-  USE i_ext, ONLY: i_force_ext
+  USE i_ext, ONLY: i_force_int, use_tot_fint, i_force_ext
   !----------------------------------------------------------------------------
   !! This routine is a driver routine which computes the forces
   !! acting on the atoms. The complete expression of the forces
@@ -298,6 +298,16 @@ SUBROUTINE e_forces()
     END DO
     !
     !> IPARD CHANGED for forces by electrons
+    IF (.NOT. use_tot_fint) THEN
+      ! ... impose total force = 0
+      sumfor = 0.D0
+      DO na = 1, nat
+        sumfor = sumfor + force(ipol, na)
+      END DO
+      DO na = 1, nat
+        force(ipol, na) = force(ipol, na) - sumfor/DBLE(nat)
+      END DO
+    END IF
     ! !TB
     ! IF ((gate .AND. relaxz) .AND. (ipol == 3)) WRITE (stdout, '("Total force in z direction = 0 disabled")')
     ! !
