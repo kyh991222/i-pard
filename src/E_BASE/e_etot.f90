@@ -115,7 +115,7 @@ CONTAINS
 211 FORMAT(5X, A12, ":", F18.10, ' ', A2)
     WRITE (stdout, 211) "charge      ", e_charge
     WRITE (stdout, 211) "Total energy", etot, "Ry"
-2592 FORMAT(F14.6, 99(1X, F18.10))
+2592 FORMAT(F14.6, 9999(1X, F18.10))
     WRITE (iunetot, 2592) curtime, etot*RYtoEV, ehart*RYtoEV, etxc*RYtoEV, &
       ewld*RYtoEV, Energy*RYtoEV, eth*RYtoEV, epaw*RYtoEV
     WRITE (iuneigen, 2592) curtime, eigen*RYtoEV

@@ -38,6 +38,8 @@ CONTAINS
     SELECT CASE (field_type)
     CASE (0)
       lext = .FALSE.
+      vec_pot = 0.0_DP
+      E_current = 0.0_DP
     CASE (1)
     CASE (2)
     CASE default
