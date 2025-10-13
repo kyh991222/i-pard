@@ -58,10 +58,12 @@ CONTAINS
     USE input_parameters, ONLY: nstep, dt_in => dt
     USE i_const, ONLY: FS2RY
     USE i_var, ONLY: dt, dt_ry, nmax
+    use i_propa, only: i_propa_iosys
     !
     dt = dt_in
     dt_ry = dt*FS2RY
     nmax = nstep
+    call i_propa_iosys()
   END SUBROUTINE i_iosys_ipard
 
 END SUBROUTINE i_iosys

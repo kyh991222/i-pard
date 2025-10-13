@@ -10,6 +10,7 @@ MODULE i_namelists
   !... &Ipard
   USE i_ext, ONLY: use_tot_fint, field_type, E_amp
   USE i_window, ONLY: win_enable, win_preview, window
+  USE i_propa, ONLY: propagator
   !
   USE mp, ONLY: mp_bcast
   USE mp_images, ONLY: intra_image_comm
@@ -26,7 +27,8 @@ MODULE i_namelists
   NAMELIST /IPARD/ &
     use_tot_fint, &!< internal forces
     field_type, E_amp, & ! external forces
-    win_enable, win_preview ! window
+    win_enable, win_preview, & ! window
+    propagator ! propagator
 CONTAINS
   SUBROUTINE i_read_namelists()
     USE read_namelists_module, ONLY: check_namelist_read

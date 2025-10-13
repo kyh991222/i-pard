@@ -15,11 +15,14 @@ CONTAINS
   END SUBROUTINE i_propa_bcast
   ! ================================================== !
   SUBROUTINE i_propa_iosys()
+    USE io_global, ONLY: stdout
     SELECT CASE (propagator)
     CASE ('Crank-Nicolson', 'CN')
       propagator_id = 1
+      WRITE (stdout, '(5X,A)') ' Propagator: Crank-Nicolson'
     CASE ('Runge-Kutta4', 'RK4')
       propagator_id = 2
+      WRITE (stdout, '(5X,A)') ' Propagator: Runge-Kutta 4th order'
     CASE DEFAULT
       CALL errore('i_iosys', 'Unsupported propagator: '//TRIM(propagator), 1)
     END SELECT
