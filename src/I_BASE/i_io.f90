@@ -11,8 +11,8 @@ CONTAINS
     USE e_motion, ONLY: lmotion
     OPEN (iunetot, file=file_etot)
     WRITE (iunetot, 42914) 'etot(eV)', 'hartree', 'XC', 'ewald', 'eigen sum', '[hubbard]', '[paw]'
-    OPEN (iuneigen, file=file_eigen)
-    WRITE (iuneigen, 42915) 'eigenvalues(eV)'
+    ! OPEN (iuneigen, file=file_eigen)
+    ! WRITE (iuneigen, 42915) 'eigenvalues(eV)'
     IF (lmotion) THEN
       OPEN (iunesum, file=file_esum)
       WRITE (iunesum, 42914) 'etot+ekin(eV)', 'etot', 'ekin', 'temper.(K)'
@@ -26,7 +26,7 @@ CONTAINS
   SUBROUTINE i_io_close()
     USE e_motion, ONLY: lmotion
     CLOSE (iunetot)
-    CLOSE (iuneigen)
+    ! CLOSE (iuneigen)
     IF (lmotion) THEN
       CLOSE (iunesum)
       CLOSE (iunpos)

@@ -114,7 +114,7 @@ CONTAINS
     USE i_var, ONLY: curtime
     REAL(DP)::eigen_tot(nbnd, nkstot)
     !
-    CALL poolcollect(nbnd, nks, eigen, nkstot, eigen_tot)
+    ! CALL poolcollect(nbnd, nks, eigen, nkstot, eigen_tot)
     IF (.NOT. ionode) RETURN
 211 FORMAT(5X, A12, ":", F18.10, ' ', A2)
     WRITE (stdout, 211) "charge      ", e_charge
@@ -122,6 +122,6 @@ CONTAINS
 2592 FORMAT(F14.6, 9999(1X, F18.10))
     WRITE (iunetot, 2592) curtime, etot*RYtoEV, ehart*RYtoEV, etxc*RYtoEV, &
       ewld*RYtoEV, Energy*RYtoEV, eth*RYtoEV, epaw*RYtoEV
-    WRITE (iuneigen, 2592) curtime, eigen*RYtoEV
+    ! WRITE (iuneigen, 2592) curtime, eigen*RYtoEV
   END SUBROUTINE e_write_ener_info
 END SUBROUTINE e_etot
