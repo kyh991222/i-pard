@@ -7,8 +7,9 @@ SUBROUTINE i_propagator_CN()
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: inter_pool_comm
   USE io_global, ONLY: stdout
-  USE wvfct, ONLY: npw, npwx, nbnd, current_k
+  USE wvfct, ONLY: npw, npwx, nbnd, iks => current_k
   USE klist, ONLY: nkstot, nks, ngk, igk_k, xk
+  USE uspp_init, ONLY: init_us_2
   USE uspp, ONLY: okvan, nkb, vkb
   USE becmod, ONLY: becp, allocate_bec_type, &
                     deallocate_bec_type
@@ -18,47 +19,43 @@ SUBROUTINE i_propagator_CN()
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX
-  USE i_var, ONLY: dt_ry, mmax
+  USE i_var, ONLY: dt_ry, mmax, eps
   USE e_wvfct, ONLY: e_curr_evc, e_next_evc, &
                      e_old_rho, &
                      e_new_rho, &
                      e_curr_vrs, e_next_vrs
-  USE uspp_init, ONLY: init_us_2
+  USE i_propa, ONLY: idx_ham
+  USE i_solver, ONLY: i_solve, l_sum, &
+                      i_solver_init, i_solver_fin
 
   IMPLICIT NONE
-  LOGICAL::biter !< flag for Hamiltonian iteration
-  INTEGER::idx_ham !< iterative method to solve midpoint
   INTEGER::ibnd, ipw
   REAL(DP)::drho !< change in charge density
-  REAL(DP)::l_sum
   REAL(DP)::thr_sum
   !
   COMPLEX(DP)::H_evc(npwx*npol) ! H |evc>
   COMPLEX(DP)::S_evc(npwx*npol) ! S |evc>
   COMPLEX(DP)::b_rhs(npwx*npol, nbnd) ! right-hand side for linear system Ax=b
   !
-  biter = .TRUE.
-  idx_ham = 0
-  l_sum = 0.0_DP
-  thr_sum = 0.0_DP
+  CALL i_solver_init()
   CALL allocate_bec_type(nkb, nbnd, becp)
   !
-  DO WHILE (biter)
+  DO
     idx_ham = idx_ham + 1
 
     ! midpoint Hamiltonian
     vrs = 0.5_DP*(e_curr_vrs + e_next_vrs)
-    DO current_k = 1, nks
-      npw = ngk(current_k)
-      IF (lsda) current_spin = isk(current_k)
+    DO iks = 1, nks
+      npw = ngk(iks)
+      IF (lsda) current_spin = isk(iks)
 
-      CALL init_us_2(npw, igk_k(1, current_k), xk(:, current_k), vkb)
-      CALL i_g2kin(current_k, vkb)
+      CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
+      CALL i_g2kin(iks, vkb)
 
       ! compute b (right-hand side) for linear system Ax=b
       DO ibnd = 1, nbnd
         b_rhs(:, ibnd) = ZERO_DCMPLX
-        CALL e_hs_1psi(e_curr_evc(:, ibnd, current_k), H_evc, S_evc)
+        CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
         DO ipw = 1, npw
           b_rhs(ipw, ibnd) = S_evc(ipw) &
                              - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(ipw)
@@ -68,19 +65,12 @@ SUBROUTINE i_propagator_CN()
           END IF
         END DO
         ! solve linear system Ax=b
-        CALL i_solver(idx_ham, current_k, ibnd, &
-                      b_rhs(:, ibnd), e_next_evc(:, ibnd, current_k), &
-                      l_sum, thr_sum)
+        CALL i_solve(ibnd, b_rhs(:, ibnd), e_next_evc(:, ibnd, iks))
       END DO
     END DO
 
     ! ... finalize Hamiltonian
-
-    CALL mp_sum(l_sum, inter_pool_comm)
-    CALL mp_sum(thr_sum, inter_pool_comm)
-    l_sum = l_sum/nbnd/nkstot
-    thr_sum = thr_sum/nbnd/nkstot
-    WRITE (stdout, '(10x,"m, l_sum, thr: ",I4,2E14.5)') idx_ham, l_sum, thr_sum
+    CALL i_solver_fin()
 
     ! ... finalize wavefunctions and charge density
     CALL i_normalize(e_next_evc(:, :, :))
@@ -89,27 +79,22 @@ SUBROUTINE i_propagator_CN()
     CALL e_update_rho()
 
     ! ... check convergence
-    CALL CN_check_convergence()
+    IF (l_sum > 10._DP) THEN
+      ! nothing
+    ELSE IF (idx_ham > mmax) THEN
+      EXIT
+    ELSE IF (idx_ham /= 1) THEN
+      CALL calc_drho()
+      IF (eps > drho) THEN
+        EXIT
+      END IF
+    END IF
   END DO
+
   WRITE (stdout, '(10x,"drho: ",E12.5)') drho
   CALL deallocate_bec_type(becp)
   !
 CONTAINS
-  SUBROUTINE CN_check_convergence()
-    USE i_var, ONLY: eps
-    IF (l_sum > 10._DP) THEN
-      RETURN
-    ELSE IF (idx_ham > mmax) THEN
-      biter = .FALSE.
-      RETURN
-    ELSE IF (idx_ham /= 1) THEN
-      CALL calc_drho()
-      IF (eps > drho) THEN
-        biter = .FALSE.
-      END IF
-    END IF
-  END SUBROUTINE CN_check_convergence
-  !
   SUBROUTINE calc_drho()
     USE mp, ONLY: mp_sum
     USE mp_global, ONLY: intra_bgrp_comm, me_bgrp

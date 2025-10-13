@@ -1,26 +1,22 @@
 !> Conjugate Gradient Squared method
 !> for solving the linear system of equations
 !> Ref) Sonneveld, Peter. (1989)
-SUBROUTINE i_solve_cgs(idx_ham, iks, ibnd, b_rhs, x_lhs, l_sum, thr_sum)
+SUBROUTINE i_solve_cgs(b_rhs, x_lhs)
   USE constants, ONLY: DP
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: intra_bgrp_comm
-  USE wvfct, ONLY: npw, npwx
+  USE wvfct, ONLY: npw, npwx, iks => current_k
   USE uspp, ONLY: okvan
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX, ONE_DCMPLX
   USE i_var, ONLY: dt_ry, lmax
-  USE i_window, ONLY: window
+  USE i_propa, ONLY: idx_ham
+  USE i_solver, ONLY: thr_sum, l_sum
   !
   IMPLICIT NONE
-  INTEGER, INTENT(IN)::idx_ham !< index of Hamiltonian iteration
-  INTEGER, INTENT(IN)::iks !< k-point index
-  INTEGER, INTENT(IN)::ibnd !< band index
   COMPLEX(DP), INTENT(IN)::b_rhs(npwx*npol)
   COMPLEX(DP), INTENT(INOUT)::x_lhs(npwx*npol) !< Guess of solution
-  REAL(DP), INTENT(INOUT)::l_sum
-  REAL(DP), INTENT(INOUT)::thr_sum
   !
   INTEGER::ipw
   INTEGER::iter_n !< iteration index
@@ -45,8 +41,6 @@ SUBROUTINE i_solve_cgs(idx_ham, iks, ibnd, b_rhs, x_lhs, l_sum, thr_sum)
   COMPLEX(DP)::v_evc(npwx*npol) !< auxiliary vector
   COMPLEX(DP)::i_half_dt
   !
-  ! fixed wavefunction
-  IF (window(ibnd, iks)) RETURN
   i_half_dt = DCMPLX(0.0_DP, 0.5_DP*dt_ry)
 
   norm_0 = 0.0_DP

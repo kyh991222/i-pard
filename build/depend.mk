@@ -24,7 +24,7 @@ i_g2kin.o : i_ext.o
 i_window.o : i_io_param.o 
 i_init_run.o : e_motion.o i_io.o 
 ipard.o : i_io.o e_motion.o e_scf.o i_var.o 
-i_propagator_CN.o : e_scf.o i_var.o i_const.o 
-i_solver_cgs.o : i_window.o i_var.o i_const.o 
-i_solver.o : 
+i_propagator_CN.o : i_solver.o i_propa.o e_scf.o i_var.o i_const.o 
+i_solver_cgs.o : i_solver.o i_propa.o i_var.o i_const.o 
+i_solver.o : i_window.o i_propa.o 
 enum_calc.o : 
