@@ -35,29 +35,68 @@ SUBROUTINE i_propagator_RK4()
     DO ibnd = 1, nbnd
       !... Stage 1
       CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
-      k_RK = -zi*H_evc
-      e_next_evc(:, ibnd, iks) = e_next_evc(:, ibnd, iks) + (dt_ry/6)*k_RK
+      DO ipw = 1, npw
+        k_RK(ipw) = -zi*H_evc(ipw)
+        e_next_evc(ipw, ibnd, iks) = e_next_evc(ipw, ibnd, iks) + (dt_ry/6)*k_RK(ipw)
 
-      !... Stage 2
-      tmp_evc = e_curr_evc(:, ibnd, iks) &
-                + (dt_ry/2)*k_RK
-      CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
-      k_RK = -zi*H_evc
-      e_next_evc(:, ibnd, iks) = e_next_evc(:, ibnd, iks) + (dt_ry/6)*k_RK
+        !... Stage 2
+        tmp_evc(ipw) = e_curr_evc(ipw, ibnd, iks) &
+                       + (dt_ry/2)*k_RK(ipw)
 
-      !... Stage 3
-      tmp_evc = e_curr_evc(:, ibnd, iks) &
-                + (dt_ry/2)*k_RK
-      CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
-      k_RK = -zi*H_evc
-      e_next_evc(:, ibnd, iks) = e_next_evc(:, ibnd, iks) + (dt_ry/6)*k_RK
+        IF (noncolin) THEN
+          k_RK(ipw + npwx) = -zi*H_evc(ipw + npwx)
+          e_next_evc(ipw + npwx, ibnd, iks) = e_next_evc(ipw + npwx, ibnd, iks) &
+                                              + (dt_ry/6)*k_RK(ipw + npwx)
+          tmp_evc(ipw + npwx) = e_curr_evc(ipw + npwx, ibnd, iks) &
+                                + (dt_ry/2)*k_RK(ipw + npwx)
 
-      !... Stage 4
-      tmp_evc = e_curr_evc(:, ibnd, iks) &
-                + dt_ry*k_RK
+        END IF
+      END DO
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
-      k_RK = -zi*H_evc
-      e_next_evc(:, ibnd, iks) = e_next_evc(:, ibnd, iks) + (dt_ry/6)*k_RK
+      DO ipw = 1, npw
+        k_RK(ipw) = -zi*H_evc(ipw)
+        e_next_evc(ipw, ibnd, iks) = e_next_evc(ipw, ibnd, iks) + (dt_ry/6)*k_RK(ipw)
+
+        tmp_evc(ipw) = e_curr_evc(ipw, ibnd, iks) &
+                       + (dt_ry/2)*k_RK(ipw)
+
+        !... Stage 3
+        IF (noncolin) THEN
+          k_RK(ipw + npwx) = -zi*H_evc(ipw + npwx)
+          e_next_evc(ipw + npwx, ibnd, iks) = e_next_evc(ipw + npwx, ibnd, iks) &
+                                              + (dt_ry/6)*k_RK(ipw + npwx)
+          tmp_evc(ipw + npwx) = e_curr_evc(ipw + npwx, ibnd, iks) &
+                                + (dt_ry/2)*k_RK(ipw + npwx)
+        END IF
+      END DO
+      CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
+      DO ipw = 1, npw
+        k_RK(ipw) = -zi*H_evc(ipw)
+        e_next_evc(ipw, ibnd, iks) = e_next_evc(ipw, ibnd, iks) + (dt_ry/6)*k_RK(ipw)
+
+        !... Stage 4
+        tmp_evc(ipw) = e_curr_evc(ipw, ibnd, iks) &
+                       + dt_ry*k_RK(ipw)
+
+        IF (noncolin) THEN
+          k_RK(ipw + npwx) = -zi*H_evc(ipw + npwx)
+          e_next_evc(ipw + npwx, ibnd, iks) = e_next_evc(ipw + npwx, ibnd, iks) &
+                                              + (dt_ry/6)*k_RK(ipw + npwx)
+          tmp_evc(ipw + npwx) = e_curr_evc(ipw + npwx, ibnd, iks) &
+                                + dt_ry*k_RK(ipw + npwx)
+        END IF
+      END DO
+      CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
+      DO ipw = 1, npw
+        k_RK(ipw) = -zi*H_evc(ipw)
+        e_next_evc(ipw, ibnd, iks) = e_next_evc(ipw, ibnd, iks) + (dt_ry/6)*k_RK(ipw)
+
+        IF (noncolin) THEN
+          k_RK(ipw + npwx) = -zi*H_evc(ipw + npwx)
+          e_next_evc(ipw + npwx, ibnd, iks) = e_next_evc(ipw + npwx, ibnd, iks) &
+                                              + (dt_ry/6)*k_RK(ipw + npwx)
+        END IF
+      END DO
     END DO
   END DO
   CALL i_normalize(e_next_evc)
