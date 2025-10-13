@@ -5,6 +5,7 @@
 PROGRAM ipard
   USE kinds, ONLY: DP
   USE i_var, ONLY: nmax, idx_time, curtime
+  USE i_propa, ONLY: i_propagation
   IMPLICIT NONE
   !
   CALL i_environment("ipard", "Younghun Kim & Jeongwoo Kim")
@@ -44,15 +45,6 @@ CONTAINS
     END IF
     CALL stop_clock("i_iter_start")
   END SUBROUTINE i_iter_start
-  ! ================================================== !
-  SUBROUTINE i_propagation()
-    IMPLICIT NONE
-    CALL start_clock("i_propagation")
-
-    CALL i_propagator_CN()
-
-    CALL stop_clock("i_propagation")
-  END SUBROUTINE i_propagation
 ! ================================================== !
   SUBROUTINE i_iter_end()
     USE constants, ONLY: DP

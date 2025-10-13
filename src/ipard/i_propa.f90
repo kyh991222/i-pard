@@ -4,4 +4,38 @@ MODULE i_propa
   INTEGER::idx_ham
   !< index of Hamiltonian iteration
   !< for implicit method
+  CHARACTER(LEN=20)::propagator = 'Crank-Nicolson'
+  INTEGER::propagator_id = 1
+CONTAINS
+  SUBROUTINE i_propa_bcast()
+    USE mp, ONLY: mp_bcast
+    USE mp_images, ONLY: intra_image_comm
+    USE io_files, ONLY: ionode_id
+    CALL mp_bcast(propagator, ionode_id, intra_image_comm)
+  END SUBROUTINE i_propa_bcast
+  ! ================================================== !
+  SUBROUTINE i_propa_iosys()
+    SELECT CASE (propagator)
+    CASE ('Crank-Nicolson', 'CN')
+      propagator_id = 1
+    CASE ('Runge-Kutta4', 'RK4')
+      propagator_id = 2
+    CASE DEFAULT
+      CALL errore('i_iosys', 'Unsupported propagator: '//TRIM(propagator), 1)
+    END SELECT
+  END SUBROUTINE i_propa_iosys
+  ! ================================================== !
+  SUBROUTINE i_propagation()
+    IMPLICIT NONE
+    CALL start_clock("i_propagation")
+
+    SELECT CASE (propagator_id)
+    CASE (1)
+      CALL i_propagator_CN()
+    CASE (2)
+      CALL i_propagator_RK4()
+    END SELECT
+
+    CALL stop_clock("i_propagation")
+  END SUBROUTINE i_propagation
 END MODULE i_propa

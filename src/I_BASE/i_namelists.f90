@@ -106,9 +106,11 @@ CONTAINS
   !
   SUBROUTINE i_ipard_bcast()
     USE i_ext, ONLY: i_ext_bcast
+    USE i_propa, ONLY: i_propa_bcast
     CALL i_ext_bcast()
     ! window
     CALL mp_bcast(win_enable, ionode_id, intra_image_comm)
+    CALL i_propa_bcast()
   END SUBROUTINE i_ipard_bcast
   !
   SUBROUTINE i_ipard_checkin()
