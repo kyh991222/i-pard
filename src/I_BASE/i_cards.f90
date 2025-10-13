@@ -81,7 +81,7 @@ CONTAINS
         rd_vel(ipol, iat) = vel_tmp(1)
       ELSE
         CALL errore(' e_read_velocities ', &
-        & ' wrong entries in ATOMIC_VELOCITIES ', line)
+        & ' wrong entries in ATOMIC_VELOCITIES: '//line, 1)
       END IF
     END DO
     !

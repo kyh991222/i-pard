@@ -18,7 +18,6 @@ SUBROUTINE e_update_rho()
   USE noncollin_module, ONLY: noncolin
   !
   USE e_wvfct, ONLY: e_charge, e_new_rho, e_next_vrs
-  USE i_ext, ONLY: i_calc_ext
   IMPLICIT NONE
   INTEGER::ibnd_start, ibnd_end
   !
