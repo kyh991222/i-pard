@@ -1,14 +1,12 @@
-!> @brief Time propagator using Crank-Nicolson method. \
+!> @brief Implicit Crank-Nicolson method. \
 !! \f$ (1+i\frac{\Delta t}{2} H^{n+1/2}_m)\psi^{n+1}_{m+1} = (1-i\frac{\Delta t}{2} H^{n+1/2}_m)\psi^n \f$ \
 !! Use self-consistent method to compute \f$ H^{n+1/2}_m \f$ \
 !! \f$ n \f$ is idx_time, \f$ m \f$ is idx_ham.
 SUBROUTINE i_propagator_CN()
   USE kinds, ONLY: DP
-  USE mp, ONLY: mp_sum
-  USE mp_global, ONLY: inter_pool_comm
   USE io_global, ONLY: stdout
   USE wvfct, ONLY: npw, npwx, nbnd, iks => current_k
-  USE klist, ONLY: nkstot, nks, ngk, igk_k, xk
+  USE klist, ONLY: nks, ngk, igk_k, xk
   USE uspp_init, ONLY: init_us_2
   USE uspp, ONLY: okvan, nkb, vkb
   USE becmod, ONLY: becp, allocate_bec_type, &
@@ -20,9 +18,9 @@ SUBROUTINE i_propagator_CN()
   !
   USE i_const, ONLY: ZERO_DCMPLX
   USE i_var, ONLY: dt_ry, mmax, eps
-  USE e_wvfct, ONLY: e_curr_evc, e_next_evc, &
-                     e_old_rho, &
-                     e_new_rho, &
+  USE e_wvfct, ONLY: e_prev_evc, &
+                     e_curr_evc, e_next_evc, &
+                     e_old_rho, e_new_rho, &
                      e_curr_vrs, e_next_vrs
   USE i_propa, ONLY: idx_ham
   USE i_solver, ONLY: i_solve, l_sum, &
@@ -37,6 +35,8 @@ SUBROUTINE i_propagator_CN()
   COMPLEX(DP)::S_evc(npwx*npol) ! S |evc>
   COMPLEX(DP)::b_rhs(npwx*npol, nbnd) ! right-hand side for linear system Ax=b
   !
+  ! Linear extrapolation.
+  e_next_evc = e_curr_evc + (e_curr_evc - e_prev_evc)
   CALL i_solver_init()
   CALL allocate_bec_type(nkb, nbnd, becp)
   !

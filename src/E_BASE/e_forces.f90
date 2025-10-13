@@ -298,6 +298,7 @@ SUBROUTINE e_forces()
     END DO
     !
     !> IPARD CHANGED for forces by electrons
+    CALL i_force_int(force, ipol)
     IF (.NOT. use_tot_fint) THEN
       ! ... impose total force = 0
       sumfor = 0.D0

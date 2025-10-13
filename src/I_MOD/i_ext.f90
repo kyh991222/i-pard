@@ -2,6 +2,7 @@
 MODULE i_ext
   USE kinds, ONLY: DP
   IMPLICIT NONE
+  PUBLIC
   LOGICAL::use_tot_fint = .FALSE.
   !< use total internal forces
   !< not impose: total internal forces = 0
@@ -16,6 +17,8 @@ MODULE i_ext
   REAL(DP)::E_current(3)  !< electric field current at current time step
   !
   REAL(DP)::vec_pot(3) !< vector potential
+  !
+  PRIVATE::i_calc_ext
 CONTAINS
   SUBROUTINE i_ext_bcast()
     USE mp, ONLY: mp_bcast
@@ -68,6 +71,7 @@ CONTAINS
     xk1 = xk(1, ik)
     xk2 = xk(2, ik)
     xk3 = xk(3, ik)
+    CALL i_calc_ext()
     !
     !$acc parallel loop present(g2kin, g, igk_k)
     DO i = 1, npw
@@ -122,11 +126,17 @@ CONTAINS
     END DO
   END SUBROUTINE i_gauge_ext
   ! ==================================================
-  SUBROUTINE i_calc_ext()
+  SUBROUTINE i_calc_ext(time)
     USE i_const, ONLY: alpha
     USE i_var, ONLY: idx_time, dt_ry
+    REAL(DP), INTENT(IN), OPTIONAL::time
     REAL(DP)::cur_time_ry
-    cur_time_ry = (idx_time - 1)*dt_ry
+    IF (PRESENT(time)) THEN
+      cur_time_ry = time
+    ELSE
+      cur_time_ry = (idx_time - 1)*dt_ry
+    END IF
+    !
     SELECT CASE (field_type)
     CASE (1)
       ! A(r,t) = A
@@ -134,18 +144,17 @@ CONTAINS
       E_current = 0
     CASE (2)
       ! A(r,t) = A*t
-      ! vec_pot = E_amp*cur_time_ry
-      ! E_cur = -E_amp*alpha/2.0_DP
       vec_pot = -(E_amp/ALPHA*2.0_DP)*cur_time_ry
       E_current = E_amp
     END SELECT
   END SUBROUTINE i_calc_ext
   ! ==================================================
-  SUBROUTINE i_force_int(force)
+  SUBROUTINE i_force_int(force, ipol)
     !> Internal Forces.
     USE kinds, ONLY: DP
     USE ions_base, ONLY: nat
     REAL(DP), INTENT(INOUT) :: force(3, nat)
+    INTEGER, INTENT(IN)::ipol
   END SUBROUTINE i_force_int
   SUBROUTINE i_force_ext(force)
     !> External Forces.
@@ -159,6 +168,7 @@ CONTAINS
     !
     IF (.NOT. lext) RETURN !< early return
     e1 = SQRT(e2)
+    CALL i_calc_ext()
     DO iat = 1, nat
       force(:, iat) = force(:, iat) + e1*E_current(:) &
                       *zv(ityp(iat))

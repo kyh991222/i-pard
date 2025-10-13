@@ -42,8 +42,6 @@ SUBROUTINE e_update_rho()
   CALL rho_g2r(dfftp, e_new_rho%of_g, e_new_rho%of_r)
   IF (lsda) CALL rhoz_or_updw(e_new_rho, 'r_and_g', '->rhoz')
 
-  CALL i_calc_ext()
-
   ! ... Compute Hartree and XC contribution of charge density
   e_charge = 0.0_DP
   vnew%of_r(:, :) = v%of_r(:, :)

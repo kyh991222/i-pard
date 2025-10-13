@@ -1,0 +1,65 @@
+!> @brief Explicit Runge-Kutta method 4th order.
+SUBROUTINE i_propagator_RK4()
+  USE kinds, ONLY: DP
+  USE wvfct, ONLY: npw, npwx, nbnd, iks => current_k
+  USE klist, ONLY: nkstot, nks, ngk, igk_k, xk
+  USE uspp_init, ONLY: init_us_2
+  USE uspp, ONLY: okvan, nkb, vkb
+  USE becmod, ONLY: becp, allocate_bec_type, &
+                    deallocate_bec_type
+  !
+  USE scf, ONLY: vrs
+  USE lsda_mod, ONLY: lsda, current_spin, isk
+  USE noncollin_module, ONLY: npol, noncolin
+  !
+  USE i_const, ONLY: ZERO_DCMPLX, zi
+  USE i_var, ONLY: dt_ry
+  USE e_wvfct, ONLY: e_curr_evc, e_next_evc, &
+                     e_old_rho, &
+                     e_new_rho, &
+                     e_curr_vrs, e_next_vrs
+  USE i_solver, ONLY: i_solve, l_sum, &
+                      i_solver_init, i_solver_fin
+  IMPLICIT NONE
+  INTEGER::ibnd, ipw
+  COMPLEX(DP)::tmp_evc(npwx*npol)
+  COMPLEX(DP)::k_RK(npwx*npol) !< slope using previous k_RK
+  COMPLEX(DP)::H_evc(npwx*npol)
+  COMPLEX(DP)::S_evc(npwx*npol)
+  !
+  ! Simple start
+  e_next_evc = e_curr_evc
+  CALL allocate_bec_type(nkb, nbnd, becp)
+  !
+  DO iks = 1, nks
+    DO ibnd = 1, nbnd
+      !... Stage 1
+      CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
+      k_RK = -zi*H_evc
+      e_next_evc(:, ibnd, iks) = e_next_evc(:, ibnd, iks) + (dt_ry/6)*k_RK
+
+      !... Stage 2
+      tmp_evc = e_curr_evc(:, ibnd, iks) &
+                + (dt_ry/2)*k_RK
+      CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
+      k_RK = -zi*H_evc
+      e_next_evc(:, ibnd, iks) = e_next_evc(:, ibnd, iks) + (dt_ry/6)*k_RK
+
+      !... Stage 3
+      tmp_evc = e_curr_evc(:, ibnd, iks) &
+                + (dt_ry/2)*k_RK
+      CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
+      k_RK = -zi*H_evc
+      e_next_evc(:, ibnd, iks) = e_next_evc(:, ibnd, iks) + (dt_ry/6)*k_RK
+
+      !... Stage 4
+      tmp_evc = e_curr_evc(:, ibnd, iks) &
+                + dt_ry*k_RK
+      CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
+      k_RK = -zi*H_evc
+      e_next_evc(:, ibnd, iks) = e_next_evc(:, ibnd, iks) + (dt_ry/6)*k_RK
+    END DO
+  END DO
+  CALL i_normalize(e_next_evc)
+  CALL deallocate_bec_type(becp)
+END SUBROUTINE i_propagator_RK4
