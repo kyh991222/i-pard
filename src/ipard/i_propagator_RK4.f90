@@ -32,6 +32,12 @@ SUBROUTINE i_propagator_RK4()
   CALL allocate_bec_type(nkb, nbnd, becp)
   !
   DO iks = 1, nks
+    npw = ngk(iks)
+    IF (lsda) current_spin = isk(iks)
+
+    CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
+    CALL i_g2kin(iks, vkb)
+
     DO ibnd = 1, nbnd
       !... Stage 1
       CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
@@ -99,6 +105,11 @@ SUBROUTINE i_propagator_RK4()
       END DO
     END DO
   END DO
-  CALL i_normalize(e_next_evc)
+  ! ... finalize wavefunctions and charge density
+  CALL i_normalize(e_next_evc(:, :, :))
+  e_old_rho%of_r = e_new_rho%of_r
+  e_old_rho%of_g = e_new_rho%of_g
+  CALL e_update_rho()
+
   CALL deallocate_bec_type(becp)
 END SUBROUTINE i_propagator_RK4
