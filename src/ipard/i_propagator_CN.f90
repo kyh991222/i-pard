@@ -74,7 +74,7 @@ SUBROUTINE i_propagator_CN()
   CALL e_update_rho()
 
   CALL calc_drho()
-  WRITE (stdout, '(10x,"drho: ",E12.5)') drho
+  WRITE (stdout, '(9X,"drho: ",E12.5)') drho
   CALL deallocate_bec_type(becp)
   !
 CONTAINS
