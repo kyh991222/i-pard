@@ -300,7 +300,7 @@ SUBROUTINE e_forces()
     !
     !> IPARD CHANGED for forces by electrons
     CALL i_force_int(force, ipol)
-    IF (lext .OR. .NOT. use_tot_fint) THEN
+    IF (.NOT. (lext .OR. use_tot_fint)) THEN
       ! ... impose total force = 0
       sumfor = 0.D0
       DO na = 1, nat
