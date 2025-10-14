@@ -9,7 +9,8 @@
 !
 !----------------------------------------------------------------------------
 SUBROUTINE e_forces()
-  USE i_ext, ONLY: i_force_int, use_tot_fint, i_force_ext
+  USE i_ext, ONLY: lext, use_tot_fint, &
+                   i_force_int, i_force_ext
   !----------------------------------------------------------------------------
   !! This routine is a driver routine which computes the forces
   !! acting on the atoms. The complete expression of the forces
@@ -299,7 +300,7 @@ SUBROUTINE e_forces()
     !
     !> IPARD CHANGED for forces by electrons
     CALL i_force_int(force, ipol)
-    IF (.NOT. use_tot_fint) THEN
+    IF (lext .OR. .NOT. use_tot_fint) THEN
       ! ... impose total force = 0
       sumfor = 0.D0
       DO na = 1, nat
