@@ -73,6 +73,7 @@ SUBROUTINE i_propagator_CN()
   e_old_rho%of_g = e_new_rho%of_g
   CALL e_update_rho()
 
+  CALL calc_drho()
   WRITE (stdout, '(10x,"drho: ",E12.5)') drho
   CALL deallocate_bec_type(becp)
   !

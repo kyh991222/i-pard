@@ -86,6 +86,7 @@ SUBROUTINE i_propagator_imCN()
     IF (l_sum > 10._DP) THEN
       ! nothing
     ELSE IF (idx_ham > mmax) THEN
+      CALL calc_drho()
       EXIT
     ELSE IF (idx_ham /= 1) THEN
       CALL calc_drho()
