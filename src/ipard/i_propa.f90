@@ -18,8 +18,11 @@ CONTAINS
     USE io_global, ONLY: stdout
     SELECT CASE (propagator)
     CASE ('Crank-Nicolson', 'CN')
-      propagator_id = 1
+      propagator_id = 0
       WRITE (stdout, '(5X,A)') ' Propagator: Crank-Nicolson'
+    CASE ('implicit CN', 'imCN')
+      propagator_id = 1
+      WRITE (stdout, '(5X,A)') ' Propagator: implicit Crank-Nicolson'
     CASE ('Runge-Kutta4', 'RK4')
       propagator_id = 2
       WRITE (stdout, '(5X,A)') ' Propagator: Runge-Kutta 4th order'
@@ -33,8 +36,10 @@ CONTAINS
     CALL start_clock("i_propagation")
 
     SELECT CASE (propagator_id)
-    CASE (1)
+    CASE (0)
       CALL i_propagator_CN()
+    CASE (1)
+      CALL i_propagator_imCN()
     CASE (2)
       CALL i_propagator_RK4()
     END SELECT

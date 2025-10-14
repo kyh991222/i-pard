@@ -1,7 +1,4 @@
-!> @brief Implicit Crank-Nicolson method. \
-!! \f$ (1+i\frac{\Delta t}{2} H^{n+1/2}_m)\psi^{n+1}_{m+1} = (1-i\frac{\Delta t}{2} H^{n+1/2}_m)\psi^n \f$ \
-!! Use self-consistent method to compute \f$ H^{n+1/2}_m \f$ \
-!! \f$ n \f$ is idx_time, \f$ m \f$ is idx_ham.
+!> @brief Implicit Crank-Nicolson method.
 SUBROUTINE i_propagator_CN()
   USE kinds, ONLY: DP
   USE io_global, ONLY: stdout
@@ -22,7 +19,7 @@ SUBROUTINE i_propagator_CN()
                      e_curr_evc, e_next_evc, &
                      e_old_rho, e_new_rho, &
                      e_curr_vrs, e_next_vrs
-  USE i_propa, ONLY: idx_ham
+  USE i_window, ONLY: window
   USE i_solver, ONLY: i_solve, l_sum, &
                       i_solver_init, i_solver_fin
 
@@ -40,56 +37,41 @@ SUBROUTINE i_propagator_CN()
   CALL i_solver_init()
   CALL allocate_bec_type(nkb, nbnd, becp)
   !
-  DO
-    idx_ham = idx_ham + 1
+  ! midpoint Hamiltonian
+  vrs = 0.5_DP*(e_curr_vrs + e_next_vrs)
+  DO iks = 1, nks
+    npw = ngk(iks)
+    IF (lsda) current_spin = isk(iks)
 
-    ! midpoint Hamiltonian
-    vrs = 0.5_DP*(e_curr_vrs + e_next_vrs)
-    DO iks = 1, nks
-      npw = ngk(iks)
-      IF (lsda) current_spin = isk(iks)
+    CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
+    CALL i_g2kin(iks, vkb)
 
-      CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
-      CALL i_g2kin(iks, vkb)
-
-      ! compute b (right-hand side) for linear system Ax=b
-      DO ibnd = 1, nbnd
-        b_rhs(:, ibnd) = ZERO_DCMPLX
-        CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
-        DO ipw = 1, npw
-          b_rhs(ipw, ibnd) = S_evc(ipw) &
-                             - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(ipw)
-          IF (noncolin) THEN
-            b_rhs(npwx + ipw, ibnd) = S_evc(npwx + ipw) &
-                                      - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(npwx + ipw)
-          END IF
-        END DO
-        ! solve linear system Ax=b
-        CALL i_solve(ibnd, b_rhs(:, ibnd), e_next_evc(:, ibnd, iks))
+    ! compute b (right-hand side) for linear system Ax=b
+    DO ibnd = 1, nbnd
+      ! fixed wavefunction
+      IF (window(ibnd, iks)) CYCLE
+      !
+      b_rhs(:, ibnd) = ZERO_DCMPLX
+      CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
+      DO ipw = 1, npw
+        b_rhs(ipw, ibnd) = S_evc(ipw) &
+                           - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(ipw)
+        IF (noncolin) THEN
+          b_rhs(npwx + ipw, ibnd) = S_evc(npwx + ipw) &
+                                    - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(npwx + ipw)
+        END IF
       END DO
+      ! solve linear system Ax=b
+      CALL i_solve(ibnd, b_rhs(:, ibnd), e_next_evc(:, ibnd, iks))
     END DO
-
-    ! ... finalize Hamiltonian
-    CALL i_solver_fin()
-
-    ! ... finalize wavefunctions and charge density
-    CALL i_normalize(e_next_evc(:, :, :))
-    e_old_rho%of_r = e_new_rho%of_r
-    e_old_rho%of_g = e_new_rho%of_g
-    CALL e_update_rho()
-
-    ! ... check convergence
-    IF (l_sum > 10._DP) THEN
-      ! nothing
-    ELSE IF (idx_ham > mmax) THEN
-      EXIT
-    ELSE IF (idx_ham /= 1) THEN
-      CALL calc_drho()
-      IF (eps > drho) THEN
-        EXIT
-      END IF
-    END IF
   END DO
+
+  ! ... finalize wavefunctions and charge density
+  CALL i_solver_fin()
+  CALL i_normalize(e_next_evc(:, :, :))
+  e_old_rho%of_r = e_new_rho%of_r
+  e_old_rho%of_g = e_new_rho%of_g
+  CALL e_update_rho()
 
   WRITE (stdout, '(10x,"drho: ",E12.5)') drho
   CALL deallocate_bec_type(becp)

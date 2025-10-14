@@ -22,20 +22,17 @@ CONTAINS
     CALL mp_sum(thr_sum, inter_pool_comm)
     l_sum = l_sum/nbnd/nkstot
     thr_sum = thr_sum/nbnd/nkstot
-    WRITE (stdout, '(10x,"m, l_sum, thr: ",I4,2E14.5)') idx_ham, l_sum, thr_sum
+    WRITE (stdout, '(9X,"m, l_sum, thr: ",I4,2E14.5)') idx_ham, l_sum, thr_sum
   END SUBROUTINE i_solver_fin
   SUBROUTINE i_solve(ibnd, b_rhs, x_lhs)
     USE constants, ONLY: DP
-    USE wvfct, ONLY: npwx, iks => current_k
+    USE wvfct, ONLY: npwx
     USE noncollin_module, ONLY: npol
-    USE i_window, ONLY: window
     IMPLICIT NONE
     INTEGER, INTENT(IN)::ibnd
     COMPLEX(DP), INTENT(IN)::b_rhs(npwx*npol)
     COMPLEX(DP), INTENT(INOUT)::x_lhs(npwx*npol)
     !
-    ! fixed wavefunction
-    IF (window(ibnd, iks)) RETURN
     CALL start_clock("i_solver")
 
     CALL i_solve_cgs(b_rhs, x_lhs)

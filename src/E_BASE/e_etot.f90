@@ -116,7 +116,7 @@ CONTAINS
     !
     ! CALL poolcollect(nbnd, nks, eigen, nkstot, eigen_tot)
     IF (.NOT. ionode) RETURN
-211 FORMAT(5X, A12, ":", F18.10, ' ', A2)
+211 FORMAT(7X, A12, ":", F18.10, ' ', A2)
     WRITE (stdout, 211) "charge      ", e_charge
     WRITE (stdout, 211) "Total energy", etot, "Ry"
 2592 FORMAT(F14.6, 9999(1X, F18.10))

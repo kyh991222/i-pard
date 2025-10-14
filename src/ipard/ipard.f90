@@ -50,7 +50,6 @@ CONTAINS
     USE e_motion, ONLY: lmotion, e_calc_force, e_move_ions
     IMPLICIT NONE
     CALL start_clock("i_iter_start")
-    WRITE (stdout, *) '=================================================='
     WRITE (stdout, '(5X, "Time step   :",I8)') idx_time
     curtime = dt*idx_time
     e_prev_evc = e_curr_evc
@@ -72,7 +71,6 @@ CONTAINS
     IMPLICIT NONE
     REAL(DP), EXTERNAL::get_clock
     CALL start_clock('i_iter_end')
-    WRITE (stdout, *)
 
     CALL i_write_energy()
     CALL i_write_wfc()
@@ -81,6 +79,6 @@ CONTAINS
     WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'
     CALL stop_clock('i_iter_end')
     CALL i_check_if_stop()
-212 FORMAT(5X, A12, ":", F18.2, ' ', A4)
+212 FORMAT(7X, A12, ":", F18.2, ' ', A4)
   END SUBROUTINE i_iter_end
 END PROGRAM ipard
