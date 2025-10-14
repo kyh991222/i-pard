@@ -22,8 +22,7 @@ i_var.o :
 i_ext.o : i_var.o e_scf.o i_const.o 
 i_g2kin.o : i_ext.o 
 i_window.o : i_io_param.o 
-i_init_run.o : e_motion.o i_var.o i_io.o 
-ipard.o : i_io.o e_motion.o e_scf.o i_propa.o i_var.o 
+ipard.o : e_scf.o e_motion.o i_io.o i_propa.o i_var.o 
 i_propa.o : 
 i_propagator_CN.o : i_solver.o i_propa.o e_scf.o i_var.o i_const.o 
 i_propagator_RK4.o : i_solver.o e_scf.o i_var.o i_const.o 
