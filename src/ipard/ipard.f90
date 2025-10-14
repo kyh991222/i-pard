@@ -50,6 +50,7 @@ CONTAINS
     USE e_motion, ONLY: lmotion, e_calc_force, e_move_ions
     IMPLICIT NONE
     CALL start_clock("i_iter_start")
+    WRITE (stdout, *) '=================================================='
     WRITE (stdout, '(5X, "Time step   :",I8)') idx_time
     curtime = dt*idx_time
     e_prev_evc = e_curr_evc
