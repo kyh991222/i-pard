@@ -19,13 +19,13 @@ CONTAINS
     SELECT CASE (propagator)
     CASE ('Crank-Nicolson', 'CN')
       propagator_id = 0
-      WRITE (stdout, '(5X,A)') ' Propagator: Crank-Nicolson'
+      WRITE (stdout, '(5X,A)') ' Propagator: Explicit Crank-Nicolson'
     CASE ('implicit CN', 'imCN')
       propagator_id = 1
-      WRITE (stdout, '(5X,A)') ' Propagator: implicit Crank-Nicolson'
+      WRITE (stdout, '(5X,A)') ' Propagator: Implicit Crank-Nicolson'
     CASE ('Runge-Kutta4', 'RK4')
       propagator_id = 2
-      WRITE (stdout, '(5X,A)') ' Propagator: Runge-Kutta 4th order'
+      WRITE (stdout, '(5X,A)') ' Propagator: Explicit Runge-Kutta (4th)'
     CASE DEFAULT
       CALL errore('i_iosys', 'Unsupported propagator: '//TRIM(propagator), 1)
     END SELECT
