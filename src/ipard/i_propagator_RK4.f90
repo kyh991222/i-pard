@@ -61,7 +61,7 @@ SUBROUTINE i_propagator_RK4()
         END IF
       END DO
       !... Stage 2
-      CALL i_g2kin(iks, vkb, 0.5_DP)
+      ! CALL i_g2kin(iks, vkb, 0.5_DP)
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
@@ -78,7 +78,7 @@ SUBROUTINE i_propagator_RK4()
         END IF
       END DO
       !... Stage 3
-      CALL i_g2kin(iks, vkb, 0.5_DP)
+      ! CALL i_g2kin(iks, vkb, 0.5_DP)
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
@@ -95,7 +95,7 @@ SUBROUTINE i_propagator_RK4()
         END IF
       END DO
       !... Stage 4
-      CALL i_g2kin(iks, vkb, 1.0_DP)
+      ! CALL i_g2kin(iks, vkb, 1.0_DP)
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
