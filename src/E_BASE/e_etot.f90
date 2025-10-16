@@ -41,7 +41,7 @@ SUBROUTINE e_etot()
 
     ! ... Kinetic energy
     CALL init_us_2(npw, igk_k(1, current_k), xk(:, current_k), vkb)
-    CALL i_g2kin(current_k, vkb)
+    CALL i_g2kin(current_k, vkb, 0.0_DP)
 
     ! ... eigenvalue energy
 

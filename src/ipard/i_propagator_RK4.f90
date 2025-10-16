@@ -18,6 +18,7 @@ SUBROUTINE i_propagator_RK4()
                      e_old_rho, &
                      e_new_rho, &
                      e_curr_vrs, e_next_vrs
+  USE i_window, ONLY: window
   USE i_solver, ONLY: i_solve, l_sum, &
                       i_solver_init, i_solver_fin
   IMPLICIT NONE
@@ -28,7 +29,6 @@ SUBROUTINE i_propagator_RK4()
   COMPLEX(DP)::S_evc(npwx*npol)
   !
   ! Simple start
-  e_next_evc = e_curr_evc
   CALL allocate_bec_type(nkb, nbnd, becp)
   !
   DO iks = 1, nks
@@ -36,14 +36,18 @@ SUBROUTINE i_propagator_RK4()
     IF (lsda) current_spin = isk(iks)
 
     CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
-    CALL i_g2kin(iks, vkb)
 
     DO ibnd = 1, nbnd
+      ! fixed wavefunction
+      IF (window(ibnd, iks)) CYCLE
+      !
       !... Stage 1
+
+      CALL i_g2kin(iks, vkb, 0.0_DP)
       CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
-        e_next_evc(ipw, ibnd, iks) = e_next_evc(ipw, ibnd, iks) + (dt_ry/6)*k_RK(ipw)
+        e_next_evc(ipw, ibnd, iks) = e_curr_evc(ipw, ibnd, iks) + (dt_ry/6)*k_RK(ipw)
 
         !... Stage 2
         tmp_evc(ipw) = e_curr_evc(ipw, ibnd, iks) &
@@ -58,6 +62,7 @@ SUBROUTINE i_propagator_RK4()
 
         END IF
       END DO
+      CALL i_g2kin(iks, vkb, 0.5_DP)
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
@@ -75,6 +80,7 @@ SUBROUTINE i_propagator_RK4()
                                 + (dt_ry/2)*k_RK(ipw + npwx)
         END IF
       END DO
+      CALL i_g2kin(iks, vkb, 0.5_DP)
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
@@ -92,6 +98,7 @@ SUBROUTINE i_propagator_RK4()
                                 + dt_ry*k_RK(ipw + npwx)
         END IF
       END DO
+      CALL i_g2kin(iks, vkb, 1.0_DP)
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)

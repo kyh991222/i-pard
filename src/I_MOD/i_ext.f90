@@ -18,7 +18,6 @@ MODULE i_ext
   !
   REAL(DP)::vec_pot(3) !< vector potential
   !
-  PRIVATE::i_calc_ext
 CONTAINS
   SUBROUTINE i_ext_bcast()
     USE mp, ONLY: mp_bcast
@@ -71,7 +70,6 @@ CONTAINS
     xk1 = xk(1, ik)
     xk2 = xk(2, ik)
     xk3 = xk(3, ik)
-    CALL i_calc_ext()
     !
     !$acc parallel loop present(g2kin, g, igk_k)
     DO i = 1, npw
@@ -126,16 +124,12 @@ CONTAINS
     END DO
   END SUBROUTINE i_gauge_ext
   ! ==================================================
-  SUBROUTINE i_calc_ext(time)
+  SUBROUTINE i_calc_ext(shift)
     USE i_const, ONLY: alpha
     USE i_var, ONLY: idx_time, dt_ry
-    REAL(DP), INTENT(IN), OPTIONAL::time
+    REAL(DP), INTENT(IN)::shift
     REAL(DP)::cur_time_ry
-    IF (PRESENT(time)) THEN
-      cur_time_ry = time
-    ELSE
-      cur_time_ry = (idx_time - 1)*dt_ry
-    END IF
+    cur_time_ry = (idx_time - 1 + shift)*dt_ry
     !
     SELECT CASE (field_type)
     CASE (1)
@@ -168,7 +162,7 @@ CONTAINS
     !
     IF (.NOT. lext) RETURN !< early return
     e1 = SQRT(e2)
-    CALL i_calc_ext()
+    CALL i_calc_ext(0.0_DP)
     DO iat = 1, nat
       force(:, iat) = force(:, iat) + e1*E_current(:) &
                       *zv(ityp(iat))

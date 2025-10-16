@@ -26,7 +26,7 @@ ipard.o : e_scf.o e_motion.o i_io.o i_propa.o i_var.o
 i_propa.o : 
 i_propagator_CN.o : i_solver.o i_window.o e_scf.o i_var.o i_const.o 
 i_propagator_imCN.o : i_solver.o i_window.o i_propa.o e_scf.o i_var.o i_const.o 
-i_propagator_RK4.o : i_solver.o e_scf.o i_var.o i_const.o 
+i_propagator_RK4.o : i_solver.o i_window.o e_scf.o i_var.o i_const.o 
 i_solver_cgs.o : i_solver.o i_propa.o i_var.o i_const.o 
 i_solver.o : i_propa.o 
 enum_calc.o : 
