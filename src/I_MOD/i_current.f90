@@ -1,6 +1,6 @@
 MODULE i_current
   USE constants, ONLY: DP, ELECTRON_SI
-  USE i_const, ONLY: RY2FS, e
+  USE i_const, ONLY: RY2FS, e1
   IMPLICIT NONE
   LOGICAL::lcurrent = .FALSE.
   INTEGER::dim = 3
@@ -11,7 +11,7 @@ MODULE i_current
   CHARACTER(LEN=*), PARAMETER, PRIVATE::file_current = "current.txt"
   !> a.u. to microAmpere
   REAL(DP)::conv_factor = &
-             1.0E+6_DP*(ELECTRON_SI/e) &
+             1.0E+6_DP*(ELECTRON_SI/e1) &
              /(RY2FS*1.0E-15_DP)
 CONTAINS
   SUBROUTINE i_current_bcast()
@@ -61,7 +61,7 @@ CONTAINS
     USE mp, ONLY: mp_sum
     USE wvfct, ONLY: nbnd, wg
     USE klist, ONLY: nks
-    USE i_const, ONLY: m_inv, e
+    USE i_const, ONLY: m_inv, e1
     USE i_io_param, ONLY: iuncurrent
     USE i_var, ONLY: curtime
     USE e_wvfct, ONLY: e_curr_evc
@@ -82,7 +82,7 @@ CONTAINS
         DO ipol = 1, dim
           jpol = apol(ipol)
           j_mat(ipol) = j_mat(ipol) &
-                        - e/V_D*m_inv*wg(iks, ibnd) &
+                        - e1/V_D*m_inv*wg(iks, ibnd) &
                         *REAL(p_mat(ibnd, jpol), DP)
         END DO
       END DO

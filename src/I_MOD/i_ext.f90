@@ -38,9 +38,13 @@ CONTAINS
   ! ==================================================
   SUBROUTINE i_ext_init()
     USE io_files, ONLY: stdout
+    USE i_const, ONLY: E_ry2si
     lext = .TRUE.
     WRITE (stdout, "(5X,A,I)") 'Field type:', field_type
-    WRITE (stdout, "(5X,A,3F)") 'E_amp:', E_amp
+    WRITE (stdout, "(5X,A,3F)") 'E_amp(V/Angstrom):', E_amp
+    ! V/Angstrom to atomic unit
+    E_amp = E_amp/E_ry2si
+    !
     SELECT CASE (field_type)
     CASE (0)
       lext = .FALSE.
@@ -125,7 +129,7 @@ CONTAINS
   END SUBROUTINE i_gauge_ext
   ! ==================================================
   SUBROUTINE i_calc_ext(shift)
-    USE i_const, ONLY: alpha
+    USE i_const, ONLY: SOL
     USE i_var, ONLY: idx_time, dt_ry
     REAL(DP), INTENT(IN)::shift
     REAL(DP)::cur_time_ry
@@ -138,7 +142,7 @@ CONTAINS
       E_current = 0
     CASE (2)
       ! A(r,t) = A*t
-      vec_pot = -(E_amp/ALPHA*2.0_DP)*cur_time_ry
+      vec_pot = -(E_amp*SOL*2.0_DP)*cur_time_ry
       E_current = E_amp
     END SELECT
   END SUBROUTINE i_calc_ext
