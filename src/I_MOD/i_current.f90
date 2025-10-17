@@ -59,6 +59,7 @@ CONTAINS
   END SUBROUTINE i_current_setup
   SUBROUTINE i_write_current()
     USE mp, ONLY: mp_sum
+    USE mp_pools, ONLY: inter_pool_comm
     USE wvfct, ONLY: nbnd, wg
     USE klist, ONLY: nks
     USE i_const, ONLY: m_inv, e1
@@ -69,26 +70,27 @@ CONTAINS
     USE i_ext, ONLY: i_calc_ext
     INTEGER::iks, ibnd, ipol, jpol
     COMPLEX(DP)::p_mat(nbnd, 3)
-    REAL(DP)::j_mat(dim)
+    REAL(DP)::j_val(dim)
     !
     IF (.NOT. lcurrent) RETURN
     !
     CALL i_calc_ext(0.0_DP)
-    j_mat = 0.0_DP
+    j_val = 0.0_DP
     DO iks = 1, nks
       CALL e_pmat_diag(e_curr_evc(:, :, iks), p_mat)
       !> J = -e/V/m * sum_nk w_nk * p_nk
       DO ibnd = 1, nbnd
         DO ipol = 1, dim
           jpol = apol(ipol)
-          j_mat(ipol) = j_mat(ipol) &
+          j_val(ipol) = j_val(ipol) &
                         - e1/V_D*m_inv*wg(iks, ibnd) &
                         *REAL(p_mat(ibnd, jpol), DP)
         END DO
       END DO
     END DO
+    CALL mp_sum(j_val, inter_pool_comm)
     WRITE (iuncurrent, '(F12.6, 3(1X, F18.10))') &
-      curtime, (j_mat(ipol)*conv_factor, ipol=1, dim)
+      curtime, (j_val(ipol)*conv_factor, ipol=1, dim)
   END SUBROUTINE i_write_current
 
 END MODULE i_current
