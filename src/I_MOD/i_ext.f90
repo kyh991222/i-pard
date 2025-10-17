@@ -113,7 +113,7 @@ CONTAINS
       CALL wave_g2r(psi(:, ikb:ikb), grids, dffts, igk=igk_k(:, current_k))
       CALL fft_interpolate(dffts, grids, dfftp, gridd)
 
-      !... psi(r,t) -> psi(r) * exp(i alpha A(r))
+      !... psi(r,t) <- psi(r) * exp(i alpha A(r))
       DO iir = 1, dfftp%nnr
         phase = SUM(vec_pot(1:3)*posi_d(1:3, iir)*factor)
         gridd(iir) = gridd(iir)*DCMPLX(DCOS(phase), -DSIN(phase))
