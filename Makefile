@@ -8,7 +8,7 @@ default: all
 all:
 	@$(call color_echo, Building all...)
 	- ( $(MAKE) _all_sub )
-_all_sub:depend ipard.x pp
+_all_sub:depend ipard.x pp install
 depend:
 	@$(call color_echo, Generating dependencies...)
 	- (makedepf90 src/**/*.f90 -b='' -nosrc >build/depend.mk)
