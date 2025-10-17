@@ -36,9 +36,11 @@ CONTAINS
     USE i_ext, ONLY: i_ext_init
     USE i_window, ONLY: i_win_init
     USE e_motion, ONLY: e_motion_init
+    USE i_current, ONLY: i_current_setup
     CALL e_rho_init()
     CALL i_ext_init()
     CALL i_win_init()
     CALL e_motion_init()
+    CALL i_current_setup()
   END SUBROUTINE i_setup_ipard
 END SUBROUTINE i_setup

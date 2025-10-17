@@ -14,7 +14,7 @@ CONTAINS
     CALL mp_bcast(propagator, ionode_id, intra_image_comm)
   END SUBROUTINE i_propa_bcast
   ! ================================================== !
-  SUBROUTINE i_propa_iosys()
+  SUBROUTINE i_propa_checkin()
     USE io_global, ONLY: stdout
     SELECT CASE (propagator)
     CASE ('Crank-Nicolson', 'CN')
@@ -29,7 +29,7 @@ CONTAINS
     CASE DEFAULT
       CALL errore('i_iosys', 'Unsupported propagator: '//TRIM(propagator), 1)
     END SELECT
-  END SUBROUTINE i_propa_iosys
+  END SUBROUTINE i_propa_checkin
   ! ================================================== !
   SUBROUTINE i_propagation()
     IMPLICIT NONE

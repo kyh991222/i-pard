@@ -20,4 +20,6 @@ MODULE i_io_param
   CHARACTER(len=20)::file_pos = "pos.txt"
   !> io unit for window
   INTEGER, PARAMETER::iunwin = 204
+  !> io unit for current
+  INTEGER, PARAMETER::iuncurrent = 205
 END MODULE i_io_param

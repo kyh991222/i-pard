@@ -29,6 +29,7 @@ CONTAINS
     USE force_mod, ONLY: force_new => force
     USE i_var, ONLY: dt_ry, force_old => force
     USE e_motion, ONLY: lmotion, e_write_ekin
+    USE i_current, ONLY: i_write_current
     IMPLICIT NONE
     !
     CALL start_clock("i_init_run")
@@ -39,6 +40,7 @@ CONTAINS
       force_old = force_new
       CALL e_write_ekin()
     END IF
+    CALL i_write_current()
     CALL stop_clock("i_init_run")
   END SUBROUTINE i_init_run
 ! ================================================== !
@@ -69,6 +71,7 @@ CONTAINS
     USE io_global, ONLY: stdout
     USE i_io, ONLY: i_write_energy, i_write_wfc
     USE e_motion, ONLY: e_write_ekin
+    USE i_current, ONLY: i_write_current
     IMPLICIT NONE
     REAL(DP), EXTERNAL::get_clock
     CALL start_clock('i_iter_end')
@@ -76,6 +79,7 @@ CONTAINS
     CALL i_write_energy()
     CALL i_write_wfc()
     CALL e_write_ekin()
+    CALL i_write_current()
 
     WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'
     CALL stop_clock('i_iter_end')

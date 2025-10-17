@@ -11,6 +11,12 @@ MODULE i_const
   COMPLEX(DP), PARAMETER::zi = DCMPLX(0.0_DP, 1.0_DP)
 
   !
+  REAL(DP), PARAMETER::e = SQRT(2.0_DP)
+  REAL(DP), PARAMETER::m_inv = 2.0_DP
+  !< inverse mass of electron in Rydberg atomic unit
+  REAL(DP), PARAMETER::m_e = 1.0_DP/m_inv
+  !< mass of electron in Rydberg atomic unit
+  !
   REAL(DP), PARAMETER::SOL = 137.035999177_DP
   REAL(DP), PARAMETER::ALPHA = 1.0_DP/sol
   !< fine-structure constant

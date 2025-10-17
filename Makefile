@@ -31,5 +31,6 @@ install:
 	- ( cd $(TOPDIR)/bin; ln -fs ../ipard/bin/ipard.x . )
 clean:
 	@$(call color_echo, Cleaning up...)
-	- ( /bin/rm $(shell find -name "*.i90"))
 	@$(call build)
+	- ( /bin/rm $(shell find -name "src/*.i90"))
+	- ( /bin/rm $(shell find -name "src/*.mod"))
