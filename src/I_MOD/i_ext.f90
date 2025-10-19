@@ -114,7 +114,7 @@ CONTAINS
     npw = ngk(current_k)
     factor = alpha*alat/sqrt2
     DO ikb = 1, nkb
-      CALL wave_g2r(psi(:, ikb:ikb), grids, dffts, igk=igk_k(:, current_k))
+      CALL wave_g2r(psi(1:npw, ikb:ikb), grids, dffts, igk=igk_k(:, current_k))
       CALL fft_interpolate(dffts, grids, dfftp, gridd)
 
       !... psi(r,t) <- psi(r) * exp(i alpha A(r))
@@ -124,7 +124,7 @@ CONTAINS
       END DO
 
       CALL fft_interpolate(dfftp, gridd, dffts, grids)
-      CALL wave_r2g(grids, psi(:, ikb:ikb), dffts, igk=igk_k(:, current_k))
+      CALL wave_r2g(grids, psi(1:npw, ikb:ikb), dffts, igk=igk_k(:, current_k))
     END DO
   END SUBROUTINE i_gauge_ext
   ! ==================================================
