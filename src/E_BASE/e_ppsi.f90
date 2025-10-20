@@ -13,6 +13,27 @@ MODULE e_ppsi
 
   PRIVATE::e_ppsi_US !< deprecated (NCPP is not US)
 CONTAINS
+  SUBROUTINE e_ppsi_bcast()
+    USE mp, ONLY: mp_bcast
+    USE mp_images, ONLY: intra_image_comm
+    USE io_files, ONLY: ionode_id
+    CALL mp_bcast(lMomentum, ionode_id, intra_image_comm)
+    CALL mp_bcast(lNonlocal, ionode_id, intra_image_comm)
+  END SUBROUTINE e_ppsi_bcast
+  !
+  SUBROUTINE e_ppsi_init()
+    USE io_files, ONLY: stdout
+    CHARACTER(LEN=100)::msg
+    IF (.NOT. (lMomentum .OR. lNonlocal)) &
+      CALL errore('i_berry_init', &
+                  "At least one of lMomentum, lNonlocal, lUS must be .TRUE.", &
+                  1)
+    WRITE (msg, '(A)') 'momentum pi:'
+    IF (lMomentum) msg = TRIM(msg)//' p'
+    IF (lNonlocal) msg = TRIM(msg)//' V_NL'
+    WRITE (stdout, '(6X,A)') TRIM(msg)
+  END SUBROUTINE e_ppsi_init
+  ! ================================================== !
   SUBROUTINE e_compute_ppsi(psi_, p_psi, ipol)
     COMPLEX(DP), INTENT(IN)::psi_(npwx*npol, nbnd)
     COMPLEX(DP), INTENT(OUT)::p_psi(npwx*npol, nbnd)
