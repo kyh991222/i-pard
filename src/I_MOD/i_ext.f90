@@ -131,7 +131,7 @@ CONTAINS
     USE i_var, ONLY: idx_time, dt_ry
     REAL(DP), INTENT(IN)::shift
     REAL(DP)::cur_time_ry
-    cur_time_ry = (idx_time - 1 + shift)*dt_ry
+    cur_time_ry = (idx_time + shift)*dt_ry
     !
     SELECT CASE (field_type)
     CASE (1)

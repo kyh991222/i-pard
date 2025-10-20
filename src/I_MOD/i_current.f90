@@ -86,7 +86,7 @@ CONTAINS
         DO ipol = 1, dim
           jpol = apol(ipol)
           j_val(ipol) = j_val(ipol) &
-                        - e1/V_D*m_inv*wg(iks, ibnd) &
+                        - e1/V_D*m_inv*wg(ibnd, iks) &
                         *REAL(p_mat(ibnd, jpol), DP)
         END DO
       END DO
