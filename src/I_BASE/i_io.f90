@@ -42,9 +42,11 @@ CONTAINS
   !
   SUBROUTINE i_write_wfc()
     USE buffers, ONLY: save_buffer
-    USE io_files, ONLY: nwordwfc, iunwfc
+    USE io_files, ONLY: tmp_dir, prefix_ => prefix, &
+                        nwordwfc, iunwfc
     USE klist, ONLY: nks, ngk
     USE wvfct, ONLY: nbnd, npw, npwx, iks => current_k
+    USE wavefunctions, ONLY: evc
     USE wavefunctions, ONLY: q_evc => evc
     !
     USE lsda_mod, ONLY: isk, current_spin
@@ -52,18 +54,28 @@ CONTAINS
     USE i_const, ONLY: ZERO_DCMPLX
     USE i_var, ONLY: idx_time
     USE e_wvfct, ONLY: e_next_evc
+    CHARACTER(LEN=256)::prefix, step_char
     IF (MOD(idx_time, wfc_step) /= 0) RETURN
-    !
     CALL start_clock('i_write_wfc')
-    DO iks = 1, nks
-      npw = ngk(iks)
-      current_spin = isk(iks)
-      q_evc = ZERO_DCMPLX
-      q_evc(1:npw, 1:nbnd) = e_next_evc(1:npw, 1:nbnd, iks)
-      IF (noncolin) q_evc(npwx + 1:npw + npwx, 1:nbnd) = e_next_evc(npwx + 1:npw + npwx, 1:nbnd, iks)
-      CALL save_buffer(q_evc, nwordwfc, iunwfc, iks)
-    END DO
+    !
+    ! new dir
+    WRITE (step_char, '(I0)') idx_time
+    prefix = prefix_
+    prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
+    ! move evc
+    IF (nks == 1) THEN
+      evc = e_next_evc(:, :, 1)
+    ELSE
+      DO iks = 1, nks
+        npw = ngk(iks)
+        current_spin = isk(iks)
+        CALL save_buffer(e_next_evc(:, :, iks), nwordwfc, iunwfc, iks)
+      END DO
+    END IF
+    ! save wfc
     CALL punch("all")
+    prefix_ = prefix
+
     CALL i_io_save()
     CALL stop_clock('i_write_wfc')
   END SUBROUTINE i_write_wfc
