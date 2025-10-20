@@ -44,7 +44,7 @@ SUBROUTINE i_propagator_CN()
     IF (lsda) current_spin = isk(iks)
 
     CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
-    CALL i_g2kin(iks, vkb)
+    CALL i_g2kin(vkb, 0.0_DP)
 
     ! compute b (right-hand side) for linear system Ax=b
     DO ibnd = 1, nbnd

@@ -44,7 +44,7 @@ CONTAINS
     USE buffers, ONLY: save_buffer
     USE io_files, ONLY: nwordwfc, iunwfc
     USE klist, ONLY: nks, ngk
-    USE wvfct, ONLY: nbnd, npw, npwx, current_k
+    USE wvfct, ONLY: nbnd, npw, npwx, iks => current_k
     USE wavefunctions, ONLY: q_evc => evc
     !
     USE lsda_mod, ONLY: isk, current_spin
@@ -52,18 +52,16 @@ CONTAINS
     USE i_const, ONLY: ZERO_DCMPLX
     USE i_var, ONLY: idx_time
     USE e_wvfct, ONLY: e_next_evc
-    INTEGER::idx_ks
     IF (MOD(idx_time, wfc_step) /= 0) RETURN
     !
     CALL start_clock('i_write_wfc')
-    DO idx_ks = 1, nks
-      npw = ngk(idx_ks)
-      current_spin = isk(idx_ks)
-      current_k = idx_ks
+    DO iks = 1, nks
+      npw = ngk(iks)
+      current_spin = isk(iks)
       q_evc = ZERO_DCMPLX
-      q_evc(1:npw, 1:nbnd) = e_next_evc(1:npw, 1:nbnd, idx_ks)
-      IF (noncolin) q_evc(npwx + 1:npw + npwx, 1:nbnd) = e_next_evc(npwx + 1:npw + npwx, 1:nbnd, idx_ks)
-      CALL save_buffer(q_evc, nwordwfc, iunwfc, idx_ks)
+      q_evc(1:npw, 1:nbnd) = e_next_evc(1:npw, 1:nbnd, iks)
+      IF (noncolin) q_evc(npwx + 1:npw + npwx, 1:nbnd) = e_next_evc(npwx + 1:npw + npwx, 1:nbnd, iks)
+      CALL save_buffer(q_evc, nwordwfc, iunwfc, iks)
     END DO
     CALL punch("all")
     CALL i_io_save()

@@ -43,7 +43,7 @@ SUBROUTINE i_propagator_RK4()
       !
       !... Stage 1
 
-      CALL i_g2kin(iks, vkb, 0.0_DP)
+      CALL i_g2kin(vkb, 0.0_DP)
       CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)

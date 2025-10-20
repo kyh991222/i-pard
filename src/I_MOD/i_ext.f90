@@ -58,29 +58,28 @@ CONTAINS
   END SUBROUTINE i_ext_init
   ! ==================================================
   !> Ref) PW/src/g2_kin.f90
-  SUBROUTINE i_g2kin_ext(ik)
+  SUBROUTINE i_g2kin_ext()
     USE constants, ONLY: sqrt2
     USE cell_base, ONLY: tpiba2, tpiba
     USE gvecw, ONLY: ecfixed, qcutz, q2sigma
     USE klist, ONLY: xk, ngk, igk_k
     USE gvect, ONLY: g
-    USE wvfct, ONLY: g2kin
+    USE wvfct, ONLY: g2kin, iks => current_k
     USE i_const, ONLY: alpha
-    INTEGER, INTENT(IN)::ik
     INTEGER::ig, npw, i
     REAL(DP)::xk1, xk2, xk3
     !
-    npw = ngk(ik)
-    xk1 = xk(1, ik)
-    xk2 = xk(2, ik)
-    xk3 = xk(3, ik)
+    npw = ngk(iks)
+    xk1 = xk(1, iks)
+    xk2 = xk(2, iks)
+    xk3 = xk(3, iks)
     !
     !$acc parallel loop present(g2kin, g, igk_k)
     DO i = 1, npw
       ! IPARD CHANGED
-      g2kin(i) = ((xk1 + g(1, igk_k(i, ik)) + vec_pot(1)*alpha/sqrt2/tpiba)**2 + &
-                  (xk2 + g(2, igk_k(i, ik)) + vec_pot(2)*alpha/sqrt2/tpiba)**2 + &
-                  (xk3 + g(3, igk_k(i, ik)) + vec_pot(3)*alpha/sqrt2/tpiba)**2)*tpiba2
+      g2kin(i) = ((xk1 + g(1, igk_k(i, iks)) + vec_pot(1)*alpha/sqrt2/tpiba)**2 + &
+                  (xk2 + g(2, igk_k(i, iks)) + vec_pot(2)*alpha/sqrt2/tpiba)**2 + &
+                  (xk3 + g(3, igk_k(i, iks)) + vec_pot(3)*alpha/sqrt2/tpiba)**2)*tpiba2
     END DO
     !
     IF (qcutz > 0.D0) THEN
@@ -101,7 +100,7 @@ CONTAINS
     USE fft_base, ONLY: dffts, dfftp
     USE fft_wave, ONLY: wave_g2r, wave_r2g
     USE cell_base, ONLY: alat
-    USE wvfct, ONLY: npw, npwx, current_k
+    USE wvfct, ONLY: npw, npwx, iks => current_k
     USE klist, ONLY: igk_k, ngk
     USE uspp, ONLY: nkb
     USE i_const, ONLY: alpha
@@ -111,10 +110,9 @@ CONTAINS
     REAL(DP)::factor, phase
     COMPLEX(DP) :: grids(dffts%nnr), gridd(dfftp%nnr)
     !
-    npw = ngk(current_k)
     factor = alpha*alat/sqrt2
     DO ikb = 1, nkb
-      CALL wave_g2r(psi(1:npw, ikb:ikb), grids, dffts, igk=igk_k(:, current_k))
+      CALL wave_g2r(psi(1:npw, ikb:ikb), grids, dffts, igk=igk_k(:, iks))
       CALL fft_interpolate(dffts, grids, dfftp, gridd)
 
       !... psi(r,t) <- psi(r) * exp(i alpha A(r))
@@ -124,7 +122,7 @@ CONTAINS
       END DO
 
       CALL fft_interpolate(dfftp, gridd, dffts, grids)
-      CALL wave_r2g(grids, psi(1:npw, ikb:ikb), dffts, igk=igk_k(:, current_k))
+      CALL wave_r2g(grids, psi(1:npw, ikb:ikb), dffts, igk=igk_k(:, iks))
     END DO
   END SUBROUTINE i_gauge_ext
   ! ==================================================

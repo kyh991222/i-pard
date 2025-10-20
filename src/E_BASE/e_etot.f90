@@ -3,7 +3,8 @@ SUBROUTINE e_etot()
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: intra_bgrp_comm, inter_pool_comm
   USE control_flags, ONLY: gamma_only
-  USE wvfct, ONLY: npw, npwx, nbnd, current_k, eigen => et, wg
+  USE wvfct, ONLY: npw, npwx, nbnd, &
+                   iks => current_k, eigen => et, wg
   USE klist, ONLY: nks, ngk, igk_k, xk
   USE gvect, ONLY: g, gg, ngm, gcutm, gstart
   USE fft_base, ONLY: dfftp
@@ -35,35 +36,35 @@ SUBROUTINE e_etot()
   !
   CALL allocate_bec_type(nkb, nbnd, becp, intra_bgrp_comm)
   Energy = 0.0_DP
-  DO current_k = 1, nks
-    npw = ngk(current_k)
-    current_spin = isk(current_k)
+  DO iks = 1, nks
+    npw = ngk(iks)
+    current_spin = isk(iks)
 
     ! ... Kinetic energy
-    CALL init_us_2(npw, igk_k(1, current_k), xk(:, current_k), vkb)
-    CALL i_g2kin(current_k, vkb, 0.0_DP)
+    CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
+    CALL i_g2kin(vkb, 0.0_DP)
 
     ! ... eigenvalue energy
 
     DO ibnd = 1, nbnd
-      CALL e_hs_1psi(e_next_evc(:, ibnd, current_k), H_evc, S_evc)
+      CALL e_hs_1psi(e_next_evc(:, ibnd, iks), H_evc, S_evc)
       h_sum = 0.0_DP
       s_sum = 0.0_DP
       DO ipw = 1, npw
-        h_sum = h_sum + DBLE(CONJG(e_next_evc(ipw, ibnd, current_k))*H_evc(ipw))
+        h_sum = h_sum + DBLE(CONJG(e_next_evc(ipw, ibnd, iks))*H_evc(ipw))
         IF (okvan) THEN
-          s_sum = s_sum + DBLE(CONJG(e_next_evc(ipw, ibnd, current_k))*S_evc(ipw))
+          s_sum = s_sum + DBLE(CONJG(e_next_evc(ipw, ibnd, iks))*S_evc(ipw))
         END IF
 
         IF (noncolin) THEN
           h_sum = h_sum + &
                   DBLE( &
-                  CONJG(e_next_evc(npwx + ipw, ibnd, current_k)) &
+                  CONJG(e_next_evc(npwx + ipw, ibnd, iks)) &
                   *H_evc(npwx + ipw))
           IF (okvan) THEN
             s_sum = s_sum + &
                     DBLE( &
-                    CONJG(e_next_evc(npwx + ipw, ibnd, current_k)) &
+                    CONJG(e_next_evc(npwx + ipw, ibnd, iks)) &
                     *S_evc(npwx + ipw))
           END IF
         END IF
@@ -72,11 +73,11 @@ SUBROUTINE e_etot()
       CALL mp_sum(h_sum, intra_bgrp_comm)
       IF (okvan) THEN
         CALL mp_sum(s_sum, intra_bgrp_comm)
-        eigen(ibnd, current_k) = h_sum/s_sum
+        eigen(ibnd, iks) = h_sum/s_sum
       ELSE
-        eigen(ibnd, current_k) = h_sum
+        eigen(ibnd, iks) = h_sum
       END IF
-      Energy = Energy + eigen(ibnd, current_k)*wg(ibnd, current_k)
+      Energy = Energy + eigen(ibnd, iks)*wg(ibnd, iks)
     END DO
   END DO
   CALL mp_sum(Energy, inter_pool_comm)
