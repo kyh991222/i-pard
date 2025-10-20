@@ -36,14 +36,13 @@ SUBROUTINE i_propagator_RK4()
     IF (lsda) current_spin = isk(iks)
 
     CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
+    CALL i_g2kin(vkb, 0.0_DP)
 
     DO ibnd = 1, nbnd
       ! fixed wavefunction
       IF (window(ibnd, iks)) CYCLE
       !
       !... Stage 1
-
-      CALL i_g2kin(vkb, 0.0_DP)
       CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)

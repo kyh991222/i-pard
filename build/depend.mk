@@ -1,4 +1,4 @@
-e_commputator_Hx_psi.o : 
+e_commputator_Hx_psi.o : i_ext.o i_const.o 
 e_etot.o : i_var.o i_io_param.o e_wvfct.o i_const.o 
 e_force_hub.o : e_wvfct.o 
 e_forces.o : i_ext.o 

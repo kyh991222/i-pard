@@ -125,9 +125,11 @@ CONTAINS
     USE uspp, ONLY: vkb
     USE uspp_init, ONLY: init_us_2
     USE becmod, ONLY: allocate_bec_type
+    USE i_ext, ONLY: i_gauge_ext
     CALL allocate_bec_type(nkb, nbnd, becp1)
     CALL allocate_bec_type(nkb, nbnd, becp2)
     CALL init_us_2(npw, igk_k(1, iks), xk(1, iks), vkb)
+    CALL i_gauge_ext(vkb)
   END SUBROUTINE e_ppsi_becp_init
   !
   SUBROUTINE e_ppsi_becp_fin()
