@@ -60,15 +60,16 @@ CONTAINS
   SUBROUTINE i_write_current()
     USE mp, ONLY: mp_sum
     USE mp_pools, ONLY: inter_pool_comm
-    USE wvfct, ONLY: nbnd, wg
-    USE klist, ONLY: nks
+    USE wvfct, ONLY: nbnd, wg, npw, iks => current_k
+    USE klist, ONLY: nks, ngk
+    USE lsda_mod, ONLY: isk, current_spin
     USE i_const, ONLY: m_inv, e1
     USE i_io_param, ONLY: iuncurrent
     USE i_var, ONLY: curtime
     USE e_wvfct, ONLY: e_curr_evc
     USE e_ppsi, ONLY: e_pmat_diag, e_ppsi_NL
     USE i_ext, ONLY: i_calc_ext
-    INTEGER::iks, ibnd, ipol, jpol
+    INTEGER::ibnd, ipol, jpol
     COMPLEX(DP)::p_mat(nbnd, 3)
     REAL(DP)::j_val(dim)
     !
@@ -77,6 +78,8 @@ CONTAINS
     CALL i_calc_ext(0.0_DP)
     j_val = 0.0_DP
     DO iks = 1, nks
+      npw = ngk(iks)
+      current_spin = isk(iks)
       CALL e_pmat_diag(e_curr_evc(:, :, iks), p_mat)
       !> J = -e/V/m * sum_nk w_nk * p_nk
       DO ibnd = 1, nbnd
