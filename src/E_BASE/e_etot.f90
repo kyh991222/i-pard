@@ -21,21 +21,19 @@ SUBROUTINE e_etot()
   USE scf, ONLY: v, rho
   USE vlocal, ONLY: strf
   USE extfield, ONLY: etotefield
-  USE ener, ONLY: etot, ewld, etxc, ehart, epaw
+  USE ener, ONLY: etot, eband, deband, ehart, etxc, ewld, demet, epaw
   USE i_const, ONLY: ZERO_DCMPLX
   USE e_wvfct, ONLY: e_charge, e_next_evc
   IMPLICIT NONE
   REAL(DP), EXTERNAL::ewald
   INTEGER::ibnd, ipw
-  REAL(DP)::Energy !< Energy of the electrons
-  REAL(DP)::epot   !< Potential energy of the electrons
   REAL(DP)::h_sum
   REAL(DP)::s_sum
   COMPLEX(DP)::H_evc(npwx*npol)
   COMPLEX(DP)::S_evc(npwx*npol)
   !
   CALL allocate_bec_type(nkb, nbnd, becp, intra_bgrp_comm)
-  Energy = 0.0_DP
+  eband = 0.0_DP
   DO iks = 1, nks
     npw = ngk(iks)
     current_spin = isk(iks)
@@ -77,35 +75,51 @@ SUBROUTINE e_etot()
       ELSE
         eigen(ibnd, iks) = h_sum
       END IF
-      Energy = Energy + eigen(ibnd, iks)*wg(ibnd, iks)
+      eband = eband + eigen(ibnd, iks)*wg(ibnd, iks)
     END DO
   END DO
-  CALL mp_sum(Energy, inter_pool_comm)
-
-  ! ... E_pot = int {V*rho}d^3r
-  IF (.NOT. lsda) THEN
-    epot = SUM(v%of_r(:, :)*rho%of_r(:, :))
-  ELSE
-    epot = SUM(v%of_r(:, 1)*(rho%of_r(:, 1) + rho%of_r(:, 2)) &
-               + v%of_r(:, 2)*(rho%of_r(:, 1) - rho%of_r(:, 2)))*0.5
-  END IF
-  epot = epot*omega/(dfftp%nr1*dfftp%nr2*dfftp%nr3)
-  CALL mp_sum(epot, intra_bgrp_comm)
+  CALL mp_sum(eband, inter_pool_comm)
+  deband = delta_e()
 
   ! ... ewald energy
   ewld = ewald(alat, nat, nsp, ityp, zv, at, bg, tau, &
                omega, g, gg, ngm, gcutm, gstart, gamma_only, strf)
 
   ! ... total energy
-  Energy = Energy - epot
-  IF (okpaw) Energy = Energy - SUM(ddd_paw(:, :, :)*rho%bec(:, :, :))
-  etot = Energy + ewld + etxc + ehart + etotefield
+  etot = eband + etxc + ewld + ehart + deband + etotefield
   IF (okpaw) etot = etot + epaw
   !
   CALL e_write_ener_info()
   CALL deallocate_bec_type(becp)
   RETURN
 CONTAINS
+  !> Ref. PW/src/electrons.f90
+  FUNCTION delta_e()
+    ! This function computes delta_e, where:
+    !
+    ! ... delta_e =  - \int rho%of_r(r)  v%of_r(r)
+    !                - \sum becsum       D1_Hxc     [for PAW]
+    USE noncollin_module, ONLY: nspin_mag
+    INTEGER::ir
+    REAL(DP)::delta_e
+    delta_e = 0.0_DP
+    !
+    IF (lsda) THEN
+      DO ir = 1, dfftp%nnr
+        delta_e = delta_e - (rho%of_r(ir, 1) + rho%of_r(ir, 2))*v%of_r(ir, 1) &  ! up
+                  - (rho%of_r(ir, 1) - rho%of_r(ir, 2))*v%of_r(ir, 2)    ! dw
+      END DO
+      delta_e = 0.5_DP*delta_e
+    ELSE
+      delta_e = -SUM(rho%of_r(:, 1:nspin_mag)*v%of_r(:, 1:nspin_mag))
+    END IF
+    delta_e = omega*delta_e/(dfftp%nr1*dfftp%nr2*dfftp%nr3)
+    CALL mp_sum(delta_e, intra_bgrp_comm)
+    !
+    !
+    IF (okpaw) delta_e = delta_e - SUM(ddd_paw(:, :, :)*rho%bec(:, :, :))
+    RETURN
+  END FUNCTION
   SUBROUTINE e_write_ener_info()
     USE constants, ONLY: RYtoEV
     USE io_files, ONLY: ionode, stdout
@@ -122,7 +136,7 @@ CONTAINS
     WRITE (stdout, 211) "Total energy", etot, "Ry"
 2592 FORMAT(F14.6, 9999(1X, F18.10))
     WRITE (iunetot, 2592) curtime, etot*RYtoEV, ehart*RYtoEV, etxc*RYtoEV, &
-      ewld*RYtoEV, Energy*RYtoEV, eth*RYtoEV, epaw*RYtoEV
+      ewld*RYtoEV, (eband + deband)*RYtoEV, eth*RYtoEV, epaw*RYtoEV
     ! WRITE (iuneigen, 2592) curtime, eigen*RYtoEV
   END SUBROUTINE e_write_ener_info
 END SUBROUTINE e_etot
