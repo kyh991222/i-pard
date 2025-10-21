@@ -37,13 +37,14 @@ CONTAINS
   END SUBROUTINE
   ! ==================================================
   SUBROUTINE i_ext_init()
-    USE io_files, ONLY: stdout
+    USE constants, ONLY: BOHR_RADIUS_ANGS
+    USE io_files, ONLY: stdout, ionode
     USE i_const, ONLY: E_ry2si
+    USE i_var, ONLY: idx_time, nmax
+    USE i_io_param, ONLY: iunEfield
     lext = .TRUE.
     WRITE (stdout, "(5X,A,I)") 'Field type:', field_type
     WRITE (stdout, "(5X,A,3F)") 'E_amp(V/Angstrom):', E_amp
-    ! V/Angstrom to atomic unit
-    E_amp = E_amp/E_ry2si
     !
     SELECT CASE (field_type)
     CASE (0)
@@ -55,6 +56,23 @@ CONTAINS
     CASE default
       CALL errore('i_ext_init', 'Unknown field_type', 1)
     END SELECT
+    !
+    IF (ionode .AND. (field_type /= 0)) THEN
+      OPEN (unit=iunEfield, file='Efield.dat')
+      WRITE (iunEfield, '(A)') '# Time_step   E_x,y,z(V/Angstrom), A_x,y,z(V)'
+      DO idx_time = 1, nmax
+        CALL i_calc_ext(0.0_DP)
+        WRITE (iunEfield, '(I8,3F20.10)') idx_time, E_current, &
+          vec_pot*BOHR_RADIUS_ANGS !< c*t from ry to angstrom
+      END DO
+      idx_time = 0
+      E_current = 0.0_DP
+      vec_pot = 0.0_DP
+      CLOSE (iunEfield)
+    END IF
+
+    ! V/Angstrom to atomic unit
+    E_amp = E_amp/E_ry2si
   END SUBROUTINE i_ext_init
   ! ==================================================
   !> Ref) PW/src/g2_kin.f90

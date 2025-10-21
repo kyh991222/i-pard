@@ -22,4 +22,5 @@ MODULE i_io_param
   INTEGER, PARAMETER::iunwin = 204
   !> io unit for current
   INTEGER, PARAMETER::iuncurrent = 205
+  INTEGER, PARAMETER::iunEfield = 206
 END MODULE i_io_param
