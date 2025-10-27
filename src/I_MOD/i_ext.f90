@@ -62,7 +62,7 @@ CONTAINS
       WRITE (iunEfield, '(A)') '# Time_step   E_x,y,z(V/Angstrom), A_x,y,z(V)'
       DO idx_time = 1, nmax
         CALL i_calc_ext(0.0_DP)
-        WRITE (iunEfield, '(I8,3F20.10)') idx_time, E_current, &
+        WRITE (iunEfield, '(I8,6F20.10)') idx_time, E_current, &
           vec_pot*BOHR_RADIUS_ANGS !< c*t from ry to angstrom
       END DO
       idx_time = 0
