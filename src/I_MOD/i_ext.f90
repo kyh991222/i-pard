@@ -77,27 +77,27 @@ CONTAINS
   ! ==================================================
   !> Ref) PW/src/g2_kin.f90
   SUBROUTINE i_g2kin_ext()
-    USE constants, ONLY: sqrt2
     USE cell_base, ONLY: tpiba2, tpiba
     USE gvecw, ONLY: ecfixed, qcutz, q2sigma
     USE klist, ONLY: xk, ngk, igk_k
     USE gvect, ONLY: g
     USE wvfct, ONLY: g2kin, iks => current_k
-    USE i_const, ONLY: alpha
+    USE i_const, ONLY: C_RY, e1
     INTEGER::ig, npw, i
-    REAL(DP)::xk1, xk2, xk3
+    REAL(DP)::xk1, xk2, xk3, A_factor
     !
     npw = ngk(iks)
     xk1 = xk(1, iks)
     xk2 = xk(2, iks)
     xk3 = xk(3, iks)
+    A_factor = e1/C_RY/tpiba
     !
     !$acc parallel loop present(g2kin, g, igk_k)
     DO i = 1, npw
       ! IPARD CHANGED
-      g2kin(i) = ((xk1 + g(1, igk_k(i, iks)) + vec_pot(1)*alpha/sqrt2/tpiba)**2 + &
-                  (xk2 + g(2, igk_k(i, iks)) + vec_pot(2)*alpha/sqrt2/tpiba)**2 + &
-                  (xk3 + g(3, igk_k(i, iks)) + vec_pot(3)*alpha/sqrt2/tpiba)**2)*tpiba2
+      g2kin(i) = ((xk1 + g(1, igk_k(i, iks)) + vec_pot(1)*A_factor)**2 + &
+                  (xk2 + g(2, igk_k(i, iks)) + vec_pot(2)*A_factor)**2 + &
+                  (xk3 + g(3, igk_k(i, iks)) + vec_pot(3)*A_factor)**2)*tpiba2
     END DO
     !
     IF (qcutz > 0.D0) THEN
@@ -113,7 +113,6 @@ CONTAINS
   END SUBROUTINE i_g2kin_ext
   ! ==================================================
   SUBROUTINE i_gauge_ext(psi)
-    USE constants, ONLY: sqrt2
     USE fft_interfaces, ONLY: fft_interpolate
     USE fft_base, ONLY: dffts, dfftp
     USE fft_wave, ONLY: wave_g2r, wave_r2g
@@ -121,21 +120,21 @@ CONTAINS
     USE wvfct, ONLY: npw, npwx, iks => current_k
     USE klist, ONLY: igk_k, ngk
     USE uspp, ONLY: nkb
-    USE i_const, ONLY: alpha
+    USE i_const, ONLY: C_RY, e1
     USE e_wvfct, ONLY: posi_d
     COMPLEX(DP), INTENT(INOUT) :: psi(npwx, nkb)
     INTEGER::ikb, iir
-    REAL(DP)::factor, phase
+    REAL(DP)::A_factor, phase
     COMPLEX(DP) :: grids(dffts%nnr), gridd(dfftp%nnr)
     !
-    factor = alpha*alat/sqrt2
+    A_factor = e1/C_RY
     DO ikb = 1, nkb
       CALL wave_g2r(psi(1:npw, ikb:ikb), grids, dffts, igk=igk_k(:, iks))
       CALL fft_interpolate(dffts, grids, dfftp, gridd)
 
       !... psi(r,t) <- psi(r) * exp(i alpha A(r))
       DO iir = 1, dfftp%nnr
-        phase = SUM(vec_pot(1:3)*posi_d(1:3, iir)*factor)
+        phase = SUM(A_factor*vec_pot(1:3)*posi_d(1:3, iir)*alat)
         gridd(iir) = gridd(iir)*DCMPLX(DCOS(phase), -DSIN(phase))
       END DO
 
@@ -145,7 +144,7 @@ CONTAINS
   END SUBROUTINE i_gauge_ext
   ! ==================================================
   SUBROUTINE i_calc_ext(shift)
-    USE i_const, ONLY: SOL
+    USE i_const, ONLY: C_RY
     USE i_var, ONLY: idx_time, dt_ry
     REAL(DP), INTENT(IN)::shift
     REAL(DP)::cur_time_ry
@@ -158,7 +157,7 @@ CONTAINS
       E_current = 0
     CASE (2)
       ! A(r,t) = A*t
-      vec_pot = -(E_amp*SOL*2.0_DP)*cur_time_ry
+      vec_pot = -(E_amp*C_RY)*cur_time_ry
       E_current = E_amp
     END SELECT
   END SUBROUTINE i_calc_ext

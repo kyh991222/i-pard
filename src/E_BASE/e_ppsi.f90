@@ -95,17 +95,16 @@ CONTAINS
     USE gvect, ONLY: g
     USE cell_base, ONLY: tpiba
     USE noncollin_module, ONLY: noncolin
-    USE constants, ONLY: sqrt2
-    USE i_const, ONLY: alpha
+    USE i_const, ONLY: C_RY, e1
     USE i_ext, ONLY: vec_pot
     COMPLEX(DP), INTENT(IN)::psi_(npwx*npol, nbnd)
     COMPLEX(DP), INTENT(INOUT)::p_psi(npwx*npol, nbnd)
     INTEGER, INTENT(IN)::ipol
-    REAL(DP)::A_fact, kA_val
+    REAL(DP)::A_factor, kA_val
     INTEGER:: ibnd, ipw
 
-    A_fact = alpha/sqrt2/tpiba
-    kA_val = xk(ipol, iks) + vec_pot(ipol)*A_fact
+    A_factor = e1/C_RY/tpiba
+    kA_val = xk(ipol, iks) + vec_pot(ipol)*A_factor
 
     DO ibnd = 1, nbnd
       DO ipw = 1, npw

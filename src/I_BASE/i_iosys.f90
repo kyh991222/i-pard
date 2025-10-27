@@ -56,11 +56,11 @@ CONTAINS
   SUBROUTINE i_iosys_ipard()
     USE kinds, ONLY: DP
     USE input_parameters, ONLY: nstep, dt_in => dt
-    USE i_const, ONLY: FS2RY
+    USE i_const, ONLY: FS_RY
     USE i_var, ONLY: dt, dt_ry, nmax
     !
     dt = dt_in
-    dt_ry = dt*FS2RY
+    dt_ry = dt*FS_RY
     nmax = nstep
   END SUBROUTINE i_iosys_ipard
 

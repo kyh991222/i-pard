@@ -4,7 +4,8 @@
 !@ date 2025-05-20
 MODULE i_const
   USE kinds, ONLY: DP
-  USE constants, ONLY: ELECTRON_SI, RYDBERG_SI, BOHR_RADIUS_ANGS
+  USE constants, ONLY: H_PLANCK_SI, tpi, RYDBERG_SI, C_SI, &
+                       BOHR_RADIUS_ANGS, ELECTRON_SI
   IMPLICIT NONE
   ! ... constants
   COMPLEX(DP), PARAMETER::ZERO_DCMPLX = DCMPLX(0.0_DP, 0.0_DP)
@@ -18,16 +19,15 @@ MODULE i_const
   REAL(DP), PARAMETER::m_e = 1.0_DP/m_inv
   !< mass of electron in Rydberg atomic unit
   !
-  REAL(DP), PARAMETER::SOL = 137.035999177_DP
-  !< c/2 (in Ryd. unit)
-  REAL(DP), PARAMETER::ALPHA = 1.0_DP/SOL
-  !< fine-structure constant
-  !< alpha = e^2/(hbar*c) = 1/137.035 999 177(21) （codata 2022）
-
   ! ... time
-  REAL(DP), PARAMETER::RY2FS = 4.837768653E-2_DP
-  REAL(DP), PARAMETER::FS2RY = 1.0_DP/RY2FS
+  REAL(DP), PARAMETER::RY_SEC = H_PLANCK_SI/tpi/RYDBERG_SI
+  REAL(DP), PARAMETER::RY_FS = RY_SEC*1.0E+15_DP
+  REAL(DP), PARAMETER::FS_RY = 1.0_DP/RY_FS
 
+  ! speed of light
+  REAL(DP), PARAMETER::C_RY = C_SI/BOHR_RADIUS_ANGS*RY_SEC
+
+  ! E-field
   REAL(DP)::E_ry2si = RYDBERG_SI & ! energy
              /(ELECTRON_SI/e1) & ! charge
              /BOHR_RADIUS_ANGS ! length

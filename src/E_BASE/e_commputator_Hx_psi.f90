@@ -41,8 +41,7 @@ SUBROUTINE e_commutator_Hx_psi(ik, nbnd_calc, vpol, becp1, becp2, dpsi, evc)
   USE control_flags, ONLY: gamma_only
   USE ldaU, ONLY: lda_plus_u
 
-  USE constants, ONLY: sqrt2
-  USE i_const, ONLY: ALPHA
+  USE i_const, ONLY: C_RY, e1
   USE i_ext, ONLY: vec_pot, i_gauge_ext
   IMPLICIT NONE
   COMPLEX(DP), INTENT(IN)::evc(npwx*npol, nbnd_calc)
@@ -73,7 +72,7 @@ SUBROUTINE e_commutator_Hx_psi(ik, nbnd_calc, vpol, becp1, becp2, dpsi, evc)
   ALLOCATE (gk_vpol(npw), g2k(npw))
   DO ig = 1, npw
     gk_ig(1:3) = (xk(1:3, ik) + g(1:3, igk_k(ig, ik)))*tpiba &
-                 + vec_pot(1:3)*alpha/sqrt2
+                 + vec_pot(1:3)*e1/C_RY
     g2k(ig) = SUM(gk_ig**2)
     !
     ! Take the component along the vpol vector

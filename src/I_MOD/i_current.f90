@@ -1,6 +1,6 @@
 MODULE i_current
   USE constants, ONLY: DP, ELECTRON_SI
-  USE i_const, ONLY: RY2FS, e1
+  USE i_const, ONLY: RY_SEC, e1
   IMPLICIT NONE
   LOGICAL::lcurrent = .FALSE.
   INTEGER::dim = 3
@@ -12,7 +12,7 @@ MODULE i_current
   !> a.u. to microAmpere
   REAL(DP)::conv_factor = &
              1.0E+6_DP*(ELECTRON_SI/e1) &
-             /(RY2FS*1.0E-15_DP)
+             /(RY_SEC)
 CONTAINS
   SUBROUTINE i_current_bcast()
     USE mp, ONLY: mp_bcast
