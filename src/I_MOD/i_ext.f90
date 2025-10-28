@@ -9,9 +9,6 @@ MODULE i_ext
   LOGICAL::lext
   INTEGER::field_type = 0
   !< Field type
-  !  1: A(r,t) = A(r)
-  !  2: A(r,t) = A*t = -c(E_0)t
-  !
   ! E = -(1/c)(∂A/∂t)
   REAL(DP)::E_amp(3) = 0  !< electric field amplitude
   REAL(DP)::E_current(3)  !< electric field current at current time step
@@ -40,7 +37,7 @@ CONTAINS
     USE constants, ONLY: BOHR_RADIUS_ANGS
     USE io_files, ONLY: stdout, ionode
     USE i_const, ONLY: E_ry2si
-    USE i_var, ONLY: idx_time, nmax
+    USE i_var, ONLY: idx_time, nmax, dt
     USE i_io_param, ONLY: iunEfield
     lext = .TRUE.
     WRITE (stdout, "(5X,A,I)") 'Field type:', field_type
@@ -59,10 +56,10 @@ CONTAINS
     !
     IF (ionode .AND. (field_type /= 0)) THEN
       OPEN (unit=iunEfield, file='Efield.dat')
-      WRITE (iunEfield, '(A)') '# Time_step   E_x,y,z(V/Angstrom), A_x,y,z(V)'
+      WRITE (iunEfield, '(A)') '# Time(fs)   E_x,y,z(V/Angstrom), A_x,y,z(V)'
       DO idx_time = 1, nmax
         CALL i_calc_ext(0.0_DP)
-        WRITE (iunEfield, '(I8,6F20.10)') idx_time, E_current, &
+        WRITE (iunEfield, '(F10.4,6F15.6)') idx_time*dt, E_current, &
           vec_pot*BOHR_RADIUS_ANGS !< c*t from ry to angstrom
       END DO
       idx_time = 0
@@ -152,12 +149,14 @@ CONTAINS
     !
     SELECT CASE (field_type)
     CASE (1)
-      ! A(r,t) = A
-      vec_pot = E_amp
+      ! A(t) = A_0 = -c(E_0)
+      ! E(t) = 0
+      vec_pot = -C_RY*E_amp
       E_current = 0
     CASE (2)
-      ! A(r,t) = A*t
-      vec_pot = -(E_amp*C_RY)*cur_time_ry
+      ! A(t) = A*t = -c(E_0)*t
+      ! E(t) = E_0
+      vec_pot = -C_RY*E_amp*cur_time_ry
       E_current = E_amp
     END SELECT
   END SUBROUTINE i_calc_ext

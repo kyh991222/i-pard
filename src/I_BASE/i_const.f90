@@ -5,7 +5,8 @@
 MODULE i_const
   USE kinds, ONLY: DP
   USE constants, ONLY: H_PLANCK_SI, tpi, RYDBERG_SI, C_SI, &
-                       BOHR_RADIUS_ANGS, ELECTRON_SI
+                       BOHR_RADIUS_SI, BOHR_RADIUS_ANGS, &
+                       ELECTRON_SI
   IMPLICIT NONE
   ! ... constants
   COMPLEX(DP), PARAMETER::ZERO_DCMPLX = DCMPLX(0.0_DP, 0.0_DP)
@@ -25,7 +26,7 @@ MODULE i_const
   REAL(DP), PARAMETER::FS_RY = 1.0_DP/RY_FS
 
   ! speed of light
-  REAL(DP), PARAMETER::C_RY = C_SI/BOHR_RADIUS_ANGS*RY_SEC
+  REAL(DP), PARAMETER::C_RY = C_SI/BOHR_RADIUS_SI*RY_SEC
 
   ! E-field
   REAL(DP)::E_ry2si = RYDBERG_SI & ! energy
