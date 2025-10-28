@@ -64,8 +64,8 @@ CONTAINS
     USE klist, ONLY: nks, ngk
     USE lsda_mod, ONLY: isk, current_spin
     USE i_const, ONLY: m_inv, e1
-    USE i_io_param, ONLY: iuncurrent
-    USE i_var, ONLY: curtime
+    USE i_io_param, ONLY: iuncurrent, energy_step
+    USE i_var, ONLY: curtime, idx_time
     USE e_wvfct, ONLY: e_curr_evc
     USE e_ppsi, ONLY: e_pmat_diag, e_ppsi_NL
     USE i_ext, ONLY: i_calc_ext
@@ -74,6 +74,7 @@ CONTAINS
     REAL(DP)::j_val(dim)
     !
     IF (.NOT. lcurrent) RETURN
+    IF (MOD(idx_time, energy_step) /= 0) RETURN
     !
     CALL i_calc_ext(0.0_DP)
     j_val = 0.0_DP
