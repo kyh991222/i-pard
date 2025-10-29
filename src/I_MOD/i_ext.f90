@@ -57,7 +57,7 @@ CONTAINS
     IF (ionode .AND. (field_type /= 0)) THEN
       OPEN (unit=iunEfield, file='Efield.dat')
       WRITE (iunEfield, '(A)') '# Time(fs)   E_x,y,z(V/Angstrom), A_x,y,z(V)'
-      DO idx_time = 1, nmax
+      DO idx_time = 0, nmax
         CALL i_calc_ext(0.0_DP)
         WRITE (iunEfield, '(F10.4,6F15.6)') idx_time*dt, E_current, &
           vec_pot*BOHR_RADIUS_ANGS !< c*t from ry to angstrom

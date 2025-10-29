@@ -49,7 +49,7 @@ CONTAINS
     USE i_var, ONLY: dt, idx_time, curtime
     USE e_wvfct, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
                        e_curr_vrs, e_next_vrs
-    USE e_motion, ONLY: lmotion, e_calc_force, e_move_ions
+    USE e_motion, ONLY: lmotion, e_move_ions
     IMPLICIT NONE
     CALL start_clock("i_iter_start")
     WRITE (stdout, *) '=================================================='
@@ -59,7 +59,6 @@ CONTAINS
     e_curr_evc = e_next_evc
     e_curr_vrs = e_next_vrs
     IF (lmotion) THEN
-      CALL e_calc_force()
       CALL e_move_ions()
       CALL e_update_rho()
     END IF
@@ -70,7 +69,7 @@ CONTAINS
     USE constants, ONLY: DP
     USE io_global, ONLY: stdout
     USE i_io, ONLY: i_write_energy, i_write_wfc
-    USE e_motion, ONLY: e_write_ekin
+    USE e_motion, ONLY: lmotion, e_calc_force, e_write_ekin
     USE i_current, ONLY: i_write_current
     IMPLICIT NONE
     REAL(DP), EXTERNAL::get_clock
@@ -78,7 +77,10 @@ CONTAINS
 
     CALL i_write_energy()
     CALL i_write_wfc()
-    CALL e_write_ekin()
+    IF (lmotion) THEN
+      CALL e_calc_force()
+      CALL e_write_ekin()
+    END IF
     CALL i_write_current()
 
     WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'

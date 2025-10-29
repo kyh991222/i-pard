@@ -1,4 +1,6 @@
 SUBROUTINE i_g2kin(vkb, shift)
+  ! shift = -1.0_DP for current time
+  ! shift =  0.0_DP for next time
   USE kinds, ONLY: DP
   USE wvfct, ONLY: npwx, iks => current_k
   USE uspp, ONLY: nkb
