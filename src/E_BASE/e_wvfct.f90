@@ -150,4 +150,21 @@ CONTAINS
     e_old_rho%of_r = e_new_rho%of_r
     e_old_rho%of_g = e_new_rho%of_g
   END SUBROUTINE e_rho_init
+  SUBROUTINE e_read_wfc()
+    USE io_files, ONLY: restart_dir, prefix_ => prefix
+    USE pw_restart_new, ONLY: read_collected_wfc
+    USE klist, ONLY: nks
+    USE i_var, ONLY: idx_time
+    INTEGER::iks
+    CHARACTER(LEN=256)::prefix, step_char, dirname
+
+    WRITE (step_char, '(I0)') idx_time
+    prefix = prefix_
+    prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
+    dirname = restart_dir()
+    prefix_ = prefix
+    DO iks = 1, nks
+      CALL read_collected_wfc(dirname, iks, e_next_evc(:, :, iks))
+    END DO
+  END SUBROUTINE e_read_wfc
 END MODULE e_wvfct

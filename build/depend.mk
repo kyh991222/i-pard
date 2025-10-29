@@ -7,7 +7,7 @@ e_hs_1psi.o :
 e_ppsi.o : i_ext.o i_const.o 
 e_update_rho.o : e_wvfct.o 
 e_v_of_rho.o : 
-e_wvfct.o : 
+e_wvfct.o : i_var.o 
 e_motion.o : i_io_param.o i_cards.o i_var.o 
 i_cards.o : i_utils.o 
 i_const.o : 
@@ -26,8 +26,8 @@ i_current.o : i_ext.o e_ppsi.o e_wvfct.o i_var.o i_io_param.o i_const.o
 i_ext.o : e_wvfct.o i_io_param.o i_var.o i_const.o 
 i_g2kin.o : i_ext.o 
 i_window.o : i_io_param.o 
-ipard.o : e_wvfct.o i_current.o e_motion.o i_io.o i_propa.o i_var.o 
-i_propa.o : 
+ipard.o : i_current.o e_motion.o i_io.o i_propa.o e_wvfct.o i_io_param.o i_var.o 
+i_propa.o : e_motion.o i_io_param.o 
 i_propagator_CN.o : i_solver.o i_window.o e_wvfct.o i_var.o i_const.o 
 i_propagator_imCN.o : i_solver.o i_window.o i_propa.o e_wvfct.o i_var.o i_const.o 
 i_propagator_RK4.o : i_solver.o i_window.o e_wvfct.o i_var.o i_const.o 

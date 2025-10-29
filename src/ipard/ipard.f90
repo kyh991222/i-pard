@@ -4,8 +4,11 @@
 !> @date 2025-05-28
 PROGRAM ipard
   USE kinds, ONLY: DP
+  USE io_files, ONLY: stdout
   USE i_var, ONLY: nmax, idx_time, curtime
-  USE i_propa, ONLY: i_propagation
+  USE i_io_param, ONLY: energy_step
+  USE e_wvfct, ONLY: e_read_wfc
+  USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
   !
   CALL i_environment("ipard", "Younghun Kim & Jeongwoo Kim")
@@ -15,11 +18,21 @@ PROGRAM ipard
   curtime = 0.0_DP
   CALL i_init_run()
   !
-  iter_time: DO idx_time = 1, nmax
-    CALL i_iter_start()
-    CALL i_propagation()
-    CALL i_iter_end()
-  END DO iter_time
+  IF (propagator_id >= 0) THEN
+    iter_time: DO idx_time = 1, nmax
+      CALL i_iter_start()
+      CALL i_iter_setup()
+      CALL i_propagation()
+      CALL i_iter_end()
+    END DO iter_time
+  ELSE
+    DO idx_time = energy_step, nmax, energy_step
+      CALL i_iter_start()
+      CALL e_read_wfc()
+      CALL e_update_rho()
+      CALL i_iter_end()
+    END DO
+  END IF
   !
   CALL i_finalize("ipard")
   !
@@ -47,14 +60,17 @@ CONTAINS
   SUBROUTINE i_iter_start()
     USE io_files, ONLY: stdout
     USE i_var, ONLY: dt, idx_time, curtime
-    USE e_wvfct, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
-                       e_curr_vrs, e_next_vrs
-    USE e_motion, ONLY: lmotion, e_move_ions
     IMPLICIT NONE
-    CALL start_clock("i_iter_start")
     WRITE (stdout, *) '=================================================='
     WRITE (stdout, '(5X, "Time step   :",I8)') idx_time
     curtime = dt*idx_time
+  END SUBROUTINE i_iter_start
+  !
+  SUBROUTINE i_iter_setup()
+    USE e_wvfct, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
+                       e_curr_vrs, e_next_vrs
+    USE e_motion, ONLY: lmotion, e_move_ions
+    CALL start_clock("i_iter_setup")
     e_prev_evc = e_curr_evc
     e_curr_evc = e_next_evc
     e_curr_vrs = e_next_vrs
@@ -62,8 +78,8 @@ CONTAINS
       CALL e_move_ions()
       CALL e_update_rho()
     END IF
-    CALL stop_clock("i_iter_start")
-  END SUBROUTINE i_iter_start
+    CALL stop_clock("i_iter_setup")
+  END SUBROUTINE i_iter_setup
 ! ================================================== !
   SUBROUTINE i_iter_end()
     USE constants, ONLY: DP
