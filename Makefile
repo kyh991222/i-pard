@@ -33,5 +33,5 @@ clean:
 	@$(call color_echo, Cleaning up...)
 	- ( cd debug && make clean )
 	@$(call build)
-	- ( /bin/rm -f $(shell find -name "src/*.i90"))
-	- ( /bin/rm -f $(shell find -name "src/*.mod"))
+	- ( /bin/rm -f $(shell find "src" -name "*.i90"))
+	- ( /bin/rm -f $(shell find "src" -name "*.mod"))
