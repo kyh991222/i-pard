@@ -3,15 +3,6 @@
     {
       "path": ".",
     },
-    {
-      "path": "test"
-    },
-    {
-      "path": "example"
-    },
-    {
-      "path": "src"
-    }
   ],
   "settings": {
     "fortran.fortls.directories": [

@@ -1,5 +1,8 @@
 # Makefile for tddft
+ifndef IPARD
 IPARD=../
+endif
+
 TOPDIR=$(IPARD)/..
 SRCDIR=$(IPARD)/src
 include $(IPARD)/mods.mk

@@ -1,20 +1,4 @@
-[submodule "example"]
-	path = example
-	url = https://github.com/I-CCPL/i-pard.git
-	branch = example
-[submodule "test"]
-	path = test
-	url = https://github.com/I-CCPL/i-pard.git
-	branch = test
 [submodule "Doc"]
 	path = Doc
 	url = https://github.com/I-CCPL/i-pard.git
 	branch = Doc
-[submodule "Script"]
-	path = Script
-	url = https://github.com/I-CCPL/i-pard.git
-	branch = Script
-[submodule "debug"]
-	path = debug
-	url = https://github.com/I-CCPL/i-pard.git
-	branch = debug
