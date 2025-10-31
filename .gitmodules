@@ -1,4 +1,0 @@
-[submodule "Doc"]
-	path = Doc
-	url = https://github.com/I-CCPL/i-pard.git
-	branch = Doc
