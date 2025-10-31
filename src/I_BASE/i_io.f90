@@ -42,18 +42,9 @@ CONTAINS
   !
   SUBROUTINE i_write_wfc()
     USE buffers, ONLY: save_buffer
-    USE io_files, ONLY: prefix_ => prefix, &
-                        nwordwfc, iunwfc
-    USE klist, ONLY: nks, ngk
-    USE wvfct, ONLY: nbnd, npw, npwx, iks => current_k
-    USE wavefunctions, ONLY: evc
-    USE wavefunctions, ONLY: q_evc => evc
+    USE io_files, ONLY: prefix_ => prefix
     !
-    USE lsda_mod, ONLY: isk, current_spin
-    USE noncollin_module, ONLY: noncolin
-    USE i_const, ONLY: ZERO_DCMPLX
     USE i_var, ONLY: idx_time
-    USE e_wvfct, ONLY: e_next_evc
     CHARACTER(LEN=256)::prefix, step_char
     IF (MOD(idx_time, wfc_step) /= 0) RETURN
     CALL start_clock('i_write_wfc')

@@ -21,7 +21,7 @@ SUBROUTINE e_etot()
   USE scf, ONLY: v, rho
   USE vlocal, ONLY: strf
   USE extfield, ONLY: etotefield
-  USE ener, ONLY: etot, eband, deband, ehart, etxc, ewld, demet, epaw
+  USE ener, ONLY: etot, eband, deband, ehart, etxc, ewld, epaw
   USE i_const, ONLY: ZERO_DCMPLX
   USE e_wvfct, ONLY: e_charge, e_next_evc
   IMPLICIT NONE
@@ -123,11 +123,11 @@ CONTAINS
   SUBROUTINE e_write_ener_info()
     USE constants, ONLY: RYtoEV
     USE io_files, ONLY: ionode, stdout
-    USE klist, ONLY: nkstot
+    ! USE klist, ONLY: nkstot
     USE ldau, ONLY: eth
     USE i_io_param, ONLY: iunetot, iuneigen
     USE i_var, ONLY: curtime
-    REAL(DP)::eigen_tot(nbnd, nkstot)
+    ! REAL(DP)::eigen_tot(nbnd, nkstot)
     !
     ! CALL poolcollect(nbnd, nks, eigen, nkstot, eigen_tot)
     IF (.NOT. ionode) RETURN

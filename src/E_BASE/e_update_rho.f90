@@ -8,7 +8,6 @@ SUBROUTINE e_update_rho()
   USE mp_global, ONLY: inter_pool_comm, inter_bgrp_comm
   USE fft_base, ONLY: dffts, dfftp
   USE fft_rho, ONLY: rho_r2g, rho_g2r
-  USE control_flags, ONLY: many_fft
   !
   USE gvecs, ONLY: doublegrid
   USE wvfct, ONLY: npwx, npw, nbnd, wg
@@ -62,7 +61,7 @@ CONTAINS
     USE wavefunctions, ONLY: psic
     USE lsda_mod, ONLY: lsda, isk, current_spin
     USE e_wvfct, ONLY: e_next_evc
-    INTEGER::idx_ks, ibnd, iir
+    INTEGER::idx_ks, ibnd
     REAL(DP)::w1
     !
     e_new_rho%of_r = 0.0_DP

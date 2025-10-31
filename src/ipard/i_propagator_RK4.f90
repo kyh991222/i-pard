@@ -2,13 +2,12 @@
 SUBROUTINE i_propagator_RK4()
   USE kinds, ONLY: DP
   USE wvfct, ONLY: npw, npwx, nbnd, iks => current_k
-  USE klist, ONLY: nkstot, nks, ngk, igk_k, xk
+  USE klist, ONLY: nks, ngk, igk_k, xk
   USE uspp_init, ONLY: init_us_2
-  USE uspp, ONLY: okvan, nkb, vkb
+  USE uspp, ONLY: nkb, vkb
   USE becmod, ONLY: becp, allocate_bec_type, &
                     deallocate_bec_type
   !
-  USE scf, ONLY: vrs
   USE lsda_mod, ONLY: lsda, current_spin, isk
   USE noncollin_module, ONLY: npol, noncolin
   !
@@ -16,11 +15,9 @@ SUBROUTINE i_propagator_RK4()
   USE i_var, ONLY: dt_ry
   USE e_wvfct, ONLY: e_curr_evc, e_next_evc, &
                      e_old_rho, &
-                     e_new_rho, &
-                     e_curr_vrs, e_next_vrs
+                     e_new_rho
   USE i_window, ONLY: window
-  USE i_solver, ONLY: i_solve, l_sum, &
-                      i_solver_init, i_solver_fin
+  USE i_solver, ONLY: i_solve, i_solver_init, i_solver_fin
   IMPLICIT NONE
   INTEGER::ibnd, ipw
   COMPLEX(DP)::tmp_evc(npwx*npol)

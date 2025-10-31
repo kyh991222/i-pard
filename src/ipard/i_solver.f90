@@ -24,12 +24,11 @@ CONTAINS
     thr_sum = thr_sum/nbnd/nkstot
     WRITE (stdout, '(9X,"m, l_sum, thr: ",I4,2E14.5)') idx_ham, l_sum, thr_sum
   END SUBROUTINE i_solver_fin
-  SUBROUTINE i_solve(ibnd, b_rhs, x_lhs)
+  SUBROUTINE i_solve(b_rhs, x_lhs)
     USE constants, ONLY: DP
     USE wvfct, ONLY: npwx
     USE noncollin_module, ONLY: npol
     IMPLICIT NONE
-    INTEGER, INTENT(IN)::ibnd
     COMPLEX(DP), INTENT(IN)::b_rhs(npwx*npol)
     COMPLEX(DP), INTENT(INOUT)::x_lhs(npwx*npol)
     !

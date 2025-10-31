@@ -27,7 +27,6 @@ CONTAINS
     USE cell_base, ONLY: at, alat
     USE cell_base, ONLY: omega
     USE i_io_param, ONLY: iuncurrent
-    INTEGER::ipol, jpol
     IF (.NOT. lcurrent) RETURN
     !
     OPEN (unit=iuncurrent, file=file_current)

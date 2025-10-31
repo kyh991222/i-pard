@@ -4,7 +4,6 @@
 !> @date 2025-05-28
 PROGRAM ipard
   USE kinds, ONLY: DP
-  USE io_files, ONLY: stdout
   USE i_var, ONLY: nstart, nmax, idx_time, curtime, dt
   USE i_io_param, ONLY: energy_step
   USE e_wvfct, ONLY: e_read_wfc
@@ -40,7 +39,7 @@ CONTAINS
   SUBROUTINE i_init_run()
     USE i_io, ONLY: i_write_energy
     USE force_mod, ONLY: force_new => force
-    USE i_var, ONLY: dt_ry, force_old => force
+    USE i_var, ONLY: force_old => force
     USE e_motion, ONLY: lmotion, e_write_ekin
     USE i_current, ONLY: i_write_current
     IMPLICIT NONE

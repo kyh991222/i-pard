@@ -5,8 +5,7 @@ SUBROUTINE i_solve_cgs(b_rhs, x_lhs)
   USE constants, ONLY: DP
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: intra_bgrp_comm
-  USE wvfct, ONLY: npw, npwx, iks => current_k
-  USE uspp, ONLY: okvan
+  USE wvfct, ONLY: npw, npwx
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX, ONE_DCMPLX

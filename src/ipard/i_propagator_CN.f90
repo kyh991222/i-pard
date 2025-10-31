@@ -5,7 +5,7 @@ SUBROUTINE i_propagator_CN()
   USE wvfct, ONLY: npw, npwx, nbnd, iks => current_k
   USE klist, ONLY: nks, ngk, igk_k, xk
   USE uspp_init, ONLY: init_us_2
-  USE uspp, ONLY: okvan, nkb, vkb
+  USE uspp, ONLY: nkb, vkb
   USE becmod, ONLY: becp, allocate_bec_type, &
                     deallocate_bec_type
   !
@@ -14,19 +14,17 @@ SUBROUTINE i_propagator_CN()
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX
-  USE i_var, ONLY: dt_ry, mmax, eps
+  USE i_var, ONLY: dt_ry
   USE e_wvfct, ONLY: e_prev_evc, &
                      e_curr_evc, e_next_evc, &
                      e_old_rho, e_new_rho, &
                      e_curr_vrs, e_next_vrs
   USE i_window, ONLY: window
-  USE i_solver, ONLY: i_solve, l_sum, &
-                      i_solver_init, i_solver_fin
+  USE i_solver, ONLY: i_solve, i_solver_init, i_solver_fin
 
   IMPLICIT NONE
   INTEGER::ibnd, ipw
   REAL(DP)::drho !< change in charge density
-  REAL(DP)::thr_sum
   !
   COMPLEX(DP)::H_evc(npwx*npol) ! H |evc>
   COMPLEX(DP)::S_evc(npwx*npol) ! S |evc>
@@ -62,7 +60,7 @@ SUBROUTINE i_propagator_CN()
         END IF
       END DO
       ! solve linear system Ax=b
-      CALL i_solve(ibnd, b_rhs(:, ibnd), e_next_evc(:, ibnd, iks))
+      CALL i_solve(b_rhs(:, ibnd), e_next_evc(:, ibnd, iks))
     END DO
   END DO
 

@@ -39,6 +39,7 @@ SUBROUTINE dealloc_ipard()
   DEALLOCATE (e_old_rho%of_r)
   DEALLOCATE (e_old_rho%of_g)
   DEALLOCATE (e_curr_vrs)
+  DEALLOCATE (e_next_vrs)
 END SUBROUTINE dealloc_ipard
 !
 SUBROUTINE i_print_clock_ipard()

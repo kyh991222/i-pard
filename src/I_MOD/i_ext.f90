@@ -115,7 +115,7 @@ CONTAINS
     USE fft_wave, ONLY: wave_g2r, wave_r2g
     USE cell_base, ONLY: alat
     USE wvfct, ONLY: npw, npwx, iks => current_k
-    USE klist, ONLY: igk_k, ngk
+    USE klist, ONLY: igk_k
     USE uspp, ONLY: nkb
     USE i_const, ONLY: C_RY, e1
     USE e_wvfct, ONLY: posi_d

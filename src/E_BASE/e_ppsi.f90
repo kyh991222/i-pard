@@ -159,13 +159,12 @@ CONTAINS
   ! ================================================== !
   !> p_psi_us = US correction
   !> Ref. PP/src/compute_ppsi.f90
-  SUBROUTINE e_ppsi_US(psi_, p_psi_us, ipol)
+  SUBROUTINE e_ppsi_US(p_psi_us, ipol)
     USE ions_base, ONLY: nat, ityp, ntyp => nsp
     USE lsda_mod, ONLY: nspin
     USE noncollin_module, ONLY: noncolin, lspinorb
     USE uspp, ONLY: okvan, vkb, nkb, qq_so, qq_nt
     USE uspp_param, ONLY: nh, nhm
-    COMPLEX(DP), INTENT(IN)::psi_(npwx, npol, nbnd)
     COMPLEX(DP), INTENT(INOUT)::p_psi_us(npwx, npol, nbnd)
     INTEGER, INTENT(IN)::ipol
     INTEGER :: iat, ibnd, ikb, jkb, nt, ih, jh, ip, ijkb0
