@@ -13,15 +13,12 @@ SUBROUTINE i_environment(code, authors)
 END SUBROUTINE i_environment
 !
 SUBROUTINE i_initialize()
-  USE check_stop, ONLY: check_stop_init
   USE i_io, ONLY: i_io_open
   IMPLICIT NONE
   CALL start_clock('i_initialize')
   !
   CALL i_read_input()
   !
-  CALL check_stop_init()
-  CALL setup()
   ! print QE & PW informations
   CALL summary()
   CALL memory_report()

@@ -4,13 +4,18 @@
 SUBROUTINE i_read_input()
   USE mp, ONLY: mp_bcast
   USE mp_images, ONLY: intra_image_comm
-  USE io_files, ONLY: ionode, stdout
+  USE io_files, ONLY: ionode, stdout, prefix_ => prefix
   USE io_global, ONLY: ionode_id
   USE open_close_input_file, ONLY: open_input_file, close_input_file
   USE input_parameters, ONLY: reset_input_checks
+  USE check_stop, ONLY: check_stop_init
   USE i_namelists, ONLY: i_read_namelists
   USE i_cards, ONLY: i_read_cards
+  USE i_var, ONLY: nstart
+  IMPLICIT NONE
   INTEGER::ierr
+  LOGICAL::needwf = .TRUE.
+  CHARACTER(LEN=256)::prefix, step_char
   !
   IF (ionode) ierr = open_input_file()
   CALL mp_bcast(ierr, ionode_id, intra_image_comm)
@@ -25,10 +30,20 @@ SUBROUTINE i_read_input()
   WRITE (stdout, *)
   WRITE (stdout, *) '    Resetting input checks...'
   CALL i_iosys()
+  !
+  WRITE (step_char, '(I0)') nstart
+  prefix = prefix_
+  IF (nstart > 0) THEN
+    prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
+  END IF
 
-  CALL read_file() !< read pw xml file
+  CALL read_file_new(needwf) !< read pw xml file
 
   WRITE (stdout, *)
   WRITE (stdout, *) '    Setting up input data...'
   CALL i_setup()
+
+  CALL check_stop_init()
+  CALL setup()
+  prefix_ = prefix
 END SUBROUTINE i_read_input

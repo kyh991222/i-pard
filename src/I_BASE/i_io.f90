@@ -42,7 +42,7 @@ CONTAINS
   !
   SUBROUTINE i_write_wfc()
     USE buffers, ONLY: save_buffer
-    USE io_files, ONLY: tmp_dir, prefix_ => prefix, &
+    USE io_files, ONLY: prefix_ => prefix, &
                         nwordwfc, iunwfc
     USE klist, ONLY: nks, ngk
     USE wvfct, ONLY: nbnd, npw, npwx, iks => current_k
@@ -62,18 +62,8 @@ CONTAINS
     WRITE (step_char, '(I0)') idx_time
     prefix = prefix_
     prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
-    ! move evc
-    IF (nks == 1) THEN
-      evc = e_next_evc(:, :, 1)
-    ELSE
-      DO iks = 1, nks
-        npw = ngk(iks)
-        current_spin = isk(iks)
-        CALL save_buffer(e_next_evc(:, :, iks), nwordwfc, iunwfc, iks)
-      END DO
-    END IF
     ! save wfc
-    CALL punch("all")
+    CALL e_punch("all")
     prefix_ = prefix
 
     CALL i_io_save()

@@ -37,7 +37,7 @@ CONTAINS
     USE constants, ONLY: BOHR_RADIUS_ANGS
     USE io_files, ONLY: stdout, ionode
     USE i_const, ONLY: E_ry2si
-    USE i_var, ONLY: idx_time, nmax, dt
+    USE i_var, ONLY: idx_time, nstart, nmax, dt
     USE i_io_param, ONLY: iunEfield
     lext = .TRUE.
     WRITE (stdout, "(5X,A,I)") 'Field type:', field_type
@@ -57,12 +57,12 @@ CONTAINS
     IF (ionode .AND. (field_type /= 0)) THEN
       OPEN (unit=iunEfield, file='Efield.dat')
       WRITE (iunEfield, '(A)') '# Time(fs)   E_x,y,z(V/Angstrom), A_x,y,z(V)'
-      DO idx_time = 0, nmax
+      DO idx_time = nstart, nmax
         CALL i_calc_ext(0.0_DP)
         WRITE (iunEfield, '(F10.4,6F15.6)') idx_time*dt, E_current, &
           vec_pot*BOHR_RADIUS_ANGS !< c*t from ry to angstrom
       END DO
-      idx_time = 0
+      idx_time = nstart
       E_current = 0.0_DP
       vec_pot = 0.0_DP
       CLOSE (iunEfield)

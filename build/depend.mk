@@ -5,16 +5,18 @@ e_forces.o : i_ext.o
 e_force_us.o : e_wvfct.o 
 e_hs_1psi.o : 
 e_ppsi.o : i_ext.o i_const.o 
+e_punch.o : 
 e_update_rho.o : e_wvfct.o 
 e_v_of_rho.o : 
+e_write_collected_wfc.o : e_wvfct.o 
 e_wvfct.o : i_var.o 
 e_motion.o : i_io_param.o i_cards.o i_var.o 
 i_cards.o : i_utils.o 
 i_const.o : 
-i_input.o : i_cards.o i_namelists.o 
+i_input.o : i_var.o i_cards.o i_namelists.o 
 i_io.o : e_wvfct.o i_const.o i_var.o e_motion.o i_io_param.o 
 i_iosys.o : i_var.o i_const.o e_motion.o 
-i_namelists.o : i_current.o i_propa.o e_ppsi.o i_window.o i_ext.o i_io_param.o e_motion.o 
+i_namelists.o : i_current.o i_propa.o e_ppsi.o i_window.o i_ext.o i_var.o i_io_param.o e_motion.o 
 i_normalize.o : i_const.o 
 i_ops.o : 
 i_setup.o : i_current.o e_motion.o i_window.o i_ext.o e_wvfct.o 

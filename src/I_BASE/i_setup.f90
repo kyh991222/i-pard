@@ -6,15 +6,22 @@ SUBROUTINE i_setup()
 CONTAINS
   ! ==================================================
   SUBROUTINE i_setup_pw()
+    USE io_files, ONLY: nwordwfc
     USE fft_base, ONLY: dfftp
+    USE control_flags, ONLY: noinv
+    USE symm_base, ONLY: nosym
     USE scf, ONLY: v, vrs, vltot, kedtau
-    USE wvfct, ONLY: wg, npw, npwx, nbnd
+    USE wvfct, ONLY: wg, npwx, nbnd
     USE gvecs, ONLY: doublegrid
     USE fixed_occ, ONLY: tfixed_occ, f_inp
     USE ions_base, ONLY: if_pos, nat
     USE lsda_mod, ONLY: nspin
-    USE noncollin_module, ONLY: noncolin
+    USE noncollin_module, ONLY: noncolin, npol
     !
+    nwordwfc = nbnd*npwx*npol
+    ! set symmetry flags
+    nosym = .TRUE.
+    noinv = .TRUE.
     ! compute total local potential (external+scf)
     CALL set_vrs(vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, &
                  nspin, doublegrid)

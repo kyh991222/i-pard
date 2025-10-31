@@ -5,6 +5,7 @@ MODULE i_namelists
                               tprnfor
   USE e_motion, ONLY: lmotion
   USE i_io_param, ONLY: energy_step, wfc_step
+  USE i_var, ONLY: nstart
   !... &Ions
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
@@ -22,7 +23,8 @@ MODULE i_namelists
   PUBLIC :: i_read_namelists
 
   !... Namelist QE
-  NAMELIST /CONTROL/ prefix, outdir, dt, nstep, lmotion, tprnfor, energy_step, wfc_step
+  NAMELIST /CONTROL/ prefix, outdir, dt, nstep, nstart, &
+    lmotion, tprnfor, energy_step, wfc_step
   NAMELIST /IONS/ ion_dynamics
 
   ! ... Namelist IPARD
@@ -77,6 +79,7 @@ CONTAINS
     CALL mp_bcast(outdir, ionode_id, intra_image_comm)
     CALL mp_bcast(dt, ionode_id, intra_image_comm)
     CALL mp_bcast(nstep, ionode_id, intra_image_comm)
+    CALL mp_bcast(nstart, ionode_id, intra_image_comm)
     CALL mp_bcast(lmotion, ionode_id, intra_image_comm)
     CALL mp_bcast(tprnfor, ionode_id, intra_image_comm)
     CALL mp_bcast(energy_step, ionode_id, intra_image_comm)

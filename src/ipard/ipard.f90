@@ -5,7 +5,7 @@
 PROGRAM ipard
   USE kinds, ONLY: DP
   USE io_files, ONLY: stdout
-  USE i_var, ONLY: nmax, idx_time, curtime
+  USE i_var, ONLY: nstart, nmax, idx_time, curtime, dt
   USE i_io_param, ONLY: energy_step
   USE e_wvfct, ONLY: e_read_wfc
   USE i_propa, ONLY: propagator_id, i_propagation
@@ -14,19 +14,19 @@ PROGRAM ipard
   CALL i_environment("ipard", "Younghun Kim & Jeongwoo Kim")
   CALL i_initialize()
   !
-  idx_time = 0
-  curtime = 0.0_DP
+  idx_time = nstart
+  curtime = idx_time*dt
   CALL i_init_run()
   !
   IF (propagator_id >= 0) THEN
-    iter_time: DO idx_time = 1, nmax
+    DO idx_time = nstart + 1, nmax
       CALL i_iter_start()
       CALL i_iter_setup()
       CALL i_propagation()
       CALL i_iter_end()
-    END DO iter_time
+    END DO
   ELSE
-    DO idx_time = energy_step, nmax, energy_step
+    DO idx_time = nstart + energy_step, nmax, energy_step
       CALL i_iter_start()
       CALL e_read_wfc()
       CALL e_update_rho()

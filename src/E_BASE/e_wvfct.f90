@@ -46,7 +46,6 @@ CONTAINS
     USE gvect, ONLY: ngm
     USE wvfct, ONLY: npwx, nbnd
     USE lsda_mod, ONLY: nspin
-    USE ions_base, ONLY: nat
     USE noncollin_module, ONLY: npol
     !
     ALLOCATE (posi_s(3, dffts%nnr))
@@ -70,7 +69,7 @@ CONTAINS
     USE fft_base, ONLY: dfftp, dffts
     USE fft_types, ONLY: fft_index_to_3d
     USE cell_base, ONLY: at
-    USE ions_base, ONLY: nsp, nat, tau, ityp, zv
+    USE ions_base, ONLY: nat, tau, ityp, zv
     IMPLICIT NONE
     INTEGER::iat, iir, nnr, ipol
     INTEGER::idx, jdx, kdx
@@ -127,24 +126,15 @@ CONTAINS
   ! ==================================================
   SUBROUTINE e_rho_init()
     USE buffers, ONLY: get_buffer
-    USE io_files, ONLY: diropn, iunwfc, nwordwfc, tmp_dir
-    USE klist, ONLY: nks
+    USE io_files, ONLY: diropn
     INTEGER, EXTERNAL:: find_free_unit
-    INTEGER::ik
-    LOGICAL::exst
     !
     CALL e_wvfct_allocate()
     CALL e_posi_init()
 
-    ! Calculated wavefunctions read from file
-    ! Ref) PW/src/c_bands.f90
-    iunwfc = find_free_unit()
-    CALL diropn(iunwfc, 'wfc', 2*nwordwfc, exst, tmp_dir)
-    DO ik = 1, nks
-      CALL get_buffer(e_init_evc(:, :, ik), nwordwfc, iunwfc, ik)
-    END DO
-    e_curr_evc = e_init_evc
-    e_next_evc = e_init_evc
+    CALL e_read_wfc()
+    e_init_evc = e_next_evc
+    e_curr_evc = e_next_evc
     !
     CALL e_update_rho()
     e_old_rho%of_r = e_new_rho%of_r
@@ -158,11 +148,15 @@ CONTAINS
     INTEGER::iks
     CHARACTER(LEN=256)::prefix, step_char, dirname
 
+    IF (idx_time /= 0) THEN
+      prefix = prefix_
+      prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
+    END IF
     WRITE (step_char, '(I0)') idx_time
-    prefix = prefix_
-    prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
     dirname = restart_dir()
-    prefix_ = prefix
+    IF (idx_time /= 0) THEN
+      prefix_ = prefix
+    END IF
     DO iks = 1, nks
       CALL read_collected_wfc(dirname, iks, e_next_evc(:, :, iks))
     END DO
