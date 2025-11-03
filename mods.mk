@@ -6,7 +6,7 @@ include $(TOPDIR)/make.inc
 
 imeow_path=$(TOPDIR)/imeow/
 IMEOW_FLAGS= \
-	$(MOD_FLAG)$(imeow_path)/src/
+	$(MOD_FLAG)$(imeow_path)/build/
 
 IMEOW_MODS=\
 	$(imeow_path)/build/imeow.a \
