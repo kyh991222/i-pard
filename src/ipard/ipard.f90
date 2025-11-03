@@ -4,13 +4,19 @@
 !> @date 2025-05-28
 PROGRAM ipard
   USE kinds, ONLY: DP
+  USE io_files, ONLY: stdout
   USE i_var, ONLY: nstart, nmax, idx_time, curtime, dt
   USE i_io_param, ONLY: energy_step
   USE e_wvfct, ONLY: e_read_wfc
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
   !
-  CALL i_environment("ipard", "Younghun Kim & Jeongwoo Kim")
+  CALL e_env("ipard")
+  WRITE (stdout, *) ""
+  WRITE (stdout, '(5X,A)') "Real-Time Time-Dependent Density Functional Theory code"
+  WRITE (stdout, '(5X,A)') "generates by Younghun Kim & Jeongwoo Kim"
+  WRITE (stdout, *) ""
+  !
   CALL i_initialize()
   !
   idx_time = nstart
@@ -33,8 +39,8 @@ PROGRAM ipard
     END DO
   END IF
   !
-  CALL i_finalize("ipard")
-  !
+  CALL i_finalize()
+  CALL e_stop("ipard", __DATE__, __TIME__)
 CONTAINS
   SUBROUTINE i_init_run()
     USE i_io, ONLY: i_write_energy
