@@ -1,8 +1,6 @@
 e_commputator_Hx_psi.o : i_ext.o 
 e_etot.o : i_var.o i_io_param.o e_wvfct.o 
-e_force_hub.o : e_wvfct.o 
 e_forces.o : i_ext.o 
-e_force_us.o : e_wvfct.o 
 e_hs_1psi.o : 
 e_ppsi.o : i_ext.o 
 e_punch.o : 
