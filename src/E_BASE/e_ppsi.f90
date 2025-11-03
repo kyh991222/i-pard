@@ -96,7 +96,7 @@ CONTAINS
     USE cell_base, ONLY: tpiba
     USE noncollin_module, ONLY: noncolin
     USE i_const, ONLY: C_RY, e1
-    USE i_ext, ONLY: vec_pot
+    USE i_gauge_vel, ONLY: vec_pot
     COMPLEX(DP), INTENT(IN)::psi_(npwx*npol, nbnd)
     COMPLEX(DP), INTENT(INOUT)::p_psi(npwx*npol, nbnd)
     INTEGER, INTENT(IN)::ipol
@@ -124,11 +124,11 @@ CONTAINS
     USE uspp, ONLY: vkb
     USE uspp_init, ONLY: init_us_2
     USE becmod, ONLY: allocate_bec_type
-    USE i_ext, ONLY: i_gauge_ext
+    USE i_gauge_vel, ONLY: i_Eext_gauge
     CALL allocate_bec_type(nkb, nbnd, becp1)
     CALL allocate_bec_type(nkb, nbnd, becp2)
     CALL init_us_2(npw, igk_k(1, iks), xk(1, iks), vkb)
-    CALL i_gauge_ext(vkb)
+    CALL i_Eext_gauge(vkb)
   END SUBROUTINE e_ppsi_becp_init
   !
   SUBROUTINE e_ppsi_becp_fin()

@@ -67,7 +67,6 @@ CONTAINS
     USE i_var, ONLY: curtime, idx_time
     USE e_wave, ONLY: e_next_evc
     USE e_ppsi, ONLY: e_pmat_diag, e_ppsi_NL
-    USE i_ext, ONLY: i_calc_ext
     INTEGER::ibnd, ipol, jpol
     COMPLEX(DP)::p_mat(nbnd, 3)
     REAL(DP)::j_val(dim)
@@ -75,7 +74,7 @@ CONTAINS
     IF (.NOT. lcurrent) RETURN
     IF (MOD(idx_time, energy_step) /= 0) RETURN
     !
-    CALL i_calc_ext(0.0_DP)
+    CALL p_Eext_calc(0.0_DP)
     j_val = 0.0_DP
     DO iks = 1, nks
       npw = ngk(iks)

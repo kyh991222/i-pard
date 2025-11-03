@@ -9,8 +9,8 @@
 !
 !----------------------------------------------------------------------------
 SUBROUTINE e_forces()
-  USE i_ext, ONLY: lext, use_tot_fint, &
-                   i_force_int, i_force_ext
+  USE i_gauge_vel, ONLY: lEext, use_tot_fint, &
+                         i_Eext_force
   !----------------------------------------------------------------------------
   !! This routine is a driver routine which computes the forces
   !! acting on the atoms. The complete expression of the forces
@@ -299,8 +299,8 @@ SUBROUTINE e_forces()
     END DO
     !
     !> IPARD CHANGED for forces by electrons
-    CALL i_force_int(force, ipol)
-    IF (.NOT. (lext .OR. use_tot_fint)) THEN
+    ! CALL i_force_int(force, ipol)
+    IF (.NOT. (lEext .OR. use_tot_fint)) THEN
       ! ... impose total force = 0
       sumfor = 0.D0
       DO na = 1, nat
@@ -342,7 +342,7 @@ SUBROUTINE e_forces()
     tau(:, :) = tau(:, :)/alat
   END IF
   !
-  CALL i_force_ext(force) !< IPARD CHANGED
+  CALL i_Eext_force(force) !< IPARD CHANGED
   !> IPARD CHANGED for Postprocess and write informations.
 !   ! ... resymmetrize (should not be needed, but ...)
 !   !

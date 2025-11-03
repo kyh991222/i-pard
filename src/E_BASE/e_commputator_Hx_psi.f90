@@ -42,7 +42,7 @@ SUBROUTINE e_commutator_Hx_psi(ik, nbnd_calc, vpol, becp1, becp2, dpsi, evc)
   USE ldaU, ONLY: lda_plus_u
 
   USE i_const, ONLY: C_RY, e1
-  USE i_ext, ONLY: vec_pot, i_gauge_ext
+  USE i_gauge_vel, ONLY: vec_pot, i_Eext_gauge
   IMPLICIT NONE
   COMPLEX(DP), INTENT(IN)::evc(npwx*npol, nbnd_calc)
   COMPLEX(DP), INTENT(OUT)    :: dpsi(npwx*npol, nbnd_calc)
@@ -136,7 +136,7 @@ SUBROUTINE e_commutator_Hx_psi(ik, nbnd_calc, vpol, becp1, becp2, dpsi, evc)
       END IF
     END DO
   END DO
-  CALL i_gauge_ext(work)
+  CALL i_Eext_gauge(work)
   ! IPARD CHANGED ...!
   DEALLOCATE (g2k, gk_vpol)
 
