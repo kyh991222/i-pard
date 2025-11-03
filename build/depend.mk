@@ -8,7 +8,6 @@ i_io.o : i_var.o e_motion.o i_io_param.o
 i_iosys.o : i_var.o e_motion.o 
 i_namelists.o : i_current.o i_propa.o e_ppsi.o i_window.o i_var.o i_io_param.o e_motion.o 
 i_normalize.o : 
-i_ops.o : 
 i_setup.o : i_current.o e_motion.o i_window.o e_wvfct.o 
 i_stop.o : e_wvfct.o e_motion.o i_io.o 
 i_utils.o : 
