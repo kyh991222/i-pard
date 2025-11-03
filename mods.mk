@@ -4,12 +4,12 @@ endef
 
 include $(TOPDIR)/make.inc
 
-imeow_path=$(TOPDIR)/imeow/src/
+imeow_path=$(TOPDIR)/imeow/
 IMEOW_FLAGS= \
-	$(MOD_FLAG)$(imeow_path)/
+	$(MOD_FLAG)$(imeow_path)/src/
 
 IMEOW_MODS=\
-	$(imeow_path)/imeow.a \
+	$(imeow_path)/build/imeow.a \
 
 # Quantum ESPRESSO libraries
 MODFLAGS= \
