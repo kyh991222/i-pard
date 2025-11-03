@@ -4,11 +4,19 @@ endef
 
 include $(TOPDIR)/make.inc
 
+imeow_path=$(TOPDIR)/imeow/src/
+IMEOW_FLAGS= \
+	$(MOD_FLAG)$(imeow_path)/
+
+IMEOW_MODS=\
+	$(imeow_path)/imeow.a \
+
 # Quantum ESPRESSO libraries
 MODFLAGS= \
 	$(BASEMOD_FLAGS) \
 	$(MOD_FLAG)$(TOPDIR)/PW/src \
-	$(MOD_FLAG)$(TOPDIR)/dft-d3 
+	$(MOD_FLAG)$(TOPDIR)/dft-d3 \
+	$(IMEOW_FLAGS)
 QE_MODS=\
 	$(TOPDIR)/PW/src/libpw.a \
 	$(TOPDIR)/KS_Solvers/libks_solvers.a \
