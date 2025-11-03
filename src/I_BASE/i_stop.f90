@@ -3,21 +3,15 @@ SUBROUTINE i_check_if_stop()
   IMPLICIT NONE
 END SUBROUTINE i_check_if_stop
 !
-SUBROUTINE i_finalize()
-  USE environment, ONLY: environment_end
-  USE io_global, ONLY: stdout
+SUBROUTINE stop_ipard()
   USE i_io, ONLY: i_io_close
-  IMPLICIT NONE
-  !
   CALL i_io_close()
   CALL dealloc_ipard()
-  !
   ! print clock
   CALL e_fin()
   WRITE (stdout, '(/,A)') "  IPARD computation times:"
   CALL i_print_clock_ipard()
-  !
-END SUBROUTINE i_finalize
+END SUBROUTINE stop_ipard
 !
 SUBROUTINE dealloc_ipard()
   USE e_motion, ONLY: dealloc_e_motion_vars

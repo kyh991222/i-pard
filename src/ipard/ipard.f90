@@ -39,7 +39,7 @@ PROGRAM ipard
     END DO
   END IF
   !
-  CALL i_finalize()
+  CALL stop_ipard()
   CALL e_stop("ipard", __DATE__, __TIME__)
 CONTAINS
   SUBROUTINE i_init_run()
