@@ -14,7 +14,6 @@ SUBROUTINE i_read_input()
   USE i_var, ONLY: nstart
   IMPLICIT NONE
   INTEGER::ierr
-  LOGICAL::needwf = .TRUE.
   CHARACTER(LEN=256)::prefix, step_char
   !
   IF (ionode) ierr = open_input_file()
@@ -37,7 +36,7 @@ SUBROUTINE i_read_input()
     prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
   END IF
 
-  CALL read_file_new(needwf) !< read pw xml file
+  CALL e_read_qe()
 
   WRITE (stdout, *)
   WRITE (stdout, *) '    Setting up input data...'

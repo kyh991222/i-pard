@@ -6,19 +6,17 @@ SUBROUTINE i_setup()
 CONTAINS
   ! ==================================================
   SUBROUTINE i_setup_pw()
-    USE io_files, ONLY: nwordwfc
     USE fft_base, ONLY: dfftp
     USE control_flags, ONLY: noinv
     USE symm_base, ONLY: nosym
     USE scf, ONLY: v, vrs, vltot, kedtau
-    USE wvfct, ONLY: wg, npwx, nbnd
+    USE wvfct, ONLY: wg, nbnd
     USE gvecs, ONLY: doublegrid
     USE fixed_occ, ONLY: tfixed_occ, f_inp
     USE ions_base, ONLY: if_pos, nat
     USE lsda_mod, ONLY: nspin
-    USE noncollin_module, ONLY: noncolin, npol
+    USE noncollin_module, ONLY: noncolin
     !
-    nwordwfc = nbnd*npwx*npol
     ! set symmetry flags
     nosym = .TRUE.
     noinv = .TRUE.
