@@ -1,8 +1,9 @@
-MODULE e_wvfct
+MODULE e_wave
   USE kinds, ONLY: DP
   USE scf, ONLY: scf_type
   USE scf, ONLY: e_new_rho => rho
   USE scf, ONLY: e_next_vrs => vrs
+  USE e_wvfct, ONLY: e_next_evc => e_evc
   IMPLICIT NONE
   SAVE
   ! ... wavefunctions
@@ -14,9 +15,6 @@ MODULE e_wvfct
   !< size (npwx*npol, nbnd, nks)
   COMPLEX(DP), ALLOCATABLE::e_curr_evc(:, :, :)
   !< current (time step) wavefunctions. \
-  !< size (npwx*npol, nbnd, nks)
-  COMPLEX(DP), ALLOCATABLE::e_next_evc(:, :, :)
-  !< next (time step) wavefunctions. \
   !< size (npwx*npol, nbnd, nks)
 
   ! ... charge density (next time step)
@@ -127,12 +125,14 @@ CONTAINS
   SUBROUTINE e_rho_init()
     USE buffers, ONLY: get_buffer
     USE io_files, ONLY: diropn
+    USE i_var, ONLY: idx_time
+    USE e_wvfct, ONLY: e_read_wfcs
     INTEGER, EXTERNAL:: find_free_unit
     !
     CALL e_wvfct_allocate()
     CALL e_posi_init()
 
-    CALL e_read_wfc()
+    CALL e_read_wfcs(idx_time)
     e_init_evc = e_next_evc
     e_curr_evc = e_next_evc
     !
@@ -140,25 +140,4 @@ CONTAINS
     e_old_rho%of_r = e_new_rho%of_r
     e_old_rho%of_g = e_new_rho%of_g
   END SUBROUTINE e_rho_init
-  SUBROUTINE e_read_wfc()
-    USE io_files, ONLY: restart_dir, prefix_ => prefix
-    USE pw_restart_new, ONLY: read_collected_wfc
-    USE klist, ONLY: nks
-    USE i_var, ONLY: idx_time
-    INTEGER::iks
-    CHARACTER(LEN=256)::prefix, step_char, dirname
-
-    IF (idx_time /= 0) THEN
-      prefix = prefix_
-      prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
-    END IF
-    WRITE (step_char, '(I0)') idx_time
-    dirname = restart_dir()
-    IF (idx_time /= 0) THEN
-      prefix_ = prefix
-    END IF
-    DO iks = 1, nks
-      CALL read_collected_wfc(dirname, iks, e_next_evc(:, :, iks))
-    END DO
-  END SUBROUTINE e_read_wfc
-END MODULE e_wvfct
+END MODULE e_wave

@@ -39,7 +39,7 @@ CONTAINS
   END SUBROUTINE i_setup_pw
   ! ==================================================
   SUBROUTINE i_setup_ipard()
-    USE e_wvfct, ONLY: e_rho_init
+    USE e_wave, ONLY: e_rho_init
     USE i_ext, ONLY: i_ext_init
     USE i_window, ONLY: i_win_init
     USE e_motion, ONLY: e_motion_init

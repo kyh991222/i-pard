@@ -26,7 +26,7 @@ SUBROUTINE e_write_collected_wfc()
   USE wvfct_gpum, ONLY: using_et
   !
   !... IPARD CHANGED
-  USE e_wvfct, ONLY: e_next_evc
+  USE e_wave, ONLY: e_next_evc
   USE io_files, ONLY: iunpun
   IMPLICIT NONE
   CHARACTER(LEN=6), EXTERNAL :: int_to_char

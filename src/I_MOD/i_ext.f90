@@ -118,7 +118,7 @@ CONTAINS
     USE klist, ONLY: igk_k
     USE uspp, ONLY: nkb
     USE i_const, ONLY: C_RY, e1
-    USE e_wvfct, ONLY: posi_d
+    USE e_wave, ONLY: posi_d
     COMPLEX(DP), INTENT(INOUT) :: psi(npwx, nkb)
     INTEGER::ikb, iir
     REAL(DP)::A_factor, phase

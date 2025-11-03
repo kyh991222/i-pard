@@ -18,10 +18,10 @@ SUBROUTINE i_propagator_imCN()
   !
   USE i_const, ONLY: ZERO_DCMPLX
   USE i_var, ONLY: dt_ry, mmax, eps
-  USE e_wvfct, ONLY: e_prev_evc, &
-                     e_curr_evc, e_next_evc, &
-                     e_old_rho, e_new_rho, &
-                     e_curr_vrs, e_next_vrs
+  USE e_wave, ONLY: e_prev_evc, &
+                    e_curr_evc, e_next_evc, &
+                    e_old_rho, e_new_rho, &
+                    e_curr_vrs, e_next_vrs
   USE i_propa, ONLY: idx_ham
   USE i_window, ONLY: window
   USE i_solver, ONLY: i_solve, l_sum, &
@@ -104,7 +104,7 @@ CONTAINS
     USE mp_global, ONLY: intra_bgrp_comm, me_bgrp
     USE fft_base, ONLY: dfftp
     USE cell_base, ONLY: omega
-    USE e_wvfct, ONLY: e_charge
+    USE e_wave, ONLY: e_charge
     INTEGER:: ix, iy, iz, iqq, jj
     INTEGER:: nr3_start
     REAL(DP):: drho_tmp(dfftp%nr1, dfftp%nr2, dfftp%nr3)

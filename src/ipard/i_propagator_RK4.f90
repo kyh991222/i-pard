@@ -13,9 +13,9 @@ SUBROUTINE i_propagator_RK4()
   !
   USE i_const, ONLY: ZERO_DCMPLX, zi
   USE i_var, ONLY: dt_ry
-  USE e_wvfct, ONLY: e_curr_evc, e_next_evc, &
-                     e_old_rho, &
-                     e_new_rho
+  USE e_wave, ONLY: e_curr_evc, e_next_evc, &
+                    e_old_rho, &
+                    e_new_rho
   USE i_window, ONLY: window
   USE i_solver, ONLY: i_solve, i_solver_init, i_solver_fin
   IMPLICIT NONE

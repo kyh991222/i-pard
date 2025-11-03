@@ -65,7 +65,7 @@ CONTAINS
     USE i_const, ONLY: m_inv, e1
     USE i_io_param, ONLY: iuncurrent, energy_step
     USE i_var, ONLY: curtime, idx_time
-    USE e_wvfct, ONLY: e_next_evc
+    USE e_wave, ONLY: e_next_evc
     USE e_ppsi, ONLY: e_pmat_diag, e_ppsi_NL
     USE i_ext, ONLY: i_calc_ext
     INTEGER::ibnd, ipol, jpol

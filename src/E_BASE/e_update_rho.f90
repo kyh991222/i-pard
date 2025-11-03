@@ -16,7 +16,7 @@ SUBROUTINE e_update_rho()
   USE lsda_mod, ONLY: lsda, nspin
   USE noncollin_module, ONLY: noncolin
   !
-  USE e_wvfct, ONLY: e_charge, e_new_rho, e_next_vrs
+  USE e_wave, ONLY: e_charge, e_new_rho, e_next_vrs
   IMPLICIT NONE
   INTEGER::ibnd_start, ibnd_end
   !
@@ -60,7 +60,7 @@ CONTAINS
     USE klist, ONLY: igk_k, ngk, nks
     USE wavefunctions, ONLY: psic
     USE lsda_mod, ONLY: lsda, isk, current_spin
-    USE e_wvfct, ONLY: e_next_evc
+    USE e_wave, ONLY: e_next_evc
     INTEGER::idx_ks, ibnd
     REAL(DP)::w1
     !
@@ -90,7 +90,7 @@ CONTAINS
     USE klist, ONLY: igk_k, ngk, nks
     USE wavefunctions, ONLY: psic_nc
     USE noncollin_module, ONLY: domag, npol
-    USE e_wvfct, ONLY: e_next_evc
+    USE e_wave, ONLY: e_next_evc
     INTEGER::idx_ks, ibnd, ipol
     REAL(DP)::w1
     !
