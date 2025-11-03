@@ -1,13 +1,6 @@
-e_commputator_Hx_psi.o : 
-e_etot.o : i_var.o i_io_param.o e_wvfct.o 
-e_forces.o : 
-e_hs_1psi.o : 
 e_ppsi.o : 
-e_punch.o : 
-e_update_rho.o : e_wvfct.o 
-e_v_of_rho.o : 
-e_write_collected_wfc.o : e_wvfct.o 
 e_wvfct.o : i_var.o 
+p_etot.o : i_var.o i_io_param.o 
 e_motion.o : i_io_param.o i_cards.o i_var.o 
 i_cards.o : i_utils.o 
 i_init.o : i_var.o i_cards.o i_namelists.o i_io.o 

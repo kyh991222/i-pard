@@ -1,8 +1,8 @@
 MODULE e_wave
   USE kinds, ONLY: DP
   USE scf, ONLY: scf_type
-  USE scf, ONLY: e_new_rho => rho
-  USE scf, ONLY: e_next_vrs => vrs
+  USE e_scf, ONLY: e_new_rho => e_rho, &
+                   e_next_vrs => e_vrs
   USE e_wvfct, ONLY: e_next_evc => e_evc
   IMPLICIT NONE
   SAVE
@@ -18,7 +18,6 @@ MODULE e_wave
   !< size (npwx*npol, nbnd, nks)
 
   ! ... charge density (next time step)
-  REAL(DP)::e_charge
   TYPE(scf_type)::e_old_rho
   !< old (previous hamiltonian step) charge density
   PUBLIC::e_new_rho

@@ -104,7 +104,7 @@ CONTAINS
     USE mp_global, ONLY: intra_bgrp_comm, me_bgrp
     USE fft_base, ONLY: dfftp
     USE cell_base, ONLY: omega
-    USE e_wave, ONLY: e_charge
+    USE e_scf, ONLY: e_charge
     INTEGER:: ix, iy, iz, iqq, jj
     INTEGER:: nr3_start
     REAL(DP):: drho_tmp(dfftp%nr1, dfftp%nr2, dfftp%nr3)
