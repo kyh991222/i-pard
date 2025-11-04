@@ -15,6 +15,7 @@ SUBROUTINE i_propagator_CN()
   !
   USE i_const, ONLY: ZERO_DCMPLX
   USE i_var, ONLY: dt_ry
+  USE e_scf, ONLY: e_update_vrs
   USE e_wave, ONLY: e_prev_evc, &
                     e_curr_evc, e_next_evc, &
                     e_old_rho, e_new_rho, &
@@ -69,10 +70,12 @@ SUBROUTINE i_propagator_CN()
   CALL i_normalize(e_next_evc(:, :, :))
   e_old_rho%of_r = e_new_rho%of_r
   e_old_rho%of_g = e_new_rho%of_g
-  CALL e_update_rho()
+  CALL e_update_vrs()
 
+  !... TODO: code changes not coresponding to move to imeow.
   CALL calc_drho()
   WRITE (stdout, '(9X,"drho: ",E12.5)') drho
+  ! TODO: code changes not coresponding to move to imeow. ...!
   CALL deallocate_bec_type(becp)
   !
 CONTAINS

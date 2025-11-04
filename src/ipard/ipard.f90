@@ -8,6 +8,7 @@ PROGRAM ipard
   USE i_var, ONLY: nstart, nmax, idx_time, curtime, dt
   USE i_io_param, ONLY: energy_step
   USE e_wvfct, ONLY: e_read_wfcs
+  USE e_scf, ONLY: e_update_vrs
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
   !
@@ -34,7 +35,7 @@ PROGRAM ipard
     DO idx_time = nstart + energy_step, nmax, energy_step
       CALL i_iter_start()
       CALL e_read_wfcs(idx_time)
-      CALL e_update_rho()
+      CALL e_update_vrs()
       CALL i_iter_end()
     END DO
   END IF
@@ -72,6 +73,7 @@ CONTAINS
   END SUBROUTINE i_iter_start
   !
   SUBROUTINE i_iter_setup()
+    USE e_scf, ONLY: e_update_vrs
     USE e_wave, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
                       e_curr_vrs, e_next_vrs
     USE e_motion, ONLY: lmotion, e_move_ions
@@ -81,7 +83,7 @@ CONTAINS
     e_curr_vrs = e_next_vrs
     IF (lmotion) THEN
       CALL e_move_ions()
-      CALL e_update_rho()
+      CALL e_update_vrs()
     END IF
     CALL stop_clock("i_iter_setup")
   END SUBROUTINE i_iter_setup

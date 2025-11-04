@@ -12,6 +12,7 @@ SUBROUTINE i_propagator_RK4()
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX, zi
+  USE e_scf, ONLY: e_update_vrs
   USE i_var, ONLY: dt_ry
   USE e_wave, ONLY: e_curr_evc, e_next_evc, &
                     e_old_rho, &
@@ -109,7 +110,9 @@ SUBROUTINE i_propagator_RK4()
   CALL i_normalize(e_next_evc(:, :, :))
   e_old_rho%of_r = e_new_rho%of_r
   e_old_rho%of_g = e_new_rho%of_g
-  CALL e_update_rho()
+  !... TODO: code changes not coresponding to move to imeow.
+  CALL e_update_vrs()
+  ! TODO: code changes not coresponding to move to imeow. ...!
 
   CALL deallocate_bec_type(becp)
 END SUBROUTINE i_propagator_RK4

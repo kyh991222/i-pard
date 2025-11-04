@@ -17,6 +17,7 @@ SUBROUTINE i_propagator_imCN()
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX
+  USE e_scf, ONLY: e_update_vrs
   USE i_var, ONLY: dt_ry, mmax, eps
   USE e_wave, ONLY: e_prev_evc, &
                     e_curr_evc, e_next_evc, &
@@ -79,7 +80,7 @@ SUBROUTINE i_propagator_imCN()
     CALL i_normalize(e_next_evc(:, :, :))
     e_old_rho%of_r = e_new_rho%of_r
     e_old_rho%of_g = e_new_rho%of_g
-    CALL e_update_rho()
+    CALL e_update_vrs()
 
     ! ... check convergence
     IF (l_sum > 10._DP) THEN

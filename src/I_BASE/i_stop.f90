@@ -41,7 +41,7 @@ SUBROUTINE i_print_clock_ipard()
 
   WRITE (stdout, 7556) 'i_propagator'
   CALL print_clock("i_solver")
-  CALL print_clock("e_update_rho")
+  CALL print_clock("e_update_vrs")
 
   WRITE (stdout, 7556) 'i_iter_end'
   CALL print_clock("i_write_wfc")

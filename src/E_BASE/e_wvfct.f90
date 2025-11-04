@@ -57,6 +57,7 @@ CONTAINS
     USE io_files, ONLY: diropn
     USE i_var, ONLY: idx_time
     USE e_wvfct, ONLY: e_read_wfcs
+    USE e_scf, ONLY: e_update_vrs
     INTEGER, EXTERNAL:: find_free_unit
     !
     CALL e_wvfct_allocate()
@@ -65,7 +66,7 @@ CONTAINS
     e_init_evc = e_next_evc
     e_curr_evc = e_next_evc
     !
-    CALL e_update_rho()
+    CALL e_update_vrs()
     e_old_rho%of_r = e_new_rho%of_r
     e_old_rho%of_g = e_new_rho%of_g
   END SUBROUTINE e_rho_init
