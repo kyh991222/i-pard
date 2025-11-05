@@ -27,8 +27,12 @@ default: all
 all: build pp
 
 build: ipard.x
-ipard.x: $(QE_MODS) $(IMEOW_MODS) $(OBJS)
-	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(IMEOW_MODS) $(QE_MODS) $(QELIBS)
+ipard.x: $(QE_MODS) $(IMEOW_MOD) $(OBJS)
+	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(IMEOW_MOD) $(QE_MODS) $(QELIBS)
+
+$(IMEOW_MOD): FORCE
+	- ( cd $(imeow_path); $(MAKE) )
+FORCE:
 
 debug:
 	- (cd ../debug ; $(MAKE))
