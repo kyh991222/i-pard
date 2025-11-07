@@ -13,11 +13,11 @@ SUBROUTINE i_propagator_RK4()
   !
   USE i_const, ONLY: ZERO_DCMPLX, zi
   USE e_scf, ONLY: e_update_vrs
-  USE i_var, ONLY: dt_ry
+  USE p_var, ONLY: dt_ry
   USE e_wave, ONLY: e_curr_evc, e_next_evc, &
                     e_old_rho, &
                     e_new_rho
-  USE i_window, ONLY: window
+  USE p_window, ONLY: window
   USE i_solver, ONLY: i_solve, i_solver_init, i_solver_fin
   IMPLICIT NONE
   INTEGER::ibnd, ipw
@@ -34,7 +34,7 @@ SUBROUTINE i_propagator_RK4()
     IF (lsda) current_spin = isk(iks)
 
     CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
-    CALL i_g2kin(vkb, -1.0_DP)
+    CALL p_g2kin(vkb, -1.0_DP)
 
     DO ibnd = 1, nbnd
       ! fixed wavefunction
@@ -58,7 +58,7 @@ SUBROUTINE i_propagator_RK4()
         END IF
       END DO
       !... Stage 2
-      ! CALL i_g2kin(iks, vkb, -0.5_DP)
+      ! CALL p_g2kin(iks, vkb, -0.5_DP)
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
@@ -75,7 +75,7 @@ SUBROUTINE i_propagator_RK4()
         END IF
       END DO
       !... Stage 3
-      ! CALL i_g2kin(iks, vkb, -0.5_DP)
+      ! CALL p_g2kin(iks, vkb, -0.5_DP)
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
@@ -92,7 +92,7 @@ SUBROUTINE i_propagator_RK4()
         END IF
       END DO
       !... Stage 4
-      ! CALL i_g2kin(iks, vkb, 0.0_DP)
+      ! CALL p_g2kin(iks, vkb, 0.0_DP)
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
@@ -107,7 +107,7 @@ SUBROUTINE i_propagator_RK4()
     END DO
   END DO
   ! ... finalize wavefunctions and charge density
-  CALL i_normalize(e_next_evc(:, :, :))
+  CALL p_normalize(e_next_evc(:, :, :))
   e_old_rho%of_r = e_new_rho%of_r
   e_old_rho%of_g = e_new_rho%of_g
   !... TODO: code changes not coresponding to move to imeow.

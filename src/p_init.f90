@@ -1,18 +1,18 @@
-SUBROUTINE i_initialize()
-  USE i_io, ONLY: i_io_open
+SUBROUTINE p_initialize()
+  USE p_io, ONLY: p_io_open
   IMPLICIT NONE
-  CALL i_read_input()
+  CALL p_read_input()
   !
   ! print QE & PW informations
   CALL e_init("IPARD")
   !
-  CALL i_io_open()
-END SUBROUTINE i_initialize
+  CALL p_io_open()
+END SUBROUTINE p_initialize
 
 !> @brief Read input data.
 !! See Quantum Espresso files for more details.
 ! Modules/read_input.f90
-SUBROUTINE i_read_input()
+SUBROUTINE p_read_input()
   USE mp, ONLY: mp_bcast
   USE mp_images, ONLY: intra_image_comm
   USE io_files, ONLY: ionode, stdout, prefix_ => prefix
@@ -21,9 +21,9 @@ SUBROUTINE i_read_input()
   USE input_parameters, ONLY: reset_input_checks
   USE check_stop, ONLY: check_stop_init
   USE e_io_input, ONLY: e_open_input, e_close_input, e_read_qe
-  USE i_namelists, ONLY: i_read_namelists
-  USE i_cards, ONLY: i_read_cards
-  USE i_var, ONLY: nstart
+  USE p_namelists, ONLY: p_read_namelists
+  USE p_cards, ONLY: p_read_cards
+  USE p_var, ONLY: nstart
   IMPLICIT NONE
   INTEGER::ierr
   CHARACTER(LEN=256)::prefix, step_char
@@ -32,13 +32,13 @@ SUBROUTINE i_read_input()
 
   WRITE (stdout, *)
   WRITE (stdout, *) '    Reading input data...'
-  CALL i_read_namelists()
-  CALL i_read_cards()
+  CALL p_read_namelists()
+  CALL p_read_cards()
   CALL e_close_input()
   !
   WRITE (stdout, *)
   WRITE (stdout, *) '    Resetting input checks...'
-  CALL i_iosys()
+  CALL p_iosys()
   !
   WRITE (step_char, '(I0)') nstart
   prefix = prefix_
@@ -50,9 +50,6 @@ SUBROUTINE i_read_input()
 
   WRITE (stdout, *)
   WRITE (stdout, *) '    Setting up input data...'
-  CALL i_setup()
-
-  CALL check_stop_init()
-  CALL setup()
+  CALL p_setup()
   prefix_ = prefix
-END SUBROUTINE i_read_input
+END SUBROUTINE p_read_input

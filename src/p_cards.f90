@@ -1,7 +1,7 @@
 !> Ref. Modules/read_cards.f90
 !> Need to totally copy.
 !> Because we will use custom cards.
-MODULE i_cards
+MODULE p_cards
   USE kinds, ONLY: DP
   USE parser, ONLY: read_line, field_count
   IMPLICIT NONE
@@ -9,13 +9,13 @@ MODULE i_cards
   LOGICAL::tend
   CHARACTER(len=256)::line
   CHARACTER(len=80)::card
-  PUBLIC::i_read_cards
+  PUBLIC::p_read_cards
 
   !... ATOMIC_VELOCITIES
   LOGICAL, PUBLIC::tionvel = .FALSE.
   REAL(DP), PUBLIC::rd_vel(3, 1000)
 CONTAINS
-  SUBROUTINE i_read_cards()
+  SUBROUTINE p_read_cards()
     USE kinds, ONLY: DP
     USE parser, ONLY: parse_unit
     USE io_global, ONLY: qestdin
@@ -35,19 +35,19 @@ CONTAINS
       !
       SELECT CASE (TRIM(card))
       CASE ('ATOMIC_VELOCITIES')
-        CALL i_read_velocities()
+        CALL p_read_velocities()
       END SELECT
     END DO
-  END SUBROUTINE i_read_cards
+  END SUBROUTINE p_read_cards
   !
 
-  SUBROUTINE i_post_read_cards(card_name)
+  SUBROUTINE p_post_read_cards(card_name)
     USE io_files, ONLY: stdout
     CHARACTER(LEN=*), INTENT(IN) :: card_name
     WRITE (stdout, *) '    Read Card: ', TRIM(card_name)
-  END SUBROUTINE i_post_read_cards
+  END SUBROUTINE p_post_read_cards
   !
-  SUBROUTINE i_read_velocities()
+  SUBROUTINE p_read_velocities()
     USE i_utils, ONLY: is_empty_line
     INTEGER::nfield, idx
     INTEGER::iat, ipol
@@ -72,12 +72,12 @@ CONTAINS
         READ (line, *) iat, ipol, vel_tmp(1)
         rd_vel(ipol, iat) = vel_tmp(1)
       ELSE
-        CALL errore(' e_read_velocities ', &
+        CALL errore(' p_read_velocities ', &
         & ' wrong entries in ATOMIC_VELOCITIES: '//line, 1)
       END IF
     END DO
     !
     tionvel = .TRUE.
-    CALL i_post_read_cards('ATOMIC_VELOCITIES')
-  END SUBROUTINE i_read_velocities
-END MODULE i_cards
+    CALL p_post_read_cards('ATOMIC_VELOCITIES')
+  END SUBROUTINE p_read_velocities
+END MODULE p_cards

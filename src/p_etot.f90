@@ -1,10 +1,23 @@
+SUBROUTINE p_etot()
+  USE kinds, ONLY: DP
+  USE i_gauge_vel, ONLY: lEext
+  IMPLICIT NONE
+  IF (lEext) THEN
+    CALL p_Eext_calc(0.0_DP)
+  END IF
+  CALL e_etot()
+END SUBROUTINE p_etot
+!
 SUBROUTINE e_write_ener_info()
   USE constants, ONLY: RYtoEV
   USE io_files, ONLY: ionode, stdout
   USE ldau, ONLY: eth
-  USE i_io_param, ONLY: iunetot, iuneigen
-  USE i_var, ONLY: curtime
-  CALL e_etot()
+  USE p_io_param, ONLY: iunetot, iuneigen
+  USE p_var, ONLY: curtime
+  USE e_scf, ONLY: e_charge
+  USE ener, ONLY: etot, ehart, etxc, ewld, eband, deband, epaw
+  IMPLICIT NONE
+  CALL p_etot()
   !
   ! CALL i_write_eigen()
   IF (.NOT. ionode) RETURN

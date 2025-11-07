@@ -1,16 +1,16 @@
 !> TODO: stop condition
-SUBROUTINE i_check_if_stop()
+SUBROUTINE p_check_if_stop()
   IMPLICIT NONE
-END SUBROUTINE i_check_if_stop
+END SUBROUTINE p_check_if_stop
 !
 SUBROUTINE stop_ipard()
-  USE i_io, ONLY: i_io_close
-  CALL i_io_close()
+  USE p_io, ONLY: p_io_close
+  CALL p_io_close()
   CALL dealloc_ipard()
   ! print clock
   CALL e_fin()
   WRITE (stdout, '(/,A)') "  IPARD computation times:"
-  CALL i_print_clock_ipard()
+  CALL p_print_clock_ipard()
 END SUBROUTINE stop_ipard
 !
 SUBROUTINE dealloc_ipard()
@@ -21,7 +21,7 @@ SUBROUTINE dealloc_ipard()
   CALL e_wvfct_deallocate()
 END SUBROUTINE dealloc_ipard
 !
-SUBROUTINE i_print_clock_ipard()
+SUBROUTINE p_print_clock_ipard()
   USE io_global, ONLY: stdout
   USE i_ppsi, ONLY: i_ppsi_print_clock
   IMPLICIT NONE
@@ -40,4 +40,4 @@ SUBROUTINE i_print_clock_ipard()
 
   CALL i_ppsi_print_clock()
 7556 FORMAT(/, 5X, 'Called by ', A, ':')
-END SUBROUTINE i_print_clock_ipard
+END SUBROUTINE p_print_clock_ipard

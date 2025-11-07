@@ -1,4 +1,4 @@
-MODULE i_window
+MODULE p_window
   USE kinds, ONLY: DP
   IMPLICIT NONE
   PUBLIC
@@ -9,21 +9,21 @@ MODULE i_window
   LOGICAL, ALLOCATABLE::window(:, :)
   ! custom window will be re-developed in the future
 CONTAINS
-  SUBROUTINE i_alloc_win()
+  SUBROUTINE p_alloc_win()
     USE wvfct, ONLY: nbnd
     USE klist, ONLY: nks
     ALLOCATE (window(nbnd, nks))
-  END SUBROUTINE i_alloc_win
-  SUBROUTINE i_dealloc_win()
+  END SUBROUTINE p_alloc_win
+  SUBROUTINE p_dealloc_win()
     DEALLOCATE (window)
-  END SUBROUTINE i_dealloc_win
-  SUBROUTINE i_win_init()
+  END SUBROUTINE p_dealloc_win
+  SUBROUTINE p_win_init()
     USE io_files, ONLY: stdout, ionode
     USE wvfct, ONLY: nbnd
     USE klist, ONLY: nks
-    USE i_io_param, ONLY: iunwin
+    USE p_io_param, ONLY: iunwin
     INTEGER::iks, ibnd
-    CALL i_alloc_win()
+    CALL p_alloc_win()
     DO ibnd = 1, nbnd
       DO iks = 1, nks
         window(ibnd, iks) = i_is_out_win_range(ibnd, iks)
@@ -40,7 +40,7 @@ CONTAINS
       END DO
       CLOSE (iunwin)
     END IF
-  END SUBROUTINE i_win_init
+  END SUBROUTINE p_win_init
   ! ==================================================
   LOGICAL FUNCTION i_is_out_win_range(ibnd, iks)
     USE wvfct, ONLY: wg
@@ -55,4 +55,4 @@ CONTAINS
       END IF
     END IF
   END FUNCTION i_is_out_win_range
-END MODULE i_window
+END MODULE p_window

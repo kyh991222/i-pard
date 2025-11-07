@@ -1,4 +1,4 @@
-SUBROUTINE i_normalize(i_evc)
+SUBROUTINE p_normalize(i_evc)
   USE kinds, ONLY: DP
   USE mp, ONLY: mp_sum
   USE mp_global, ONLY: my_bgrp_id, nbgrp, intra_bgrp_comm
@@ -59,4 +59,4 @@ SUBROUTINE i_normalize(i_evc)
     END DO
   END DO
   RETURN
-END SUBROUTINE i_normalize
+END SUBROUTINE p_normalize

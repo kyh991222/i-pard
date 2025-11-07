@@ -66,7 +66,7 @@ CONTAINS
   SUBROUTINE e_rho_init()
     USE buffers, ONLY: get_buffer
     USE io_files, ONLY: diropn
-    USE i_var, ONLY: idx_time
+    USE p_var, ONLY: idx_time
     USE e_wvfct, ONLY: e_read_wfcs
     USE e_scf, ONLY: e_update_vrs
     INTEGER, EXTERNAL:: find_free_unit

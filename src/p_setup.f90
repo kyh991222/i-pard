@@ -1,11 +1,11 @@
 !> subroutine for i_input
-SUBROUTINE i_setup()
+SUBROUTINE p_setup()
   IMPLICIT NONE
-  CALL i_setup_pw()
-  CALL i_setup_ipard()
+  CALL p_setup_pw()
+  CALL p_setup_ipard()
 CONTAINS
   ! ==================================================
-  SUBROUTINE i_setup_pw()
+  SUBROUTINE p_setup_pw()
     USE fft_base, ONLY: dfftp
     USE control_flags, ONLY: noinv
     USE symm_base, ONLY: nosym
@@ -34,24 +34,24 @@ CONTAINS
     END IF
     ALLOCATE (if_pos(3, nat))
     if_pos = 1
-  END SUBROUTINE i_setup_pw
+  END SUBROUTINE p_setup_pw
   ! ==================================================
-  SUBROUTINE i_setup_ipard()
+  SUBROUTINE p_setup_ipard()
     USE i_ppsi, ONLY: i_ppsi_setup
     USE i_gauge_vel, ONLY: i_Eext_setup
     USE i_propa, ONLY: i_propa_setup
     USE e_wave, ONLY: e_rho_init
-    USE i_window, ONLY: i_win_init
+    USE p_window, ONLY: p_win_init
     USE e_motion, ONLY: e_motion_init
-    USE i_current, ONLY: i_current_setup
+    USE p_current, ONLY: p_current_setup
     CALL i_ppsi_setup()
     CALL i_Eext_setup()
     CALL i_propa_setup()
 
     CALL e_rho_init()
     CALL p_Eext_setup()
-    CALL i_win_init()
+    CALL p_win_init()
     CALL e_motion_init()
-    CALL i_current_setup()
-  END SUBROUTINE i_setup_ipard
-END SUBROUTINE i_setup
+    CALL p_current_setup()
+  END SUBROUTINE p_setup_ipard
+END SUBROUTINE p_setup

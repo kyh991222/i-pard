@@ -33,8 +33,8 @@ CONTAINS
     USE io_files, ONLY: stdout
     USE cell_base, ONLY: alat
     USE ions_base, ONLY: amass, ityp, nat, if_pos
-    USE i_var, ONLY: force_old => force
-    USE i_cards, ONLY: tionvel, rd_vel
+    USE p_var, ONLY: force_old => force
+    USE p_cards, ONLY: tionvel, rd_vel
     INTEGER::iat, ipol
     REAL(DP)::factor
     !
@@ -114,7 +114,7 @@ CONTAINS
     USE io_global, ONLY: ionode, ionode_id
     USE cell_base, ONLY: alat
     USE ions_base, ONLY: tau, nat
-    USE i_var, ONLY: dt_ry, force_old => force
+    USE p_var, ONLY: dt_ry, force_old => force
     INTEGER::iat
     IF (.NOT. lmotion) RETURN
     IF (ionode) THEN
@@ -131,7 +131,7 @@ CONTAINS
     USE ions_base, ONLY: nat
     USE cell_base, ONLY: alat
     USE force_mod, ONLY: force_new => force
-    USE i_var, ONLY: dt_ry, force_old => force
+    USE p_var, ONLY: dt_ry, force_old => force
     INTEGER::iat
     IF (.NOT. lmotion) RETURN
     CALL e_forces()
@@ -148,8 +148,8 @@ CONTAINS
     USE ions_base, ONLY: nat, tau
     USE cell_base, ONLY: alat
     USE ener, ONLY: etot
-    USE i_io_param, ONLY: energy_step, iunesum, iunpos
-    USE i_var, ONLY: idx_time, curtime
+    USE p_io_param, ONLY: energy_step, iunesum, iunpos
+    USE p_var, ONLY: idx_time, curtime
     INTEGER::iat
     REAL(DP)::ekin, tau_tmp(3, nat)
     IF (.NOT. lmotion) RETURN

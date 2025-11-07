@@ -30,10 +30,11 @@ END SUBROUTINE p_Eext_setup
 
 SUBROUTINE p_Eext_calc(shift)
   USE kinds, ONLY: DP
-  USE i_var, ONLY: idx_time, dt_ry
+  USE p_var, ONLY: idx_time, dt_ry
   USE i_gauge_vel, ONLY: i_Eext_calc
   REAL(DP), INTENT(IN)::shift
   REAL(DP)::cur_time_ry
   cur_time_ry = (idx_time + shift)*dt_ry
   CALL i_Eext_calc(cur_time_ry)
 END SUBROUTINE p_Eext_calc
+

@@ -1,4 +1,4 @@
-MODULE i_current
+MODULE p_current
   USE constants, ONLY: DP, ELECTRON_SI
   USE i_const, ONLY: RY_SEC, e1
   IMPLICIT NONE
@@ -14,19 +14,19 @@ MODULE i_current
              1.0E+6_DP*(ELECTRON_SI/e1) &
              /(RY_SEC)
 CONTAINS
-  SUBROUTINE i_current_bcast()
+  SUBROUTINE p_current_bcast()
     USE mp, ONLY: mp_bcast
     USE mp_images, ONLY: intra_image_comm
     USE io_files, ONLY: ionode_id
     CALL mp_bcast(lcurrent, ionode_id, intra_image_comm)
     CALL mp_bcast(dim, ionode_id, intra_image_comm)
-  END SUBROUTINE i_current_bcast
+  END SUBROUTINE p_current_bcast
   !
-  SUBROUTINE i_current_setup()
+  SUBROUTINE p_current_setup()
     USE constants, ONLY: BOHR_RADIUS_ANGS
     USE cell_base, ONLY: at, alat
     USE cell_base, ONLY: omega
-    USE i_io_param, ONLY: iuncurrent
+    USE p_io_param, ONLY: iuncurrent
     IF (.NOT. lcurrent) RETURN
     !
     OPEN (unit=iuncurrent, file=file_current)
@@ -55,16 +55,16 @@ CONTAINS
     CASE default
       CALL errore("i_current_init", "invalid dimension for current calculation", 1)
     END SELECT
-  END SUBROUTINE i_current_setup
-  SUBROUTINE i_write_current()
+  END SUBROUTINE p_current_setup
+  SUBROUTINE p_write_current()
     USE mp, ONLY: mp_sum
     USE mp_pools, ONLY: inter_pool_comm
     USE wvfct, ONLY: nbnd, wg, npw, iks => current_k
     USE klist, ONLY: nks, ngk
     USE lsda_mod, ONLY: isk, current_spin
     USE i_const, ONLY: m_inv, e1
-    USE i_io_param, ONLY: iuncurrent, energy_step
-    USE i_var, ONLY: curtime, idx_time
+    USE p_io_param, ONLY: iuncurrent, energy_step
+    USE p_var, ONLY: curtime, idx_time
     USE e_wave, ONLY: e_next_evc
     USE i_ppsi, ONLY: i_pmat_diag
     INTEGER::ibnd, ipol, jpol
@@ -93,6 +93,6 @@ CONTAINS
     CALL mp_sum(j_val, inter_pool_comm)
     WRITE (iuncurrent, '(F12.6, 3(1X, F18.10))') &
       curtime, (j_val(ipol)*conv_factor, ipol=1, dim)
-  END SUBROUTINE i_write_current
+  END SUBROUTINE p_write_current
 
-END MODULE i_current
+END MODULE p_current

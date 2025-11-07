@@ -1,4 +1,4 @@
-MODULE i_var
+MODULE p_var
   USE kinds, ONLY: DP
   IMPLICIT NONE
   SAVE
@@ -20,4 +20,4 @@ MODULE i_var
 
   !... Quantities
   REAL(DP), ALLOCATABLE::force(:, :) !< forces on atoms
-END MODULE i_var
+END MODULE p_var

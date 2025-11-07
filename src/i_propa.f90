@@ -16,7 +16,7 @@ CONTAINS
   ! ================================================== !
   SUBROUTINE i_propa_setup()
     USE io_global, ONLY: stdout
-    USE i_io_param, ONLY: wfc_step
+    USE p_io_param, ONLY: wfc_step
     USE input_parameters, ONLY: nstep
     USE e_motion, ONLY: lmotion
     SELECT CASE (propagator)

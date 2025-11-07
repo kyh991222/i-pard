@@ -1,4 +1,4 @@
-MODULE i_io_param
+MODULE p_io_param
   IMPLICIT NONE
   PUBLIC
   !
@@ -23,4 +23,4 @@ MODULE i_io_param
   !> io unit for current
   INTEGER, PARAMETER::iuncurrent = 205
   INTEGER, PARAMETER::iunEfield = 206
-END MODULE i_io_param
+END MODULE p_io_param

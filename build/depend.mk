@@ -1,24 +1,23 @@
-e_wvfct.o : i_var.o 
-p_etot.o : i_var.o i_io_param.o 
-e_motion.o : i_io_param.o i_cards.o i_var.o 
-i_cards.o : 
-i_init.o : i_var.o i_cards.o i_namelists.o i_io.o 
-i_io.o : i_var.o e_motion.o i_io_param.o 
-i_iosys.o : i_var.o e_motion.o 
-i_namelists.o : i_current.o i_propa.o i_window.o i_var.o i_io_param.o e_motion.o 
-i_normalize.o : 
-i_setup.o : i_current.o e_motion.o i_window.o e_wvfct.o i_propa.o 
-i_stop.o : e_wvfct.o e_motion.o i_io.o 
-i_var.o : 
-i_current.o : e_wvfct.o i_var.o i_io_param.o 
-i_g2kin.o : 
-i_window.o : i_io_param.o 
-p_ext.o : i_var.o 
-ipard.o : e_wvfct.o i_current.o e_motion.o i_io.o i_propa.o i_io_param.o i_var.o 
-i_propa.o : e_motion.o i_io_param.o 
-i_propagator_CN.o : i_solver.o i_window.o e_wvfct.o i_var.o 
-i_propagator_imCN.o : i_solver.o i_window.o i_propa.o e_wvfct.o i_var.o 
-i_propagator_RK4.o : i_solver.o i_window.o e_wvfct.o i_var.o 
-i_solver_cgs.o : i_solver.o i_propa.o i_var.o 
+e_motion.o : p_io_param.o p_cards.o p_var.o 
+e_wvfct.o : p_var.o 
+ipard.o : e_wvfct.o p_current.o e_motion.o p_io.o i_propa.o p_io_param.o p_var.o 
+i_propa.o : e_motion.o p_io_param.o 
+i_propagator_CN.o : i_solver.o p_window.o e_wvfct.o p_var.o 
+i_propagator_imCN.o : i_solver.o p_window.o i_propa.o e_wvfct.o p_var.o 
+i_propagator_RK4.o : i_solver.o p_window.o e_wvfct.o p_var.o 
+i_solver_cgs.o : i_solver.o i_propa.o p_var.o 
 i_solver.o : i_propa.o 
-enum_calc.o : 
+p_cards.o : 
+p_current.o : e_wvfct.o p_var.o p_io_param.o 
+p_etot.o : p_var.o p_io_param.o 
+p_ext.o : p_var.o 
+p_g2kin.o : 
+p_init.o : p_var.o p_cards.o p_namelists.o p_io.o 
+p_io.o : p_var.o e_motion.o p_io_param.o 
+p_iosys.o : p_var.o e_motion.o 
+p_namelists.o : p_current.o p_window.o i_propa.o p_var.o p_io_param.o e_motion.o 
+p_normalize.o : 
+p_setup.o : p_current.o e_motion.o p_window.o e_wvfct.o i_propa.o 
+p_stop.o : e_wvfct.o e_motion.o p_io.o 
+p_var.o : 
+p_window.o : p_io_param.o 
