@@ -19,7 +19,7 @@ CONTAINS
     USE kinds, ONLY: DP
     USE parser, ONLY: parse_unit
     USE io_global, ONLY: qestdin
-    USE i_utils, ONLY: capitalize
+    USE i_utils, ONLY: capitalize, is_empty_line
     USE read_cards_module
     INTEGER::ios
     !
@@ -27,7 +27,7 @@ CONTAINS
     DO
       CALL read_line(line, end_of_file=tend)
       IF (tend) EXIT
-      IF (empty_line()) CYCLE
+      IF (is_empty_line(line)) CYCLE
       CALL capitalize(line)
       !
       READ (line, *, iostat=ios) card
@@ -40,16 +40,7 @@ CONTAINS
     END DO
   END SUBROUTINE i_read_cards
   !
-  FUNCTION empty_line()
-    !> Check if the line is empty
-    !> or comment, slash, "END"
-    LOGICAL::empty_line
-    empty_line = .FALSE.
-    IF (line == ' ' .OR. line(1:1) == '#' .OR. &
-        line == '/' .OR. line(1:1) == '!' .OR. &
-        line == 'END') empty_line = .TRUE.
-  END FUNCTION empty_line
-  !
+
   SUBROUTINE i_post_read_cards(card_name)
     USE io_files, ONLY: stdout
     CHARACTER(LEN=*), INTENT(IN) :: card_name
@@ -57,6 +48,7 @@ CONTAINS
   END SUBROUTINE i_post_read_cards
   !
   SUBROUTINE i_read_velocities()
+    USE i_utils, ONLY: is_empty_line
     INTEGER::nfield, idx
     INTEGER::iat, ipol
     REAL(DP)::vel_tmp(3)
@@ -70,7 +62,7 @@ CONTAINS
     DO
       CALL read_line(line, end_of_file=tend)
       IF (tend) EXIT
-      IF (empty_line()) EXIT
+      IF (is_empty_line(line)) EXIT
       CALL field_count(nfield, line)
       !
       IF (nfield == 4) THEN !> iat, vel_x, vel_y, vel_z

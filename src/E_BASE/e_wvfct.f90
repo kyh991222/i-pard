@@ -51,6 +51,17 @@ CONTAINS
     !
     ALLOCATE (e_curr_vrs(dffts%nnr, nspin))
   END SUBROUTINE e_wvfct_allocate
+  !
+  SUBROUTINE e_wvfct_deallocate()
+    DEALLOCATE (e_init_evc)
+    DEALLOCATE (e_prev_evc)
+    DEALLOCATE (e_next_evc)
+    DEALLOCATE (e_curr_evc)
+    DEALLOCATE (e_old_rho%of_r)
+    DEALLOCATE (e_old_rho%of_g)
+    DEALLOCATE (e_curr_vrs)
+    DEALLOCATE (e_next_vrs)
+  END SUBROUTINE e_wvfct_deallocate
   ! ==================================================
   SUBROUTINE e_rho_init()
     USE buffers, ONLY: get_buffer

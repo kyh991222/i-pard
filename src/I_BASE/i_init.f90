@@ -20,7 +20,7 @@ SUBROUTINE i_read_input()
   USE open_close_input_file, ONLY: open_input_file, close_input_file
   USE input_parameters, ONLY: reset_input_checks
   USE check_stop, ONLY: check_stop_init
-  USE e_io_input, ONLY: e_read_qe
+  USE e_io_input, ONLY: e_open_input, e_close_input, e_read_qe
   USE i_namelists, ONLY: i_read_namelists
   USE i_cards, ONLY: i_read_cards
   USE i_var, ONLY: nstart
@@ -28,15 +28,13 @@ SUBROUTINE i_read_input()
   INTEGER::ierr
   CHARACTER(LEN=256)::prefix, step_char
   !
-  IF (ionode) ierr = open_input_file()
-  CALL mp_bcast(ierr, ionode_id, intra_image_comm)
-  IF (ierr > 0) CALL errore('i_read_input', 'Error opening input file', ierr)
+  CALL e_open_input()
 
   WRITE (stdout, *)
   WRITE (stdout, *) '    Reading input data...'
   CALL i_read_namelists()
   CALL i_read_cards()
-  IF (ionode) ierr = close_input_file()
+  CALL e_close_input()
   !
   WRITE (stdout, *)
   WRITE (stdout, *) '    Resetting input checks...'

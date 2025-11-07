@@ -15,19 +15,10 @@ END SUBROUTINE stop_ipard
 !
 SUBROUTINE dealloc_ipard()
   USE e_motion, ONLY: dealloc_e_motion_vars
-  USE e_wave, ONLY: e_init_evc, e_prev_evc, e_curr_evc, e_next_evc, &
-                    e_old_rho, &
-                    e_curr_vrs, e_next_vrs
+  USE e_wave, ONLY: e_wvfct_deallocate
   IMPLICIT NONE
   CALL dealloc_e_motion_vars()
-  DEALLOCATE (e_init_evc)
-  DEALLOCATE (e_prev_evc)
-  DEALLOCATE (e_next_evc)
-  DEALLOCATE (e_curr_evc)
-  DEALLOCATE (e_old_rho%of_r)
-  DEALLOCATE (e_old_rho%of_g)
-  DEALLOCATE (e_curr_vrs)
-  DEALLOCATE (e_next_vrs)
+  CALL e_wvfct_deallocate()
 END SUBROUTINE dealloc_ipard
 !
 SUBROUTINE i_print_clock_ipard()
