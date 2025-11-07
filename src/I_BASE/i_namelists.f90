@@ -11,7 +11,7 @@ MODULE i_namelists
   !... &Ipard
   USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp
   USE i_window, ONLY: win_enable, win_preview, window
-  USE e_ppsi, ONLY: lMomentum, lNonlocal
+  USE i_ppsi, ONLY: lMomentum, lNonlocal
   USE i_propa, ONLY: propagator
   USE i_current, ONLY: lcurrent, dim
   !
@@ -61,7 +61,6 @@ CONTAINS
     IF (ionode) READ (qestdin, IPARD, IOSTAT=ios)
     CALL check_namelist_read(ios, qestdin, 'IPARD')
     CALL i_ipard_bcast()
-    CALL i_ipard_checkin()
     WRITE (stdout, 1221) 'IPARD'
 1221 FORMAT(5X, 'Read Namelist: &', A)
   END SUBROUTINE i_read_namelists
@@ -116,22 +115,14 @@ CONTAINS
     USE i_gauge_vel, ONLY: i_Eext_bcast
     USE i_propa, ONLY: i_propa_bcast
     USE i_current, ONLY: i_current_bcast
-    USE e_ppsi, ONLY: e_ppsi_bcast
+    USE i_ppsi, ONLY: i_ppsi_bcast
     CALL i_Eext_bcast()
     ! window
     CALL mp_bcast(win_enable, ionode_id, intra_image_comm)
     CALL i_propa_bcast()
     CALL i_current_bcast()
-    CALL e_ppsi_bcast()
+    CALL i_ppsi_bcast()
+    !
   END SUBROUTINE i_ipard_bcast
-  !
-  SUBROUTINE i_ipard_checkin()
-    USE i_gauge_vel, ONLY: i_Eext_checkin
-    USE i_propa, ONLY: i_propa_checkin
-    USE e_ppsi, ONLY: e_ppsi_init
-    CALL i_Eext_checkin()
-    CALL i_propa_checkin()
-    CALL e_ppsi_init()
-  END SUBROUTINE i_ipard_checkin
   ! ==================================================
 END MODULE i_namelists

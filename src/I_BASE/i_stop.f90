@@ -32,6 +32,7 @@ END SUBROUTINE dealloc_ipard
 !
 SUBROUTINE i_print_clock_ipard()
   USE io_global, ONLY: stdout
+  USE i_ppsi, ONLY: i_ppsi_print_clock
   IMPLICIT NONE
   CALL print_clock("i_init_run")
   CALL print_clock("i_initialize")
@@ -45,5 +46,7 @@ SUBROUTINE i_print_clock_ipard()
 
   WRITE (stdout, 7556) 'i_iter_end'
   CALL print_clock("i_write_wfc")
+
+  CALL i_ppsi_print_clock()
 7556 FORMAT(/, 5X, 'Called by ', A, ':')
 END SUBROUTINE i_print_clock_ipard

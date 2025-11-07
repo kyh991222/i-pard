@@ -14,24 +14,21 @@ CONTAINS
     CALL mp_bcast(propagator, ionode_id, intra_image_comm)
   END SUBROUTINE i_propa_bcast
   ! ================================================== !
-  SUBROUTINE i_read_only_setup()
+  SUBROUTINE i_propa_setup()
+    USE io_global, ONLY: stdout
     USE i_io_param, ONLY: wfc_step
     USE input_parameters, ONLY: nstep
     USE e_motion, ONLY: lmotion
-    wfc_step = nstep + 1 !< no save wfc
-    IF (lmotion) THEN
-      CALL errore('i_read_only_setup', &
-                  'read-only with ionic motion is not implemented.', 1)
-    END IF
-  END SUBROUTINE i_read_only_setup
-  !
-  SUBROUTINE i_propa_checkin()
-    USE io_global, ONLY: stdout
     SELECT CASE (propagator)
     CASE ('read', 'read-only')
       propagator_id = -1
       WRITE (stdout, '(5X,A)') ' Propagator: No propagation (wfc read from file)'
-      CALL i_read_only_setup()
+      !
+      wfc_step = nstep + 1 !< no save wfc
+      IF (lmotion) THEN
+        CALL errore('i_read_only_setup', &
+                    'read-only with ionic motion is not implemented.', 1)
+      END IF
     CASE ('Crank-Nicolson', 'CN')
       propagator_id = 0
       WRITE (stdout, '(5X,A)') ' Propagator: Explicit Crank-Nicolson'
@@ -44,7 +41,7 @@ CONTAINS
     CASE DEFAULT
       CALL errore('i_iosys', 'Unsupported propagator: '//TRIM(propagator), 1)
     END SELECT
-  END SUBROUTINE i_propa_checkin
+  END SUBROUTINE i_propa_setup
   ! ================================================== !
   SUBROUTINE i_propagation()
     IMPLICIT NONE

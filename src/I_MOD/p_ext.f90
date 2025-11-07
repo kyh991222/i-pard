@@ -1,9 +1,10 @@
-SUBROUTINE p_Eext_init()
+SUBROUTINE p_Eext_setup()
   USE kinds, ONLY: DP
   USE e_posi, ONLY: e_posi_init
   USE i_gauge_vel, ONLY: field_type, E_amp, E_current, vec_pot, &
-                         i_Eext_calc
+                         i_Eext_setup, i_Eext_calc
 
+  CALL i_Eext_setup()
   IF (ionode .AND. (field_type /= 0)) THEN
     E_amp = E_amp*E_ry2si
 
@@ -25,7 +26,7 @@ SUBROUTINE p_Eext_init()
     E_amp = E_amp/E_ry2si
     CALL e_posi_init()
   END IF
-END SUBROUTINE p_Eext_init
+END SUBROUTINE p_Eext_setup
 
 SUBROUTINE p_Eext_calc(shift)
   USE kinds, ONLY: DP

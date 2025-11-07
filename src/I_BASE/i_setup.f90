@@ -37,12 +37,19 @@ CONTAINS
   END SUBROUTINE i_setup_pw
   ! ==================================================
   SUBROUTINE i_setup_ipard()
+    USE i_ppsi, ONLY: i_ppsi_setup
+    USE i_gauge_vel, ONLY: i_Eext_setup
+    USE i_propa, ONLY: i_propa_setup
     USE e_wave, ONLY: e_rho_init
     USE i_window, ONLY: i_win_init
     USE e_motion, ONLY: e_motion_init
     USE i_current, ONLY: i_current_setup
+    CALL i_ppsi_setup()
+    CALL i_Eext_setup()
+    CALL i_propa_setup()
+
     CALL e_rho_init()
-    CALL p_Eext_init()
+    CALL p_Eext_setup()
     CALL i_win_init()
     CALL e_motion_init()
     CALL i_current_setup()
