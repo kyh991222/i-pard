@@ -2,6 +2,9 @@ MODULE i_solver
   USE kinds, ONLY: DP
   IMPLICIT NONE
   PUBLIC
+  !... linear solver iter
+  INTEGER::lmax = 300
+  !
   REAL(DP)::l_sum
   REAL(DP)::thr_sum
 CONTAINS

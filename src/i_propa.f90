@@ -1,4 +1,5 @@
 MODULE i_propa
+  USE kinds, ONLY: DP
   IMPLICIT NONE
   PUBLIC
   INTEGER::idx_ham
@@ -6,6 +7,9 @@ MODULE i_propa
   !< for implicit method
   CHARACTER(LEN=20)::propagator = 'Crank-Nicolson'
   INTEGER::propagator_id = 1
+  !... propagator iter
+  INTEGER::mmax = 20
+  REAL(DP)::eps = 1.E-6_DP !< thr. for implicit hamiltonian
 CONTAINS
   SUBROUTINE i_propa_bcast()
     USE mp, ONLY: mp_bcast

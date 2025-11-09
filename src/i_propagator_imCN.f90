@@ -18,12 +18,12 @@ SUBROUTINE i_propagator_imCN()
   !
   USE i_const, ONLY: ZERO_DCMPLX
   USE e_scf, ONLY: e_update_vrs
-  USE p_var, ONLY: dt_ry, mmax, eps
+  USE p_var, ONLY: dt_ry
   USE e_wave, ONLY: e_prev_evc, &
                     e_curr_evc, e_next_evc, &
                     e_old_rho, e_new_rho, &
                     e_curr_vrs, e_next_vrs
-  USE i_propa, ONLY: idx_ham
+  USE i_propa, ONLY: idx_ham, mmax, eps
   USE p_window, ONLY: window
   USE i_solver, ONLY: i_solve, l_sum, &
                       i_solver_init, i_solver_fin

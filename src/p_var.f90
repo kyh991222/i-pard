@@ -12,12 +12,6 @@ MODULE p_var
   INTEGER::nmax !< maximum idx of time steps
   INTEGER::nstart = 0 !< starting idx of time steps
 
-  !... propagator iter
-  INTEGER::mmax = 20
-  REAL(DP)::eps = 1.E-6_DP !< thr. for implicit hamiltonian
-  !... linear solver iter
-  INTEGER::lmax = 300
-
   !... Quantities
   REAL(DP), ALLOCATABLE::force(:, :) !< forces on atoms
 END MODULE p_var

@@ -9,9 +9,9 @@ SUBROUTINE i_solve_cgs(b_rhs, x_lhs)
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX, ONE_DCMPLX
-  USE p_var, ONLY: dt_ry, lmax
+  USE p_var, ONLY: dt_ry
   USE i_propa, ONLY: idx_ham
-  USE i_solver, ONLY: thr_sum, l_sum
+  USE i_solver, ONLY: lmax, l_sum, thr_sum
   !
   IMPLICIT NONE
   COMPLEX(DP), INTENT(IN)::b_rhs(npwx*npol)
