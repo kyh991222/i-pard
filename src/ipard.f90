@@ -74,13 +74,13 @@ CONTAINS
   !
   SUBROUTINE i_iter_setup()
     USE e_scf, ONLY: e_update_vrs
-    USE e_wave, ONLY: e_prev_evc, e_curr_evc, e_next_evc, &
-                      e_curr_vrs, e_next_vrs
+    USE p_wvfct, ONLY: p_prev_evc, p_curr_evc, p_next_evc, &
+                       p_curr_vrs, p_next_vrs
     USE e_motion, ONLY: lmotion, e_move_ions
     CALL start_clock("i_iter_setup")
-    e_prev_evc = e_curr_evc
-    e_curr_evc = e_next_evc
-    e_curr_vrs = e_next_vrs
+    p_prev_evc = p_curr_evc
+    p_curr_evc = p_next_evc
+    p_curr_vrs = p_next_vrs
     IF (lmotion) THEN
       CALL e_move_ions()
       CALL e_update_vrs()

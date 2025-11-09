@@ -14,9 +14,8 @@ SUBROUTINE i_propagator_RK4()
   USE i_const, ONLY: ZERO_DCMPLX, zi
   USE e_scf, ONLY: e_update_vrs
   USE p_var, ONLY: dt_ry
-  USE e_wave, ONLY: e_curr_evc, e_next_evc, &
-                    e_old_rho, &
-                    e_new_rho
+  USE p_wvfct, ONLY: p_curr_evc, p_next_evc, &
+                     p_old_rho, p_new_rho
   USE p_window, ONLY: window
   USE i_solver, ONLY: i_solve, i_solver_init, i_solver_fin
   IMPLICIT NONE
@@ -41,18 +40,18 @@ SUBROUTINE i_propagator_RK4()
       IF (window(ibnd, iks)) CYCLE
       !
       !... Stage 1
-      CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
+      CALL e_hs_1psi(p_curr_evc(:, ibnd, iks), H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
-        e_next_evc(ipw, ibnd, iks) = e_curr_evc(ipw, ibnd, iks) + (dt_ry/6)*k_RK(ipw)
-        tmp_evc(ipw) = e_curr_evc(ipw, ibnd, iks) &
+        p_next_evc(ipw, ibnd, iks) = p_curr_evc(ipw, ibnd, iks) + (dt_ry/6)*k_RK(ipw)
+        tmp_evc(ipw) = p_curr_evc(ipw, ibnd, iks) &
                        + (dt_ry/2)*k_RK(ipw)
 
         IF (noncolin) THEN
           k_RK(ipw + npwx) = -zi*H_evc(ipw + npwx)
-          e_next_evc(ipw + npwx, ibnd, iks) = e_next_evc(ipw + npwx, ibnd, iks) &
+          p_next_evc(ipw + npwx, ibnd, iks) = p_next_evc(ipw + npwx, ibnd, iks) &
                                               + (dt_ry/6)*k_RK(ipw + npwx)
-          tmp_evc(ipw + npwx) = e_curr_evc(ipw + npwx, ibnd, iks) &
+          tmp_evc(ipw + npwx) = p_curr_evc(ipw + npwx, ibnd, iks) &
                                 + (dt_ry/2)*k_RK(ipw + npwx)
 
         END IF
@@ -62,15 +61,15 @@ SUBROUTINE i_propagator_RK4()
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
-        e_next_evc(ipw, ibnd, iks) = e_next_evc(ipw, ibnd, iks) + (dt_ry/3)*k_RK(ipw)
-        tmp_evc(ipw) = e_curr_evc(ipw, ibnd, iks) &
+        p_next_evc(ipw, ibnd, iks) = p_next_evc(ipw, ibnd, iks) + (dt_ry/3)*k_RK(ipw)
+        tmp_evc(ipw) = p_curr_evc(ipw, ibnd, iks) &
                        + (dt_ry/2)*k_RK(ipw)
 
         IF (noncolin) THEN
           k_RK(ipw + npwx) = -zi*H_evc(ipw + npwx)
-          e_next_evc(ipw + npwx, ibnd, iks) = e_next_evc(ipw + npwx, ibnd, iks) &
+          p_next_evc(ipw + npwx, ibnd, iks) = p_next_evc(ipw + npwx, ibnd, iks) &
                                               + (dt_ry/3)*k_RK(ipw + npwx)
-          tmp_evc(ipw + npwx) = e_curr_evc(ipw + npwx, ibnd, iks) &
+          tmp_evc(ipw + npwx) = p_curr_evc(ipw + npwx, ibnd, iks) &
                                 + (dt_ry/2)*k_RK(ipw + npwx)
         END IF
       END DO
@@ -79,15 +78,15 @@ SUBROUTINE i_propagator_RK4()
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
-        e_next_evc(ipw, ibnd, iks) = e_next_evc(ipw, ibnd, iks) + (dt_ry/3)*k_RK(ipw)
-        tmp_evc(ipw) = e_curr_evc(ipw, ibnd, iks) &
+        p_next_evc(ipw, ibnd, iks) = p_next_evc(ipw, ibnd, iks) + (dt_ry/3)*k_RK(ipw)
+        tmp_evc(ipw) = p_curr_evc(ipw, ibnd, iks) &
                        + dt_ry*k_RK(ipw)
 
         IF (noncolin) THEN
           k_RK(ipw + npwx) = -zi*H_evc(ipw + npwx)
-          e_next_evc(ipw + npwx, ibnd, iks) = e_next_evc(ipw + npwx, ibnd, iks) &
+          p_next_evc(ipw + npwx, ibnd, iks) = p_next_evc(ipw + npwx, ibnd, iks) &
                                               + (dt_ry/3)*k_RK(ipw + npwx)
-          tmp_evc(ipw + npwx) = e_curr_evc(ipw + npwx, ibnd, iks) &
+          tmp_evc(ipw + npwx) = p_curr_evc(ipw + npwx, ibnd, iks) &
                                 + dt_ry*k_RK(ipw + npwx)
         END IF
       END DO
@@ -96,20 +95,20 @@ SUBROUTINE i_propagator_RK4()
       CALL e_hs_1psi(tmp_evc, H_evc, S_evc)
       DO ipw = 1, npw
         k_RK(ipw) = -zi*H_evc(ipw)
-        e_next_evc(ipw, ibnd, iks) = e_next_evc(ipw, ibnd, iks) + (dt_ry/6)*k_RK(ipw)
+        p_next_evc(ipw, ibnd, iks) = p_next_evc(ipw, ibnd, iks) + (dt_ry/6)*k_RK(ipw)
 
         IF (noncolin) THEN
           k_RK(ipw + npwx) = -zi*H_evc(ipw + npwx)
-          e_next_evc(ipw + npwx, ibnd, iks) = e_next_evc(ipw + npwx, ibnd, iks) &
+          p_next_evc(ipw + npwx, ibnd, iks) = p_next_evc(ipw + npwx, ibnd, iks) &
                                               + (dt_ry/6)*k_RK(ipw + npwx)
         END IF
       END DO
     END DO
   END DO
   ! ... finalize wavefunctions and charge density
-  CALL p_normalize(e_next_evc(:, :, :))
-  e_old_rho%of_r = e_new_rho%of_r
-  e_old_rho%of_g = e_new_rho%of_g
+  CALL p_normalize(p_next_evc(:, :, :))
+  p_old_rho%of_r = p_new_rho%of_r
+  p_old_rho%of_g = p_new_rho%of_g
   !... TODO: code changes not coresponding to move to imeow.
   CALL e_update_vrs()
   ! TODO: code changes not coresponding to move to imeow. ...!

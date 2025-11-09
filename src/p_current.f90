@@ -65,7 +65,7 @@ CONTAINS
     USE i_const, ONLY: m_inv, e1
     USE p_io_param, ONLY: iuncurrent, energy_step
     USE p_var, ONLY: curtime, idx_time
-    USE e_wave, ONLY: e_next_evc
+    USE p_wvfct, ONLY: p_next_evc
     USE i_ppsi, ONLY: i_pmat_diag
     INTEGER::ibnd, ipol, jpol
     COMPLEX(DP)::p_mat(nbnd, 3)
@@ -79,7 +79,7 @@ CONTAINS
     DO iks = 1, nks
       npw = ngk(iks)
       current_spin = isk(iks)
-      CALL i_pmat_diag(e_next_evc(:, :, iks), p_mat)
+      CALL i_pmat_diag(p_next_evc(:, :, iks), p_mat)
       !> J = -e/V/m * sum_nk w_nk * p_nk
       DO ibnd = 1, nbnd
         DO ipol = 1, dim

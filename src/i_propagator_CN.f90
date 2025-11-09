@@ -16,10 +16,10 @@ SUBROUTINE i_propagator_CN()
   USE i_const, ONLY: ZERO_DCMPLX
   USE p_var, ONLY: dt_ry
   USE e_scf, ONLY: e_update_vrs
-  USE e_wave, ONLY: e_prev_evc, &
-                    e_curr_evc, e_next_evc, &
-                    e_old_rho, e_new_rho, &
-                    e_curr_vrs, e_next_vrs
+  USE p_wvfct, ONLY: p_prev_evc, &
+                     p_curr_evc, p_next_evc, &
+                     p_old_rho, p_new_rho, &
+                     p_curr_vrs, p_next_vrs
   USE p_window, ONLY: window
   USE i_solver, ONLY: i_solve, i_solver_init, i_solver_fin
 
@@ -32,12 +32,12 @@ SUBROUTINE i_propagator_CN()
   COMPLEX(DP)::b_rhs(npwx*npol, nbnd) ! right-hand side for linear system Ax=b
   !
   ! Linear extrapolation.
-  e_next_evc = e_curr_evc + (e_curr_evc - e_prev_evc)
+  p_next_evc = p_curr_evc + (p_curr_evc - p_prev_evc)
   CALL i_solver_init()
   CALL allocate_bec_type(nkb, nbnd, becp)
   !
   ! midpoint Hamiltonian
-  vrs = 0.5_DP*(e_curr_vrs + e_next_vrs)
+  vrs = 0.5_DP*(p_curr_vrs + p_next_vrs)
   DO iks = 1, nks
     npw = ngk(iks)
     IF (lsda) current_spin = isk(iks)
@@ -51,7 +51,7 @@ SUBROUTINE i_propagator_CN()
       IF (window(ibnd, iks)) CYCLE
       !
       b_rhs(:, ibnd) = ZERO_DCMPLX
-      CALL e_hs_1psi(e_curr_evc(:, ibnd, iks), H_evc, S_evc)
+      CALL e_hs_1psi(p_curr_evc(:, ibnd, iks), H_evc, S_evc)
       DO ipw = 1, npw
         b_rhs(ipw, ibnd) = S_evc(ipw) &
                            - DCMPLX(0.0_DP, dt_ry*0.5_DP)*H_evc(ipw)
@@ -61,15 +61,15 @@ SUBROUTINE i_propagator_CN()
         END IF
       END DO
       ! solve linear system Ax=b
-      CALL i_solve(b_rhs(:, ibnd), e_next_evc(:, ibnd, iks))
+      CALL i_solve(b_rhs(:, ibnd), p_next_evc(:, ibnd, iks))
     END DO
   END DO
 
   ! ... finalize wavefunctions and charge density
   CALL i_solver_fin()
-  CALL p_normalize(e_next_evc(:, :, :))
-  e_old_rho%of_r = e_new_rho%of_r
-  e_old_rho%of_g = e_new_rho%of_g
+  CALL p_normalize(p_next_evc(:, :, :))
+  p_old_rho%of_r = p_new_rho%of_r
+  p_old_rho%of_g = p_new_rho%of_g
   CALL e_update_vrs()
 
   !... TODO: code changes not coresponding to move to imeow.
@@ -91,7 +91,7 @@ CONTAINS
     REAL(DP):: rho_r_tmp(dfftp%nnr)
     !
     ! ... Difference of charge density
-    rho_r_tmp(:) = e_old_rho%of_r(:, 1) - e_new_rho%of_r(:, 1)
+    rho_r_tmp(:) = p_old_rho%of_r(:, 1) - p_new_rho%of_r(:, 1)
     !
     ! Parallelize the calculation
     nr3_start = 1

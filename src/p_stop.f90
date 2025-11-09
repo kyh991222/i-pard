@@ -15,10 +15,10 @@ END SUBROUTINE stop_ipard
 !
 SUBROUTINE dealloc_ipard()
   USE e_motion, ONLY: dealloc_e_motion_vars
-  USE e_wave, ONLY: e_wvfct_deallocate
+  USE p_wvfct, ONLY: p_wvfct_deallocate
   IMPLICIT NONE
   CALL dealloc_e_motion_vars()
-  CALL e_wvfct_deallocate()
+  CALL p_wvfct_deallocate()
 END SUBROUTINE dealloc_ipard
 !
 SUBROUTINE p_print_clock_ipard()
