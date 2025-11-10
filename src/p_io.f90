@@ -74,7 +74,7 @@ CONTAINS
     CALL p_io_save()
     CALL stop_clock('i_write_wfc')
   END SUBROUTINE p_write_wfc
-  !> TODO
+  !> TODO: save restart info. to xml
   SUBROUTINE p_io_save()
   END SUBROUTINE p_io_save
 END MODULE p_io

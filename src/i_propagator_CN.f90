@@ -72,10 +72,6 @@ SUBROUTINE i_propagator_CN()
   p_old_rho%of_g = p_new_rho%of_g
   CALL e_update_vrs()
 
-  !... TODO: code changes not coresponding to move to imeow.
-  CALL calc_drho()
-  WRITE (stdout, '(9X,"drho: ",E12.5)') drho
-  ! TODO: code changes not coresponding to move to imeow. ...!
   CALL deallocate_bec_type(becp)
   !
 CONTAINS
