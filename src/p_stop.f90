@@ -4,7 +4,9 @@ SUBROUTINE p_check_if_stop()
 END SUBROUTINE p_check_if_stop
 !
 SUBROUTINE stop_ipard()
+  USE io_files, ONLY: stdout
   USE p_io, ONLY: p_io_close
+  IMPLICIT NONE
   CALL p_io_close()
   CALL dealloc_ipard()
   ! print clock

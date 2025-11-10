@@ -8,7 +8,7 @@ i_solver_cgs.o : i_solver.o i_propa.o p_var.o
 i_solver.o : i_propa.o 
 p_cards.o : 
 p_current.o : p_wvfct.o p_var.o p_io_param.o 
-p_etot.o : p_var.o p_io_param.o 
+p_etot.o : 
 p_ext.o : p_var.o 
 p_g2kin.o : 
 p_init.o : p_var.o p_cards.o p_namelists.o p_io.o 

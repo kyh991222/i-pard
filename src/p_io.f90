@@ -34,10 +34,24 @@ CONTAINS
   END SUBROUTINE p_io_close
   ! ==============================
   SUBROUTINE p_write_energy()
-    USE p_var, ONLY: idx_time
+    USE constants, ONLY: RYtoEV
+    USE io_files, ONLY: ionode, stdout
+    USE ldau, ONLY: eth
+    USE p_io_param, ONLY: iunetot
+    USE p_var, ONLY: idx_time, curtime
+    USE e_scf, ONLY: e_charge
+    USE ener, ONLY: etot, ehart, etxc, ewld, eband, deband, epaw
     IF (MOD(idx_time, energy_step) /= 0) RETURN
-    !
     CALL p_etot()
+    !
+    ! CALL i_write_eigen()
+    IF (.NOT. ionode) RETURN
+211 FORMAT(7X, A12, ":", F18.10, ' ', A2)
+    WRITE (stdout, 211) "charge      ", e_charge
+    WRITE (stdout, 211) "Total energy", etot, "Ry"
+2592 FORMAT(F14.6, 9999(1X, F18.10))
+    WRITE (iunetot, 2592) curtime, etot*RYtoEV, ehart*RYtoEV, etxc*RYtoEV, &
+      ewld*RYtoEV, (eband + deband)*RYtoEV, eth*RYtoEV, epaw*RYtoEV
   END SUBROUTINE p_write_energy
   !
   SUBROUTINE p_write_wfc()

@@ -26,7 +26,7 @@ CONTAINS
     SELECT CASE (propagator)
     CASE ('read', 'read-only')
       propagator_id = -1
-      WRITE (stdout, '(5X,A)') ' Propagator: No propagation (wfc read from file)'
+      WRITE (stdout, '(5X,A)') 'Propagator: No propagation (wfc read from file)'
       !
       wfc_step = nstep + 1 !< no save wfc
       IF (lmotion) THEN
@@ -35,13 +35,13 @@ CONTAINS
       END IF
     CASE ('Crank-Nicolson', 'CN')
       propagator_id = 0
-      WRITE (stdout, '(5X,A)') ' Propagator: Explicit Crank-Nicolson'
+      WRITE (stdout, '(5X,A)') 'Propagator: Explicit Crank-Nicolson'
     CASE ('implicit CN', 'imCN')
       propagator_id = 1
-      WRITE (stdout, '(5X,A)') ' Propagator: Implicit Crank-Nicolson'
+      WRITE (stdout, '(5X,A)') 'Propagator: Implicit Crank-Nicolson'
     CASE ('Runge-Kutta4', 'RK4')
       propagator_id = 2
-      WRITE (stdout, '(5X,A)') ' Propagator: Explicit Runge-Kutta (4th)'
+      WRITE (stdout, '(5X,A)') 'Propagator: Explicit Runge-Kutta (4th)'
     CASE DEFAULT
       CALL errore('i_iosys', 'Unsupported propagator: '//TRIM(propagator), 1)
     END SELECT

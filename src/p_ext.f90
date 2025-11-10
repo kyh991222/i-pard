@@ -1,7 +1,7 @@
 SUBROUTINE p_Eext_setup()
   USE kinds, ONLY: DP
   USE e_posi, ONLY: e_posi_init
-  USE i_gauge_vel, ONLY: field_type, E_amp, E_current, vec_pot, &
+  USE i_gauge_vel, ONLY: lEext, field_type, E_amp, E_current, vec_pot, &
                          i_Eext_setup, i_Eext_calc
 
   CALL i_Eext_setup()
@@ -24,8 +24,8 @@ SUBROUTINE p_Eext_setup()
 
     CLOSE (iunEfield)
     E_amp = E_amp/E_ry2si
-    CALL e_posi_init()
   END IF
+  IF (lEext) CALL e_posi_init()
 END SUBROUTINE p_Eext_setup
 
 SUBROUTINE p_Eext_calc(shift)

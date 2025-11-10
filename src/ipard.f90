@@ -67,7 +67,7 @@ CONTAINS
     USE io_files, ONLY: stdout
     USE p_var, ONLY: dt, idx_time, curtime
     IMPLICIT NONE
-    WRITE (stdout, *) '=================================================='
+    WRITE (stdout, '("=========================")')
     WRITE (stdout, '(5X, "Time step   :",I8)') idx_time
     curtime = dt*idx_time
   END SUBROUTINE i_iter_start
