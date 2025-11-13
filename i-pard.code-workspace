@@ -18,6 +18,7 @@
       "../../qe-debug/KS_Solvers",
       "../../qe-debug/PW/src/",
       "../../qe-debug/dft-d3/",
+      "../i-meow/src/**",
       "./src/**",
     ],
     "fortran.linter.extraArgs": [
@@ -49,6 +50,7 @@
       "${workspaceFolder:ipard}/../KS_Solvers",
       "${workspaceFolder:ipard}/../PW/src/",
       "${workspaceFolder:ipard}/../dft-d3/",
+      "${workspaceFolder:ipard}/../i-meow/src/",
       "${workspaceFolder:ipard}/build",
     ],
   }

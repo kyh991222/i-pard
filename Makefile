@@ -1,34 +1,26 @@
+##############################
+# Edit i-meow/setting.mk for more flags
+# Edit mods.mk for i-meow path
+##############################
+# Build target
 define build
 	cd build;	$(MAKE) -j8 $@
 endef
-TOPDIR=../
-include mods.mk
 
-default: all
-all:
-	@$(call color_echo, Building all...)
-	- ( $(MAKE) _all_sub )
-_all_sub:depend ipard.x install
+default: depend build install
+build: ipard.x
+
+ipard.x: depend
+	@$(call build)
+
+install:
+	@$(call build)
+
 depend:
-	@$(call color_echo, Generating dependencies...)
 	- (makedepf90 src/*.f90 -b='' -nosrc >build/depend.mk)
 
-
-build: ipard.x
-ipard.x: depend
-	@$(call color_echo, Building ipard project...)
-	@$(call build)
-
-
 qedeps:
-	@$(call color_echo, Building QE dependencies...)
 	@$(call build)
-install:
-	@$(call color_echo, Installing ipard.x)
-	- ( mkdir -p ./bin; cd ./bin; ln -fs ../build/ipard.x . )
-	- ( cd $(TOPDIR)/bin; ln -fs ../ipard/bin/ipard.x . )
 clean:
-	@$(call color_echo, Cleaning up...)
 	@$(call build)
-	- ( /bin/rm -f $(shell find "src" -name "*.i90"))
-	- ( /bin/rm -f $(shell find "src" -name "*.mod"))
+	- ( cd src; /bin/rm -f *.i90 *.o *.mod )

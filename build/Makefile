@@ -1,40 +1,24 @@
-# Makefile for tddft
-ifndef IPARD
-IPARD=../
-endif
+# Sources
+VPATH=../src/
+IPARD_OBJS=$(call get_objs, ../src/)
 
-TOPDIR=$(IPARD)/..
-SRCDIR=$(IPARD)/src
-include $(IPARD)/mods.mk
-
-# Source file directories
-VPATH=$(SRCDIR)
-
-# Parse the object files.
-SRC_EXT := f90
-SRCS := $(foreach ext,$(SRC_EXT),$(foreach dir,$(VPATH),$(wildcard $(dir)/*.$(ext))))
-OBJS := $(patsubst %.f90,%.o,$(notdir $(SRCS)))
-
-# Makefile
 default: all
 all: build
-
 build: ipard.x
-ipard.x: $(QE_MODS) $(IMEOW_MOD) $(OBJS)
-	$(LD) $(LDFLAGS) -o $@ $(OBJS) $(IMEOW_MOD) $(QE_MODS) $(QELIBS)
 
-$(IMEOW_MOD): FORCE
-	- ( cd $(imeow_path); $(MAKE) )
-FORCE:
+.SECONDEXPANSION:
+ipard.x: $(QE_MODS) $(IMEOW_MOD) $$(IPARD_OBJS)
+	@$(call color_echo, Building ipard.x...)
+	$(LD) $(LDFLAGS) -o $@ \
+	$(IPARD_OBJS) $(IMEOW_MOD) $(QE_MODS) $(QELIBS)
 
-qedeps:
-	if test -n "$(QE_DEPS)" ; then \
-	( cd $(TOPDIR) ; $(MAKE) $(QE_DEPS) || exit 1 ) ; fi
+IPARD_PATH=$(shell realpath --relative-to=$(TOPDIR)/bin $(shell pwd))
+install:
+	- ( cd $(TOPDIR)/bin; ln -fs $(IPARD_PATH)/ipard.x; )
 
 clean:
-	- /bin/rm -f depend.mk
-	- /bin/rm -f *.x *.o *.a *.mod
-	- /bin/rm -f ../bin/*.x
 	- /bin/rm -f $(TOPDIR)/bin/ipard.x
+	- /bin/rm -f *.x *.o *.a *.mod
 
-include $(IPARD)/build/depend.mk
+include ../mods.mk
+include depend.mk
