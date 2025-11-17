@@ -20,7 +20,6 @@ PROGRAM ipard
   !
   CALL p_initialize()
   !
-  idx_time = nstart
   CALL i_iter_start()
   CALL i_iter_end(.TRUE.)
   !

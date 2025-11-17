@@ -85,19 +85,18 @@ CONTAINS
   SUBROUTINE p_write_wfc()
     USE buffers, ONLY: save_buffer
     USE io_files, ONLY: prefix_ => prefix
+    USE input_parameters, ONLY: prefix
     !
+    USE e_io_input, ONLY: e_set_prefix
     USE p_var, ONLY: idx_time
-    CHARACTER(LEN=256)::prefix, step_char
+    CHARACTER(LEN=256)::step_char
     IF (MOD(idx_time, wfc_step) /= 0) RETURN
     CALL start_clock('i_write_wfc')
     !
     ! new dir
-    WRITE (step_char, '(I0)') idx_time
-    prefix = prefix_
-    prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
+    CALL e_set_prefix(idx_time)
     ! save wfc
     CALL e_punch("all")
-    prefix_ = prefix
 
     CALL p_io_save()
     CALL stop_clock('i_write_wfc')

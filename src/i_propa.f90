@@ -21,14 +21,14 @@ CONTAINS
   SUBROUTINE i_propa_setup()
     USE io_global, ONLY: stdout
     USE p_io_param, ONLY: wfc_step
-    USE input_parameters, ONLY: nstep
+    USE p_var, ONLY: nmax
     USE e_motion, ONLY: lmotion
     SELECT CASE (propagator)
     CASE ('read', 'read-only')
       propagator_id = -1
       WRITE (stdout, '(5X,A)') 'Propagator: No propagation (wfc read from file)'
       !
-      wfc_step = nstep + 1 !< no save wfc
+      wfc_step = nmax + 1 !< no save wfc
       IF (lmotion) THEN
         CALL errore('i_read_only_setup', &
                     'read-only with ionic motion is not implemented.', 1)

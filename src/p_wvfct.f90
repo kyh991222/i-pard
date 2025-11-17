@@ -64,7 +64,7 @@ CONTAINS
     DEALLOCATE (p_next_vrs)
   END SUBROUTINE p_wvfct_deallocate
   ! ==================================================
-  SUBROUTINE p_rho_init()
+  SUBROUTINE p_rho_setup()
     USE buffers, ONLY: get_buffer
     USE io_files, ONLY: diropn
     USE p_var, ONLY: idx_time
@@ -81,5 +81,5 @@ CONTAINS
     CALL e_update_vrs()
     p_old_rho%of_r = p_new_rho%of_r
     p_old_rho%of_g = p_new_rho%of_g
-  END SUBROUTINE p_rho_init
+  END SUBROUTINE p_rho_setup
 END MODULE p_wvfct

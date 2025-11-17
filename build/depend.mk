@@ -1,5 +1,5 @@
 ipard.o : p_current.o p_io.o p_wvfct.o i_propa.o p_io_param.o p_var.o 
-i_propa.o : p_io_param.o 
+i_propa.o : p_var.o p_io_param.o 
 i_propagator_CN.o : i_solver.o p_window.o p_wvfct.o p_var.o 
 i_propagator_imCN.o : i_solver.o p_window.o i_propa.o p_wvfct.o p_var.o 
 i_propagator_RK4.o : i_solver.o p_window.o p_wvfct.o p_var.o 
@@ -12,7 +12,7 @@ p_ext.o : p_var.o
 p_g2kin.o : 
 p_init.o : p_var.o p_cards.o p_namelists.o p_io.o 
 p_io.o : p_var.o p_io_param.o 
-p_iosys.o : p_var.o 
+p_io_param.o : 
 p_namelists.o : p_current.o p_window.o i_propa.o p_var.o p_io_param.o 
 p_normalize.o : p_wvfct.o 
 p_setup.o : p_current.o p_window.o p_wvfct.o i_propa.o 

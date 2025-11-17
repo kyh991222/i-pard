@@ -1,11 +1,11 @@
 !> Ref. Modules/read_namelists.f90
 MODULE p_namelists
   !... &Control
-  USE input_parameters, ONLY: prefix, outdir, dt, nstep, &
-                              tprnfor
+  USE input_parameters, ONLY: tprnfor
+  USE e_io_input, ONLY: prefix, outdir
   USE e_motion, ONLY: lmotion
   USE p_io_param, ONLY: energy_step, wfc_step
-  USE p_var, ONLY: nstart
+  USE p_var, ONLY: dt, nstep => nmax, nstart
   !... &Ions
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
@@ -74,27 +74,22 @@ CONTAINS
   END SUBROUTINE p_control_defaults
   !
   SUBROUTINE p_control_bcast()
-    CALL mp_bcast(prefix, ionode_id, intra_image_comm)
-    CALL mp_bcast(outdir, ionode_id, intra_image_comm)
-    CALL mp_bcast(dt, ionode_id, intra_image_comm)
-    CALL mp_bcast(nstep, ionode_id, intra_image_comm)
-    CALL mp_bcast(nstart, ionode_id, intra_image_comm)
-    CALL mp_bcast(lmotion, ionode_id, intra_image_comm)
+    USE e_io_input, ONLY: e_io_bcast
+    USE p_io_param, ONLY: p_io_param_bcast
+    USE p_var, ONLY: p_var_bcast
+    USE e_motion, ONLY: e_motion_bcast
+    CALL e_io_bcast(intra_image_comm)
+    CALL p_var_bcast(intra_image_comm)
     CALL mp_bcast(tprnfor, ionode_id, intra_image_comm)
-    CALL mp_bcast(energy_step, ionode_id, intra_image_comm)
-    CALL mp_bcast(wfc_step, ionode_id, intra_image_comm)
+    CALL e_motion_bcast(intra_image_comm)
+    CALL p_io_param_bcast(intra_image_comm)
   END SUBROUTINE p_control_bcast
   !
   SUBROUTINE p_control_checkin()
-    USE kinds, ONLY: DP
-    IF (dt <= 0.0_DP) &
-      CALL errore('p_control_checkin', 'dt must be positive', 1)
-    IF (nstep <= 0) &
-      CALL errore('p_control_checkin', 'nstep must be positive', 1)
-    IF (energy_step <= 0) &
-      CALL errore('p_control_checkin', 'energy_step must be positive', 1)
-    IF (wfc_step <= 0) &
-      CALL errore('p_control_checkin', 'wfc_step must be positive', 1)
+    USE p_var, ONLY: p_var_checkin
+    USE p_io_param, ONLY: p_io_param_checkin
+    CALL p_var_checkin()
+    CALL p_io_param_checkin()
   END SUBROUTINE p_control_checkin
   ! ==================================================
   SUBROUTINE p_ions_defaults()
@@ -106,6 +101,8 @@ CONTAINS
   END SUBROUTINE p_ions_bcast
   !
   SUBROUTINE p_ions_checkin()
+    USE e_motion, ONLY: e_motion_checkin
+    CALL e_motion_checkin()
   END SUBROUTINE p_ions_checkin
   ! ==================================================
   SUBROUTINE p_ipard_defaults()

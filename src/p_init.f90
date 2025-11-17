@@ -7,7 +7,7 @@ SUBROUTINE p_initialize()
   ! print QE & PW informations
   CALL e_init("IPARD")
   !
-  CALL p_setup_ipard()
+  CALL p_setup()
   CALL p_io_open()
 END SUBROUTINE p_initialize
 
@@ -15,17 +15,12 @@ END SUBROUTINE p_initialize
 !! See Quantum Espresso files for more details.
 ! Modules/read_input.f90
 SUBROUTINE p_read_input()
-  USE mp, ONLY: mp_bcast
-  USE io_files, ONLY: stdout, prefix_ => prefix
-  USE open_close_input_file, ONLY: open_input_file, close_input_file
-  USE input_parameters, ONLY: reset_input_checks
-  USE check_stop, ONLY: check_stop_init
+  USE io_files, ONLY: stdout
   USE e_io_input, ONLY: e_open_input, e_close_input, e_read_qe
   USE p_namelists, ONLY: p_read_namelists
   USE p_cards, ONLY: p_read_cards
   USE p_var, ONLY: nstart
   IMPLICIT NONE
-  CHARACTER(LEN=256)::prefix, step_char
   !
   CALL e_open_input()
 
@@ -35,15 +30,5 @@ SUBROUTINE p_read_input()
   CALL p_read_cards()
   CALL e_close_input()
   !
-  WRITE (stdout, *)
-  WRITE (stdout, *) '    Resetting input checks...'
-  CALL p_iosys()
-  !
-  WRITE (step_char, '(I0)') nstart
-  prefix = prefix_
-  IF (nstart > 0) THEN
-    prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
-  END IF
-  CALL e_read_qe()
-  prefix_ = prefix
+  CALL e_read_qe(nstart)
 END SUBROUTINE p_read_input

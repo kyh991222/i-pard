@@ -17,19 +17,19 @@ CONTAINS
   SUBROUTINE p_dealloc_win()
     DEALLOCATE (window)
   END SUBROUTINE p_dealloc_win
-  SUBROUTINE p_win_init()
+  SUBROUTINE p_win_setup()
     USE io_files, ONLY: stdout, ionode
     USE wvfct, ONLY: nbnd
     USE klist, ONLY: nks
     USE p_io_param, ONLY: iunwin
     INTEGER::iks, ibnd
     CALL p_alloc_win()
-    DO ibnd = 1, nbnd
-      DO iks = 1, nks
+    DO iks = 1, nks
+      DO ibnd = 1, nbnd
         window(ibnd, iks) = i_is_out_win_range(ibnd, iks)
       END DO
     END DO
-    WRITE (stdout, *) '    i_win_init:'
+    WRITE (stdout, *) '    i_win_setup:'
     WRITE (stdout, '(7x,"window enable = ",L15)') win_enable
     ! write window data
     IF (win_preview .AND. ionode) THEN
@@ -40,7 +40,7 @@ CONTAINS
       END DO
       CLOSE (iunwin)
     END IF
-  END SUBROUTINE p_win_init
+  END SUBROUTINE p_win_setup
   ! ==================================================
   LOGICAL FUNCTION i_is_out_win_range(ibnd, iks)
     USE wvfct, ONLY: wg
