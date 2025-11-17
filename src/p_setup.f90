@@ -7,7 +7,7 @@ CONTAINS
   ! ==================================================
   SUBROUTINE p_setup_pw()
     USE fft_base, ONLY: dfftp
-    USE control_flags, ONLY: noinv
+    USE control_flags, ONLY: noinv, gamma_only
     USE symm_base, ONLY: nosym
     USE scf, ONLY: v, vrs, vltot, kedtau
     USE wvfct, ONLY: wg, nbnd
@@ -17,6 +17,7 @@ CONTAINS
     USE lsda_mod, ONLY: nspin
     USE noncollin_module, ONLY: noncolin
     !
+    IF (gamma_only) CALL errore('p_setup_pw', 'not implemented: gamma_only', 1)
     ! set symmetry flags
     nosym = .TRUE.
     noinv = .TRUE.
