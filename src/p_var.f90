@@ -11,7 +11,4 @@ MODULE p_var
   INTEGER::idx_time = 0 !< idx of time step
   INTEGER::nmax !< maximum idx of time steps
   INTEGER::nstart = 0 !< starting idx of time steps
-
-  !... Quantities
-  REAL(DP), ALLOCATABLE::force(:, :) !< forces on atoms
 END MODULE p_var

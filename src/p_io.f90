@@ -4,7 +4,7 @@ MODULE p_io
   PRIVATE
   !
   PUBLIC::p_io_open, p_io_close
-  PUBLIC::p_write_energy, p_write_wfc
+  PUBLIC::p_write_energy, p_write_ekin, p_write_wfc
 CONTAINS
   !> TODO: IO files.
   SUBROUTINE p_io_open()
@@ -53,7 +53,35 @@ CONTAINS
     WRITE (iunetot, 2592) curtime, etot*RYtoEV, ehart*RYtoEV, etxc*RYtoEV, &
       ewld*RYtoEV, (eband + deband)*RYtoEV, eth*RYtoEV, epaw*RYtoEV
   END SUBROUTINE p_write_energy
-  !
+  ! ================================================== !
+  SUBROUTINE p_write_ekin()
+    USE kinds, ONLY: DP
+    USE constants, ONLY: RYtoEV, ry_to_kelvin, BOHR_RADIUS_ANGS
+    USE io_files, ONLY: ionode
+    USE ions_base, ONLY: nat, tau
+    USE cell_base, ONLY: alat
+    USE ener, ONLY: etot
+    USE e_motion, ONLY: lmotion, mass, e_velo
+    USE p_io_param, ONLY: energy_step, iunesum, iunpos
+    USE p_var, ONLY: idx_time, curtime
+    INTEGER::iat
+    REAL(DP)::ekin, tau_tmp(3, nat), temp_new
+    IF (.NOT. lmotion) RETURN
+    IF (MOD(idx_time, energy_step) /= 0) RETURN
+    ekin = 0.5_DP*SUM(mass(1:nat)*SUM(e_velo(:, 1:nat)**2, dim=1)) &
+           *alat**2 ! 0.5 m v^2
+    temp_new = ekin*ry_to_kelvin
+    tau_tmp = tau*alat*BOHR_RADIUS_ANGS
+    IF (ionode) THEN
+      WRITE (iunesum, 2592) curtime, &
+        (ekin + etot)*RYtoEV, etot*RYtoEV, ekin*RYtoEV, temp_new
+      WRITE (iunpos, 2593) curtime, (tau_tmp(:, iat), iat=1, nat)
+    END IF
+
+2592 FORMAT(F14.6, 99(1X, F18.10))
+2593 FORMAT(F14.6, 9999(F18.10, 1X))
+  END SUBROUTINE p_write_ekin
+  ! ================================================== !
   SUBROUTINE p_write_wfc()
     USE buffers, ONLY: save_buffer
     USE io_files, ONLY: prefix_ => prefix

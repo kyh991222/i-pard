@@ -57,12 +57,13 @@ CONTAINS
     USE p_wvfct, ONLY: p_prev_evc, p_curr_evc, p_next_evc, &
                        p_curr_vrs, p_next_vrs
     USE e_motion, ONLY: lmotion, e_move_ions
+    USE p_var, ONLY: dt_ry
     CALL start_clock("i_iter_setup")
     p_prev_evc = p_curr_evc
     p_curr_evc = p_next_evc
     p_curr_vrs = p_next_vrs
     IF (lmotion) THEN
-      CALL e_move_ions()
+      CALL e_move_ions(dt_ry)
       CALL e_update_vrs()
     END IF
     CALL stop_clock("i_iter_setup")
@@ -71,10 +72,10 @@ CONTAINS
   SUBROUTINE i_iter_end(init)
     USE constants, ONLY: DP
     USE io_global, ONLY: stdout
-    USE p_io, ONLY: p_write_energy, p_write_wfc
-    USE e_motion, ONLY: lmotion, e_calc_force, e_write_ekin
-    USE force_mod, ONLY: force_new => force
-    USE p_var, ONLY: force_old => force
+    USE p_io, ONLY: p_write_energy, p_write_ekin, p_write_wfc
+    USE p_var, ONLY: dt_ry
+    USE e_motion, ONLY: lmotion, e_calc_force, &
+                        force_old, force_new
     USE p_current, ONLY: p_write_current
     IMPLICIT NONE
     LOGICAL, INTENT(IN)::init
@@ -91,9 +92,9 @@ CONTAINS
         CALL e_forces()
         force_old = force_new
       ELSE
-        CALL e_calc_force()
+        CALL e_calc_force(dt_ry)
       END IF
-      CALL e_write_ekin()
+      CALL p_write_ekin()
     END IF
     CALL p_write_current()
 

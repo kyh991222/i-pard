@@ -10,10 +10,6 @@ MODULE p_cards
   CHARACTER(len=256)::line
   CHARACTER(len=80)::card
   PUBLIC::p_read_cards
-
-  !... ATOMIC_VELOCITIES
-  LOGICAL, PUBLIC::tionvel = .FALSE.
-  REAL(DP), PUBLIC::rd_vel(3, 1000)
 CONTAINS
   SUBROUTINE p_read_cards()
     USE kinds, ONLY: DP
@@ -49,6 +45,7 @@ CONTAINS
   !
   SUBROUTINE p_read_velocities()
     USE i_utils, ONLY: is_empty_line
+    USE e_motion, ONLY: tionvel, rd_vel
     INTEGER::nfield, idx
     INTEGER::iat, ipol
     REAL(DP)::vel_tmp(3)
@@ -57,6 +54,7 @@ CONTAINS
       CALL errore(' card_ion_velocities ', ' two occurrences', 2)
     END IF
     idx = 0
+    IF (.NOT. ALLOCATED(rd_vel)) ALLOCATE (rd_vel(3, 1000))
     rd_vel = 0
     !
     DO
