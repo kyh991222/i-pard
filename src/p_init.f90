@@ -7,8 +7,6 @@ SUBROUTINE p_initialize()
   ! print QE & PW informations
   CALL e_init("IPARD")
   !
-  WRITE (stdout, *)
-  WRITE (stdout, *) '    Setting up input data...'
   CALL p_setup()
   CALL p_io_open()
 END SUBROUTINE p_initialize

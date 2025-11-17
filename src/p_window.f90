@@ -30,7 +30,7 @@ CONTAINS
       END DO
     END DO
     WRITE (stdout, *) '    i_win_init:'
-    WRITE (stdout, '(8x,"window enable = ",L15)') win_enable
+    WRITE (stdout, '(7x,"window enable = ",L15)') win_enable
     ! write window data
     IF (win_preview .AND. ionode) THEN
       OPEN (iunwin, FILE='window.dat')

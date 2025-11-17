@@ -27,9 +27,7 @@ SUBROUTINE p_print_clock_ipard()
   USE io_global, ONLY: stdout
   USE i_ppsi, ONLY: i_ppsi_print_clock
   IMPLICIT NONE
-  CALL print_clock("i_init_run")
-  CALL print_clock("i_initialize")
-  CALL print_clock("i_iter_start")
+  CALL print_clock("i_iter_setup")
   CALL print_clock("i_propagation")
   CALL print_clock("i_iter_end")
 
