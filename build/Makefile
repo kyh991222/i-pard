@@ -17,7 +17,7 @@ ipard.x: $(QE_MODS) $(IMEOW_MOD) $$(IPARD_OBJS)
 
 IPARD_PATH=$(shell realpath --relative-to=$(TOPDIR)/bin $(shell pwd))
 install:
-	- ( cd $(TOPDIR)/bin; ln -fs $(IPARD_PATH)/ipard.x; )
+	- ( cd $(TOPDIR)/bin && ln -fs $(IPARD_PATH)/ipard.x; )
 
 clean:
 	- /bin/rm -f $(TOPDIR)/bin/ipard.x

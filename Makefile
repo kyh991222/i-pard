@@ -4,7 +4,7 @@
 ##############################
 # Build target
 define build
-	cd build;	$(MAKE) -j8 $@
+	cd build;	$(MAKE) $@
 endef
 
 default: depend build install
@@ -26,4 +26,4 @@ qedeps:
 	@$(call build)
 clean:
 	@$(call build)
-	- ( cd src; /bin/rm -f *.i90 *.o *.mod )
+	- ( cd src && /bin/rm -f *.i90 *.o *.mod )
