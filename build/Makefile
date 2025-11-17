@@ -6,6 +6,9 @@ default: all
 all: build
 build: ipard.x
 
+# !important: position of include statement
+include ../mods.mk
+
 .SECONDEXPANSION:
 ipard.x: $(QE_MODS) $(IMEOW_MOD) $$(IPARD_OBJS)
 	@$(call color_echo, Building ipard.x...)
@@ -20,5 +23,4 @@ clean:
 	- /bin/rm -f $(TOPDIR)/bin/ipard.x
 	- /bin/rm -f *.x *.o *.a *.mod
 
-include ../mods.mk
 include depend.mk
