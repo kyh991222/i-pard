@@ -1,4 +1,5 @@
 SUBROUTINE p_initialize()
+  USE io_files, ONLY: stdout
   USE p_io, ONLY: p_io_open
   IMPLICIT NONE
   CALL p_read_input()
@@ -6,7 +7,9 @@ SUBROUTINE p_initialize()
   ! print QE & PW informations
   CALL e_init("IPARD")
   !
-  ! TODO: p_setup move to here.
+  WRITE (stdout, *)
+  WRITE (stdout, *) '    Setting up input data...'
+  CALL p_setup()
   CALL p_io_open()
 END SUBROUTINE p_initialize
 
@@ -43,11 +46,6 @@ SUBROUTINE p_read_input()
   IF (nstart > 0) THEN
     prefix_ = TRIM(prefix)//'_td'//TRIM(step_char)
   END IF
-
   CALL e_read_qe()
-
-  WRITE (stdout, *)
-  WRITE (stdout, *) '    Setting up input data...'
-  CALL p_setup()
   prefix_ = prefix
 END SUBROUTINE p_read_input
