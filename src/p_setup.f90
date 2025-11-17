@@ -6,11 +6,8 @@ SUBROUTINE p_setup()
 CONTAINS
   ! ==================================================
   SUBROUTINE p_setup_pw()
-    USE mp_pools, ONLY: npool
-    USE mp_bands, ONLY: nbgrp
     USE fft_base, ONLY: dfftp
     USE control_flags, ONLY: noinv, gamma_only
-    USE klist, ONLY: nkstot
     USE symm_base, ONLY: nosym
     USE scf, ONLY: v, vrs, vltot, kedtau
     USE wvfct, ONLY: wg, nbnd
@@ -20,8 +17,6 @@ CONTAINS
     USE lsda_mod, ONLY: nspin
     USE noncollin_module, ONLY: noncolin
     !
-    IF (npool > nkstot) CALL errore('p_setup_pw', '"-nk" > k points', 1)
-    IF (nbgrp > 1) CALL errore('p_setup_pw', 'band parallelization not implemented', 1)
     IF (gamma_only) CALL errore('p_setup_pw', 'gamma_only not implemented', 1)
     ! set symmetry flags
     nosym = .TRUE.
