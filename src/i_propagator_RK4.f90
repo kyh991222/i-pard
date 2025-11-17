@@ -106,7 +106,7 @@ SUBROUTINE i_propagator_RK4()
     END DO
   END DO
   ! ... finalize wavefunctions and charge density
-  CALL p_normalize(p_next_evc(:, :, :))
+  CALL p_normalize()
   p_old_rho%of_r = p_new_rho%of_r
   p_old_rho%of_g = p_new_rho%of_g
   CALL e_update_vrs()

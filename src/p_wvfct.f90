@@ -16,6 +16,7 @@ MODULE p_wvfct
   COMPLEX(DP), ALLOCATABLE::p_curr_evc(:, :, :)
   !< current (time step) wavefunctions. \
   !< size (npwx*npol, nbnd, nks)
+  PUBLIC::p_next_evc
 
   ! ... charge density (next time step)
   TYPE(scf_type)::p_old_rho
