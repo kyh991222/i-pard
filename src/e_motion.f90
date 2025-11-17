@@ -70,44 +70,6 @@ CONTAINS
     END IF
   END SUBROUTINE e_motion_init
   ! ================================================== !
-  SUBROUTINE e_motion_hinit0()
-    USE mp_bands, ONLY: intra_bgrp_comm
-    USE control_flags, ONLY: tbeta_smoothing, tq_smoothing, tqr
-    USE io_files, ONLY: stdout
-    USE gvect, ONLY: ecutrho, ngm, g, gg, eigts1, eigts2, eigts3
-    USE gvecw, ONLY: ecutwfc
-    USE cell_base, ONLY: omega, bg
-    USE ions_base, ONLY: nat, tau, nsp, ityp
-    USE fft_base, ONLY: dfftp
-    USE vlocal, ONLY: strf
-    USE realus, ONLY: generate_qpointlist, betapointlist, init_realspace_vars, real_space
-    USE ldaU, ONLY: lda_plus_U, Hubbard_projectors
-    !
-    IF (.NOT. lmotion) RETURN
-    CALL init_vloc()
-    IF (tbeta_smoothing) CALL init_us_b0(ecutwfc, intra_bgrp_comm)
-    IF (tq_smoothing) CALL init_us_0(ecutrho, intra_bgrp_comm)
-    CALL init_us_1(nat, ityp, omega, ngm, g, gg, intra_bgrp_comm)
-    IF (lda_plus_U .AND. (Hubbard_projectors == 'pseudo')) CALL init_q_aeps()
-    CALL init_tab_atwfc(omega, intra_bgrp_comm)
-    CALL struc_fact(nat, tau, nsp, ityp, ngm, g, bg, &
-                    dfftp%nr1, dfftp%nr2, dfftp%nr3, strf, eigts1, eigts2, eigts3)
-#if defined(__CUDA)
-    eigts1_d = eigts1
-    eigts2_d = eigts2
-    eigts3_d = eigts3
-#endif
-    CALL setlocal()
-    CALL set_rhoc()
-    IF (tqr) CALL generate_qpointlist()
-    !
-    IF (real_space) THEN
-      CALL betapointlist()
-      CALL init_realspace_vars()
-      WRITE (stdout, '(5X,"Real space initialisation completed")')
-    END IF
-  END SUBROUTINE e_motion_hinit0
-  ! ================================================== !
   SUBROUTINE e_move_ions()
     USE mp, ONLY: mp_bcast
     USE mp_bands, ONLY: intra_bgrp_comm
@@ -124,7 +86,6 @@ CONTAINS
                       + 0.5_DP*(force_old(:, iat)/mass(iat)/alat)*dt_ry**2 ! 0.5 a dt^2
     END IF
     CALL mp_bcast(tau, ionode_id, intra_bgrp_comm)
-    CALL e_motion_hinit0()
   END SUBROUTINE e_move_ions
   ! ================================================== !
   SUBROUTINE e_calc_force()

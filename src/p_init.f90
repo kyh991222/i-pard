@@ -7,7 +7,7 @@ SUBROUTINE p_initialize()
   ! print QE & PW informations
   CALL e_init("IPARD")
   !
-  CALL p_setup()
+  CALL p_setup_ipard()
   CALL p_io_open()
 END SUBROUTINE p_initialize
 
