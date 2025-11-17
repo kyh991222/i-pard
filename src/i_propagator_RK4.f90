@@ -109,9 +109,7 @@ SUBROUTINE i_propagator_RK4()
   CALL p_normalize(p_next_evc(:, :, :))
   p_old_rho%of_r = p_new_rho%of_r
   p_old_rho%of_g = p_new_rho%of_g
-  !... TODO: code changes not coresponding to move to imeow.
   CALL e_update_vrs()
-  ! TODO: code changes not coresponding to move to imeow. ...!
 
   CALL deallocate_bec_type(becp)
 END SUBROUTINE i_propagator_RK4
