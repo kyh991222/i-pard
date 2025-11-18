@@ -1,13 +1,14 @@
 # Sources
-VPATH=../src/
-IPARD_OBJS=$(call get_objs, ../src/)
+IPARD?=../
+VPATH=$(IPARD)/src/
+IPARD_OBJS=$(call get_objs, $(IPARD)/src/)
 
 default: all
 all: build
 build: ipard.x
 
 # !important: position of include statement
-include ../mods.mk
+include $(IPARD)/mods.mk
 
 .SECONDEXPANSION:
 ipard.x: $(QE_MODS) $(IMEOW_MOD) $$(IPARD_OBJS)
