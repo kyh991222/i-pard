@@ -39,5 +39,6 @@ SUBROUTINE p_print_clock_ipard()
   CALL print_clock("i_write_wfc")
 
   CALL i_ppsi_print_clock()
+  CALL e_rho_print_clock()
 7556 FORMAT(/, 5X, 'Called by ', A, ':')
 END SUBROUTINE p_print_clock_ipard
