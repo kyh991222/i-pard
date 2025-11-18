@@ -63,7 +63,6 @@ CONTAINS
     p_curr_vrs = p_next_vrs
     IF (lmotion) THEN
       CALL e_move_ions(dt_ry)
-      CALL e_update_vrs()
     END IF
     CALL stop_clock("i_iter_setup")
   END SUBROUTINE i_iter_setup
