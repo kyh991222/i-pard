@@ -1,9 +1,14 @@
 SUBROUTINE p_Eext_setup()
   USE kinds, ONLY: DP
+  USE io_files, ONLY: ionode
+  USE i_const, ONLY: E_ry2si, BOHR_RADIUS_ANGS
+  USE p_var, ONLY: idx_time, nstart, nmax, dt
   USE e_posi, ONLY: e_posi_init
   USE i_gauge_vel, ONLY: lEext, field_type, E_amp, E_current, vec_pot, &
                          i_Eext_setup, i_Eext_calc
-
+  IMPLICIT NONE
+  INTEGER::iunEfield
+  INTEGER, EXTERNAL::find_free_unit
   CALL i_Eext_setup()
   IF (ionode .AND. (field_type /= 0)) THEN
     E_amp = E_amp*E_ry2si
@@ -32,6 +37,7 @@ SUBROUTINE p_Eext_calc(shift)
   USE kinds, ONLY: DP
   USE p_var, ONLY: idx_time, dt_ry
   USE i_gauge_vel, ONLY: i_Eext_calc
+  IMPLICIT NONE
   REAL(DP), INTENT(IN)::shift
   REAL(DP)::cur_time_ry
   cur_time_ry = (idx_time + shift)*dt_ry
