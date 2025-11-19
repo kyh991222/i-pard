@@ -5,6 +5,7 @@ SUBROUTINE p_setup()
   USE p_window, ONLY: p_win_setup
   USE e_motion, ONLY: e_motion_setup
   USE p_current, ONLY: p_current_setup
+  USE p_angular, ONLY: p_angular_setup
   IMPLICIT NONE
   CALL i_ppsi_setup()
   CALL i_propa_setup()
@@ -16,4 +17,5 @@ SUBROUTINE p_setup()
   CALL p_win_setup()
 
   CALL e_motion_setup()
+  CALL p_angular_setup()
 END SUBROUTINE p_setup

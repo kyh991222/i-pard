@@ -25,12 +25,18 @@ CONTAINS
   !
   SUBROUTINE p_io_close()
     USE e_motion, ONLY: lmotion
+    USE p_current, ONLY: lcurrent
+    USE p_angular, ONLY: p_angular_close
     CLOSE (iunetot)
     ! CLOSE (iuneigen)
     IF (lmotion) THEN
       CLOSE (iunesum)
       CLOSE (iunpos)
     END IF
+    IF (lcurrent) THEN
+      CLOSE (iuncurrent)
+    END IF
+    CALL p_angular_close()
   END SUBROUTINE p_io_close
   ! ==============================
   SUBROUTINE p_write_energy()

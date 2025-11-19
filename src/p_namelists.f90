@@ -14,6 +14,7 @@ MODULE p_namelists
   USE i_propa, ONLY: propagator
   USE p_window, ONLY: win_enable, win_preview, window
   USE p_current, ONLY: lcurrent, dim
+  USE p_angular, ONLY: lSAM, lOAM, lrxp, lSLI
   !
   USE mp, ONLY: mp_bcast
   USE mp_images, ONLY: intra_image_comm
@@ -29,11 +30,12 @@ MODULE p_namelists
 
   ! ... Namelist IPARD
   NAMELIST /IPARD/ &
-    use_tot_fint, &!< internal forces
-    field_type, E_amp, & ! external forces
+    use_tot_fint, field_type, E_amp, & ! forces
     win_enable, win_preview, & ! window
-    lMomentum, lNonlocal, & ! e_ppsi
-    propagator, lcurrent, dim
+    lMomentum, lNonlocal, & ! ppsi
+    lcurrent, dim, & ! current
+    lSAM, lOAM, lrxp, lSLI, & ! angular momentum
+    propagator ! propagator
 CONTAINS
   SUBROUTINE p_read_namelists()
     USE read_namelists_module, ONLY: check_namelist_read
@@ -113,12 +115,14 @@ CONTAINS
     USE i_propa, ONLY: i_propa_bcast
     USE p_current, ONLY: p_current_bcast
     USE i_ppsi, ONLY: i_ppsi_bcast
+    USE p_angular, ONLY: p_angular_bcast
     CALL i_Eext_bcast()
     ! window
     CALL mp_bcast(win_enable, ionode_id, intra_image_comm)
     CALL i_propa_bcast()
     CALL p_current_bcast()
     CALL i_ppsi_bcast()
+    CALL p_angular_bcast()
     !
   END SUBROUTINE p_ipard_bcast
   ! ==================================================

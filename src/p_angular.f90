@@ -1,0 +1,170 @@
+MODULE p_angular
+  USE kinds, ONLY: DP
+  USE lsda_mod, ONLY: isp => current_spin
+  IMPLICIT NONE
+  PRIVATE
+  !
+  LOGICAL, PUBLIC::lSAM = .FALSE.
+  INTEGER::iun_SAM(2)
+  LOGICAL, PUBLIC::lOAM = .FALSE.
+  INTEGER::iun_OAM(2)
+  LOGICAL, PUBLIC::lrxp = .FALSE.
+  INTEGER::iun_rxp(2)
+  LOGICAL, PUBLIC::lSLI = .FALSE.
+  INTEGER::iun_SLI(2)
+  !
+  INTEGER::apol
+  REAL(DP)::Angular_Momentum(3, 2) !< (apol, isp)
+  PUBLIC::p_angular_bcast, p_angular_setup, &
+           p_angular_close, p_write_angular
+CONTAINS
+  SUBROUTINE p_angular_bcast()
+    USE mp, ONLY: mp_bcast
+    USE mp_images, ONLY: intra_image_comm
+    USE io_global, ONLY: ionode_id
+    CALL mp_bcast(lSAM, ionode_id, intra_image_comm)
+    CALL mp_bcast(lOAM, ionode_id, intra_image_comm)
+    CALL mp_bcast(lrxp, ionode_id, intra_image_comm)
+    CALL mp_bcast(lSLI, ionode_id, intra_image_comm)
+  END SUBROUTINE p_angular_bcast
+  !
+  FUNCTION p_lsda_fname(prefix, ispin) RESULT(fname)
+    USE lsda_mod, ONLY: lsda
+    CHARACTER(LEN=*), INTENT(IN)::prefix
+    INTEGER, INTENT(IN)::ispin
+    CHARACTER(LEN=256)::fname
+    IF (lsda) THEN
+      IF (ispin == 1) THEN
+        fname = TRIM(prefix)//'.up.dat'
+      ELSE
+        fname = TRIM(prefix)//'.dw.dat'
+      END IF
+    ELSE
+      fname = TRIM(prefix)//'.dat'
+    END IF
+  END FUNCTION p_lsda_fname
+  SUBROUTINE p_angular_setup()
+    USE lsda_mod, ONLY: lsda, nspin
+    INTEGER, EXTERNAL::find_free_unit
+    !
+    IF (lrxp) CALL errore('p_angular', 'rxp not implemented yet.', 1)
+    IF (lSLI) CALL errore('p_angular', 'SLI not implemented yet.', 1)
+    !
+    DO isp = 1, nspin
+      IF (lSAM) THEN
+        iun_SAM(isp) = find_free_unit()
+        OPEN (unit=iun_SAM(isp), file=TRIM(p_lsda_fname('SAM', isp)))
+        WRITE (iun_SAM(isp), '(A)') "# Units: hbar/2 (spin), mu_B(m_spin)"
+        WRITE (iun_SAM(isp), '(A)') '# Time(fs), SAM'
+      END IF
+      !
+      IF (lOAM) THEN
+        iun_OAM(isp) = find_free_unit()
+        OPEN (unit=iun_OAM(isp), file=TRIM(p_lsda_fname('OAM', isp)))
+        WRITE (iun_OAM(isp), '(A)') "# Units: hbar/2 (OAM), mu_B(m_orb)"
+        WRITE (iun_OAM(isp), '(A)') '# Time(fs), OAM'
+      END IF
+      !
+      IF (lrxp) THEN
+        iun_rxp(isp) = find_free_unit()
+        OPEN (unit=iun_rxp(isp), file=TRIM(p_lsda_fname('rxp', isp)))
+        WRITE (iun_rxp(isp), '(A)') "# Units: hbar/2 (rxp), mu_B(m_orb)"
+        WRITE (iun_rxp(isp), '(A)') '# Time(fs), rxp'
+      END IF
+      !
+      IF (lSLI) THEN
+        iun_SLI(isp) = find_free_unit()
+        OPEN (unit=iun_SLI(isp), file=TRIM(p_lsda_fname('SLI', isp)))
+        WRITE (iun_SLI(isp), '(A)') "# Units: hbar/2 (SLI), mu_B(m_orb)"
+        WRITE (iun_SLI(isp), '(A)') '# Time(fs), SLI'
+      END IF
+    END DO
+  END SUBROUTINE p_angular_setup
+  !
+  SUBROUTINE p_angular_close()
+    USE lsda_mod, ONLY: nspin
+    DO isp = 1, nspin
+      IF (lSAM) CLOSE (iun_SAM(isp))
+      IF (lOAM) CLOSE (iun_OAM(isp))
+      IF (lrxp) CLOSE (iun_rxp(isp))
+      IF (lSLI) CLOSE (iun_SLI(isp))
+    END DO
+  END SUBROUTINE p_angular_close
+  !
+  SUBROUTINE p_write_angular()
+    IF (lSAM) CALL p_write_SAM()
+    IF (lOAM) CALL p_write_OAM()
+    IF (lrxp) CALL p_write_rxp()
+    IF (lSLI) CALL p_write_SLI()
+  END SUBROUTINE p_write_angular
+  !
+  SUBROUTINE p_write_SAM()
+    USE mp, ONLY: mp_sum
+    USE mp_images, ONLY: intra_image_comm
+    USE wvfct, ONLY: wg
+    USE e_wvfct, ONLY: npwx, npwx, npol, nbnd, iks, nks, e_evc, &
+                       e_iks_start
+    USE i_angular, ONLY: i_Pauli
+    USE p_var, ONLY: curtime
+    INTEGER::ibnd
+    COMPLEX(DP)::SAM_psi(npwx*npol, nbnd)
+    COMPLEX(DP)::SAM_mat(nbnd)
+    Angular_Momentum = 0.0_DP
+    DO iks = 1, nks
+      CALL e_iks_start()
+      DO apol = 1, 3
+        CALL i_Pauli(e_evc(:, :, iks), SAM_psi, apol)
+        CALL i_observ_G_diag(e_evc(:, :, iks), SAM_psi, SAM_mat)
+        DO ibnd = 1, nbnd
+          Angular_Momentum(apol, isp) = Angular_Momentum(apol, isp) + &
+                                        wg(ibnd, iks)*DBLE(SAM_mat(ibnd))
+        END DO
+      END DO
+    END DO
+    CALL mp_sum(Angular_Momentum, intra_image_comm)
+    DO isp = 1, 2
+      WRITE (iun_SAM(isp), '(F12.6, 3X, 3F12.6)') &
+        curtime, (Angular_Momentum(apol, isp), apol=1, 3)
+    END DO
+  END SUBROUTINE p_write_SAM
+  !
+  SUBROUTINE p_write_OAM()
+    USE mp, ONLY: mp_sum
+    USE mp_images, ONLY: intra_image_comm
+    USE wvfct, ONLY: wg
+    USE e_wvfct, ONLY: npwx, npwx, npol, nbnd, iks, nks, e_evc, &
+                       e_iks_start
+    USE i_ppsi, ONLY: i_compute_pmat
+    USE i_angular, ONLY: i_L_mod_diag
+    USE p_var, ONLY: curtime
+    INTEGER::ibnd
+    COMPLEX(DP)::p_psi(npwx*npol, nbnd, 3)
+    COMPLEX(DP)::p_mat(nbnd, nbnd, 3)
+    REAL(DP)::OAM_mat(nbnd, 3)
+    Angular_Momentum = 0.0_DP
+    DO iks = 1, nks
+      CALL e_iks_start()
+      CALL i_compute_pmat(e_evc(:, :, iks), p_psi, p_mat)
+      CALL i_L_mod_diag(p_mat, p_mat, OAM_mat)
+      DO apol = 1, 3
+        DO ibnd = 1, nbnd
+          Angular_Momentum(apol, isp) = Angular_Momentum(apol, isp) + &
+                                        wg(ibnd, iks)*DBLE(OAM_mat(ibnd, apol))
+        END DO
+      END DO
+    END DO
+    CALL mp_sum(Angular_Momentum, intra_image_comm)
+    DO isp = 1, 2
+      WRITE (iun_OAM(isp), '(F12.6, 3X, 3F12.6)') &
+        curtime, (Angular_Momentum(apol, isp), apol=1, 3)
+    END DO
+  END SUBROUTINE p_write_OAM
+  !
+  SUBROUTINE p_write_rxp()
+    ! TODO
+  END SUBROUTINE p_write_rxp
+  !
+  SUBROUTINE p_write_SLI()
+    ! TODO
+  END SUBROUTINE p_write_SLI
+END MODULE p_angular

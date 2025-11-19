@@ -75,6 +75,7 @@ CONTAINS
     USE e_motion, ONLY: lmotion, e_calc_force, &
                         force_old, force_new
     USE p_current, ONLY: p_write_current
+    USE p_angular, ONLY: p_write_angular
     IMPLICIT NONE
     LOGICAL, INTENT(IN)::init
     REAL(DP), EXTERNAL::get_clock
@@ -95,6 +96,7 @@ CONTAINS
       CALL p_write_ekin()
     END IF
     CALL p_write_current()
+    CALL p_write_angular()
 
     WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'
     CALL stop_clock('i_iter_end')
