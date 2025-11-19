@@ -17,13 +17,14 @@ SUBROUTINE i_propagator_imCN()
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX
+  USE i_var, ONLY: eps_drho
   USE e_scf, ONLY: e_update_vrs
   USE p_var, ONLY: dt_ry
   USE p_wvfct, ONLY: p_prev_evc, &
                      p_curr_evc, p_next_evc, &
                      p_old_rho, p_new_rho, &
                      p_curr_vrs, p_next_vrs
-  USE i_propa, ONLY: idx_ham, mmax, eps
+  USE i_propa, ONLY: idx_ham, mmax
   USE p_window, ONLY: window
   USE i_solver, ONLY: i_solve, l_sum, &
                       i_solver_init, i_solver_fin
@@ -90,7 +91,7 @@ SUBROUTINE i_propagator_imCN()
       EXIT
     ELSE IF (idx_ham /= 1) THEN
       CALL calc_drho()
-      IF (eps > drho) THEN
+      IF (drho < eps_drho) THEN
         EXIT
       END IF
     END IF

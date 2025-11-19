@@ -9,7 +9,6 @@ MODULE i_propa
   INTEGER::propagator_id = 1
   !... propagator iter
   INTEGER::mmax = 20
-  REAL(DP)::eps = 1.E-6_DP !< thr. for implicit hamiltonian
 CONTAINS
   SUBROUTINE i_propa_bcast()
     USE mp, ONLY: mp_bcast
