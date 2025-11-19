@@ -20,6 +20,9 @@ SUBROUTINE p_read_input()
   USE p_namelists, ONLY: p_read_namelists
   USE p_cards, ONLY: p_read_cards
   USE p_var, ONLY: nstart
+  !
+  USE control_flags, ONLY: noinv
+  USE symm_base, ONLY: invsym, nosym
   IMPLICIT NONE
   !
   CALL e_open_input()
@@ -31,4 +34,8 @@ SUBROUTINE p_read_input()
   CALL e_close_input()
   !
   CALL e_read_qe(nstart)
+  ! set symmetry flags
+  invsym = .FALSE.
+  nosym = .TRUE.
+  noinv = .TRUE.
 END SUBROUTINE p_read_input
