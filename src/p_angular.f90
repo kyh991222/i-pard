@@ -129,6 +129,7 @@ CONTAINS
   END SUBROUTINE p_write_SAM
   !
   SUBROUTINE p_write_OAM()
+    USE i_const, ONLY: hbar
     USE mp, ONLY: mp_sum
     USE mp_images, ONLY: intra_image_comm
     USE wvfct, ONLY: wg
@@ -141,6 +142,7 @@ CONTAINS
     COMPLEX(DP)::p_psi(npwx*npol, nbnd, 3)
     COMPLEX(DP)::p_mat(nbnd, nbnd, 3)
     REAL(DP)::OAM_mat(nbnd, 3)
+    REAL(DP)::conversion_factor = 2.0_DP/hbar
     Angular_Momentum = 0.0_DP
     DO iks = 1, nks
       CALL e_iks_start()
@@ -153,7 +155,10 @@ CONTAINS
         END DO
       END DO
     END DO
+    !
     CALL mp_sum(Angular_Momentum, intra_image_comm)
+    Angular_Momentum = Angular_Momentum*conversion_factor
+    !
     DO isp = 1, 2
       WRITE (iun_OAM(isp), '(F12.6, 3X, 3F12.6)') &
         curtime, (Angular_Momentum(apol, isp), apol=1, 3)
