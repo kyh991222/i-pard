@@ -100,7 +100,8 @@ CONTAINS
   !
   SUBROUTINE p_write_SAM()
     USE mp, ONLY: mp_sum
-    USE mp_images, ONLY: intra_image_comm
+    USE mp_bands, ONLY: intra_bgrp_comm
+    USE mp_pools, ONLY: inter_pool_comm
     USE wvfct, ONLY: wg
     USE e_wvfct, ONLY: npwx, npwx, npol, nbnd, iks, nks, e_evc, &
                        e_iks_start
@@ -121,7 +122,10 @@ CONTAINS
         END DO
       END DO
     END DO
-    CALL mp_sum(Angular_Momentum, intra_image_comm)
+    !
+    CALL mp_sum(Angular_Momentum, intra_bgrp_comm)
+    CALL mp_sum(Angular_Momentum, inter_pool_comm)
+    !
     DO isp = 1, 2
       WRITE (iun_SAM(isp), '(F12.6, 3X, 3F12.6)') &
         curtime, (Angular_Momentum(apol, isp), apol=1, 3)
@@ -131,7 +135,7 @@ CONTAINS
   SUBROUTINE p_write_OAM()
     USE i_const, ONLY: hbar
     USE mp, ONLY: mp_sum
-    USE mp_images, ONLY: intra_image_comm
+    USE mp_pools, ONLY: inter_pool_comm
     USE wvfct, ONLY: wg
     USE e_wvfct, ONLY: npwx, npwx, npol, nbnd, iks, nks, e_evc, &
                        e_iks_start
@@ -156,7 +160,7 @@ CONTAINS
       END DO
     END DO
     !
-    CALL mp_sum(Angular_Momentum, intra_image_comm)
+    CALL mp_sum(Angular_Momentum, inter_pool_comm)
     Angular_Momentum = Angular_Momentum*conversion_factor
     !
     DO isp = 1, 2
