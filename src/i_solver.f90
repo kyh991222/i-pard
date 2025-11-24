@@ -3,29 +3,28 @@ MODULE i_solver
   IMPLICIT NONE
   PUBLIC
   !... linear solver iter
-  INTEGER::lmax = 300
+  INTEGER::l_max = 300
+  REAL(DP)::l_thr = 1.0E-7_DP
   !
-  REAL(DP)::l_sum
-  REAL(DP)::thr_sum
+  !... maximum over all solved linear systems
+  INTEGER::max_l
+  REAL(DP)::max_thr
 CONTAINS
+  SUBROUTINE i_solver_header()
+    USE io_files, ONLY: stdout
+    WRITE (stdout, '(7X,A)') "max step, tol (linalg)"
+  END SUBROUTINE i_solver_header
   SUBROUTINE i_solver_init()
-    USE i_propa, ONLY: idx_ham
-    idx_ham = 0
-    l_sum = 0
-    thr_sum = 0.0_DP
+    max_l = 0
+    max_thr = 0.0_DP
   END SUBROUTINE i_solver_init
   SUBROUTINE i_solver_fin()
-    USE mp, ONLY: mp_sum
+    USE mp, ONLY: mp_max
     USE mp_pools, ONLY: inter_pool_comm
-    USE klist, ONLY: nkstot
-    USE wvfct, ONLY: nbnd
     USE io_files, ONLY: stdout
-    USE i_propa, ONLY: idx_ham
-    CALL mp_sum(l_sum, inter_pool_comm)
-    CALL mp_sum(thr_sum, inter_pool_comm)
-    l_sum = l_sum/nbnd/nkstot
-    thr_sum = thr_sum/nbnd/nkstot
-    WRITE (stdout, '(9X,"m, l_sum, thr: ",I4,2E14.5)') idx_ham, l_sum, thr_sum
+    CALL mp_max(max_l, inter_pool_comm)
+    CALL mp_max(max_thr, inter_pool_comm)
+    WRITE (stdout, '(9X,I5,1X,E14.5)') max_l, max_thr
   END SUBROUTINE i_solver_fin
   SUBROUTINE i_solve(b_rhs, x_lhs)
     USE constants, ONLY: DP

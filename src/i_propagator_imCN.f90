@@ -17,21 +17,20 @@ SUBROUTINE i_propagator_imCN()
   USE noncollin_module, ONLY: npol, noncolin
   !
   USE i_const, ONLY: ZERO_DCMPLX
-  USE i_var, ONLY: eps_drho
   USE e_scf, ONLY: e_update_vrs
   USE p_var, ONLY: dt_ry
   USE p_wvfct, ONLY: p_prev_evc, &
                      p_curr_evc, p_next_evc, &
                      p_old_rho, p_new_rho, &
                      p_curr_vrs, p_next_vrs
-  USE i_propa, ONLY: idx_ham, mmax
+  USE i_propa, ONLY: idx_ham, m_max, m_thr
   USE p_window, ONLY: window
-  USE i_solver, ONLY: i_solve, l_sum, &
-                      i_solver_init, i_solver_fin
+  USE i_solver, ONLY: i_solve, l_max, max_l, &
+                      i_solver_header, i_solver_init, i_solver_fin
 
   IMPLICIT NONE
   INTEGER::ibnd, ipw
-  REAL(DP)::drho !< change in charge density
+  REAL(DP)::m_tol !< charge density differences
   !
   COMPLEX(DP)::H_evc(npwx*npol) ! H |evc>
   COMPLEX(DP)::S_evc(npwx*npol) ! S |evc>
@@ -39,11 +38,13 @@ SUBROUTINE i_propagator_imCN()
   !
   ! Linear extrapolation.
   p_next_evc = p_curr_evc + (p_curr_evc - p_prev_evc)
-  CALL i_solver_init()
   CALL allocate_bec_type(nkb, nbnd, becp)
   !
+  idx_ham = 0
+  CALL i_solver_header()
   DO
     idx_ham = idx_ham + 1
+    CALL i_solver_init()
 
     ! midpoint Hamiltonian
     vrs = 0.5_DP*(p_curr_vrs + p_next_vrs)
@@ -84,61 +85,20 @@ SUBROUTINE i_propagator_imCN()
     CALL e_update_vrs()
 
     ! ... check convergence
-    IF (l_sum > 10._DP) THEN
+    IF (max_l == l_max) THEN
       ! nothing
-    ELSE IF (idx_ham > mmax) THEN
-      CALL calc_drho()
+    ELSE IF (idx_ham > m_max) THEN
+      CALL e_calc_drho(m_tol)
+      WRITE (stdout, '(5X,A)') "Warning: Propagator did not converge."
       EXIT
     ELSE IF (idx_ham /= 1) THEN
-      CALL calc_drho()
-      IF (drho < eps_drho) THEN
+      CALL e_calc_drho(m_tol)
+      IF (m_tol < m_thr) THEN
         EXIT
       END IF
     END IF
   END DO
 
-  WRITE (stdout, '(10x,"drho: ",E12.5)') drho
+  WRITE (stdout, '(7x,"tol(propa): ",E12.5)') m_tol
   CALL deallocate_bec_type(becp)
-  !
-CONTAINS
-  SUBROUTINE calc_drho()
-    USE mp, ONLY: mp_sum
-    USE mp_global, ONLY: intra_bgrp_comm, me_bgrp
-    USE fft_base, ONLY: dfftp
-    USE cell_base, ONLY: omega
-    USE e_scf, ONLY: e_charge
-    INTEGER:: ix, iy, iz, iqq, jj
-    INTEGER:: nr3_start
-    REAL(DP):: drho_tmp(dfftp%nr1, dfftp%nr2, dfftp%nr3)
-    REAL(DP):: rho_r_tmp(dfftp%nnr)
-    !
-    ! ... Difference of charge density
-    rho_r_tmp(:) = p_old_rho%of_r(:, 1) - p_new_rho%of_r(:, 1)
-    !
-    ! Parallelize the calculation
-    nr3_start = 1
-    DO jj = 1, me_bgrp
-      nr3_start = nr3_start + dfftp%nr3p(jj)
-    END DO
-
-    ! Map 3D to (x,y,z)
-    drho_tmp = 0.0_DP
-    DO iz = 1, dfftp%nr3p(me_bgrp + 1)
-      DO iy = 1, dfftp%nr2
-        DO ix = 1, dfftp%nr1
-          iqq = (iz - 1)*(dfftp%nr1x*dfftp%nr2x) + (iy - 1)*dfftp%nr1 + ix
-          drho_tmp(ix, iy, iz + nr3_start - 1) = drho_tmp(ix, iy, iz + nr3_start - 1) + rho_r_tmp(iqq)
-        END DO
-      END DO
-    END DO
-    CALL mp_sum(drho_tmp, intra_bgrp_comm)
-
-    ! Total difference of charge density
-    drho = SUM(ABS(drho_tmp))
-
-    ! Normalize the charge density difference in each electron
-    drho = drho/(dfftp%nr1*dfftp%nr2*dfftp%nr3)*omega
-    drho = ABS(drho)/e_charge
-
-  END SUBROUTINE calc_drho
 END SUBROUTINE i_propagator_imCN

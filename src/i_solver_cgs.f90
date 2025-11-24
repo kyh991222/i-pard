@@ -11,17 +11,15 @@ SUBROUTINE i_solve_cgs(b_rhs, x_lhs)
   USE i_const, ONLY: ZERO_DCMPLX, ONE_DCMPLX
   USE p_var, ONLY: dt_ry
   USE i_propa, ONLY: idx_ham
-  USE i_solver, ONLY: lmax, l_sum, thr_sum
+  USE i_solver, ONLY: l_max, l_thr, max_l, max_thr
   !
   IMPLICIT NONE
   COMPLEX(DP), INTENT(IN)::b_rhs(npwx*npol)
   COMPLEX(DP), INTENT(INOUT)::x_lhs(npwx*npol) !< Guess of solution
   !
   INTEGER::ipw
-  INTEGER::iter_n !< iteration index
-  !
-  REAL(DP)::norm_0 !< initial norm of residual
-  REAL(DP)::norm_n !< current norm of residual
+  INTEGER::iter_l !< iteration index
+  REAL(DP)::l_tol !< current norm of residual
   !
   COMPLEX(DP)::alpha    !< step size
   COMPLEX(DP)::sigma    !< denominator for alpha
@@ -42,18 +40,6 @@ SUBROUTINE i_solve_cgs(b_rhs, x_lhs)
   !
   i_half_dt = DCMPLX(0.0_DP, 0.5_DP*dt_ry)
 
-  norm_0 = 0.0_DP
-  DO ipw = 1, npw
-    norm_0 = norm_0 + b_rhs(ipw)*CONJG(b_rhs(ipw))
-    IF (noncolin) THEN
-      norm_0 = norm_0 + b_rhs(npwx + ipw)*CONJG(b_rhs(npwx + ipw))
-    END IF
-  END DO
-  CALL mp_sum(norm_0, intra_bgrp_comm)
-  ! TODO: 필요?
-  norm_0 = DSQRT(ABS(norm_0))*1.E-7_DP**2
-  IF (idx_ham == 1) norm_0 = norm_0*1000
-
   ! ... compute initial residual
   CALL e_hs_1psi(x_lhs, H_evc, S_evc)
   DO ipw = 1, npw
@@ -68,14 +54,14 @@ SUBROUTINE i_solve_cgs(b_rhs, x_lhs)
   END DO
   !
   ! ... initialization
-  iter_n = 0
+  iter_l = 0
   rho_new = ONE_DCMPLX
   q_evc = ZERO_DCMPLX
   u_evc = ZERO_DCMPLX
   p_evc = ZERO_DCMPLX
   !
   DO ! WHILE (.TRUE.)
-    iter_n = iter_n + 1
+    iter_l = iter_l + 1
     ! ... rho = <r, z>
     rho_old = rho_new
     rho_new = ZERO_DCMPLX
@@ -88,14 +74,14 @@ SUBROUTINE i_solve_cgs(b_rhs, x_lhs)
     CALL mp_sum(rho_new, intra_bgrp_comm)
 
     ! ... beta = rho_new / rho_old
-    IF (iter_n == 1) THEN
+    IF (iter_l == 1) THEN
       beta = ONE_DCMPLX
     ELSE
       beta = rho_new/rho_old
     END IF
 
     DO ipw = 1, npw
-      IF (iter_n == 1) THEN
+      IF (iter_l == 1) THEN
         u_evc(ipw) = r_evc(ipw)
         p_evc(ipw) = u_evc(ipw)
         IF (noncolin) THEN
@@ -150,27 +136,26 @@ SUBROUTINE i_solve_cgs(b_rhs, x_lhs)
     END DO
 
     CALL e_hs_1psi(x_lhs, H_evc, S_evc)
-    norm_n = 0.0_DP
+    l_tol = 0.0_DP
     DO ipw = 1, npw
       ! ... r = b - Ax
       H_evc(ipw) = b_rhs(ipw) - (S_evc(ipw) + i_half_dt*H_evc(ipw))
       ! ... norm
-      norm_n = norm_n + H_evc(ipw)*CONJG(H_evc(ipw))
+      l_tol = l_tol + H_evc(ipw)*CONJG(H_evc(ipw))
       IF (noncolin) THEN
         H_evc(npwx + ipw) = b_rhs(npwx + ipw) &
                             - (S_evc(npwx + ipw) &
                                + i_half_dt*H_evc(npwx + ipw))
-        norm_n = norm_n + H_evc(npwx + ipw)*CONJG(H_evc(npwx + ipw))
+        l_tol = l_tol + H_evc(npwx + ipw)*CONJG(H_evc(npwx + ipw))
       END IF
     END DO
-    CALL mp_sum(norm_n, intra_bgrp_comm)
+    CALL mp_sum(l_tol, intra_bgrp_comm)
 
     ! ... convergence check
-    IF ((norm_n < norm_0) &
-        .OR. (iter_n == lmax) &
-        .OR. ((iter_n > 10) .AND. (norm_n < norm_0*1000))) THEN
-      l_sum = l_sum + iter_n
-      thr_sum = thr_sum + ABS(norm_n)
+    IF ((l_tol < l_thr) &
+        .OR. (iter_l == l_max)) THEN
+      max_l = MAX(max_l, iter_l)
+      max_thr = MAX(max_thr, l_tol)
       EXIT
     END IF
 

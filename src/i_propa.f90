@@ -8,7 +8,8 @@ MODULE i_propa
   CHARACTER(LEN=20)::propagator = 'Crank-Nicolson'
   INTEGER::propagator_id = 1
   !... propagator iter
-  INTEGER::mmax = 20
+  INTEGER::m_max = 20
+  REAL(DP)::m_thr = 1.0E-6_DP
 CONTAINS
   SUBROUTINE i_propa_bcast()
     USE mp, ONLY: mp_bcast

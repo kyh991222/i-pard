@@ -21,21 +21,21 @@ SUBROUTINE i_propagator_CN()
                      p_old_rho, p_new_rho, &
                      p_curr_vrs, p_next_vrs
   USE p_window, ONLY: window
-  USE i_solver, ONLY: i_solve, i_solver_init, i_solver_fin
+  USE i_solver, ONLY: i_solve, i_solver_header, &
+                      i_solver_init, i_solver_fin
 
   IMPLICIT NONE
   INTEGER::ibnd, ipw
-  REAL(DP)::drho !< change in charge density
-  !
   COMPLEX(DP)::H_evc(npwx*npol) ! H |evc>
   COMPLEX(DP)::S_evc(npwx*npol) ! S |evc>
   COMPLEX(DP)::b_rhs(npwx*npol, nbnd) ! right-hand side for linear system Ax=b
   !
   ! Linear extrapolation.
   p_next_evc = p_curr_evc + (p_curr_evc - p_prev_evc)
-  CALL i_solver_init()
   CALL allocate_bec_type(nkb, nbnd, becp)
   !
+  CALL i_solver_header()
+  CALL i_solver_init()
   ! midpoint Hamiltonian
   vrs = 0.5_DP*(p_curr_vrs + p_next_vrs)
   DO iks = 1, nks
@@ -73,46 +73,4 @@ SUBROUTINE i_propagator_CN()
   CALL e_update_vrs()
 
   CALL deallocate_bec_type(becp)
-  !
-CONTAINS
-  SUBROUTINE calc_drho()
-    USE mp, ONLY: mp_sum
-    USE mp_global, ONLY: intra_bgrp_comm, me_bgrp
-    USE fft_base, ONLY: dfftp
-    USE cell_base, ONLY: omega
-    USE e_scf, ONLY: e_charge
-    INTEGER:: ix, iy, iz, iqq, jj
-    INTEGER:: nr3_start
-    REAL(DP):: drho_tmp(dfftp%nr1, dfftp%nr2, dfftp%nr3)
-    REAL(DP):: rho_r_tmp(dfftp%nnr)
-    !
-    ! ... Difference of charge density
-    rho_r_tmp(:) = p_old_rho%of_r(:, 1) - p_new_rho%of_r(:, 1)
-    !
-    ! Parallelize the calculation
-    nr3_start = 1
-    DO jj = 1, me_bgrp
-      nr3_start = nr3_start + dfftp%nr3p(jj)
-    END DO
-
-    ! Map 3D to (x,y,z)
-    drho_tmp = 0.0_DP
-    DO iz = 1, dfftp%nr3p(me_bgrp + 1)
-      DO iy = 1, dfftp%nr2
-        DO ix = 1, dfftp%nr1
-          iqq = (iz - 1)*(dfftp%nr1x*dfftp%nr2x) + (iy - 1)*dfftp%nr1 + ix
-          drho_tmp(ix, iy, iz + nr3_start - 1) = drho_tmp(ix, iy, iz + nr3_start - 1) + rho_r_tmp(iqq)
-        END DO
-      END DO
-    END DO
-    CALL mp_sum(drho_tmp, intra_bgrp_comm)
-
-    ! Total difference of charge density
-    drho = SUM(ABS(drho_tmp))
-
-    ! Normalize the charge density difference in each electron
-    drho = drho/(dfftp%nr1*dfftp%nr2*dfftp%nr3)*omega
-    drho = ABS(drho)/e_charge
-
-  END SUBROUTINE calc_drho
 END SUBROUTINE i_propagator_CN
