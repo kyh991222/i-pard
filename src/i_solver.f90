@@ -4,7 +4,7 @@ MODULE i_solver
   PUBLIC
   !... linear solver iter
   INTEGER::l_max = 300
-  REAL(DP)::l_thr = 1.0E-7_DP
+  REAL(DP)::l_thr = 1.0E-14_DP
   !
   !... maximum over all solved linear systems
   INTEGER::max_l
