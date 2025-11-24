@@ -27,15 +27,15 @@ SUBROUTINE p_print_clock_ipard()
   USE io_global, ONLY: stdout
   USE i_ppsi, ONLY: i_ppsi_print_clock
   IMPLICIT NONE
-  CALL print_clock("i_iter_setup")
+  CALL print_clock("p_iter_setup")
   CALL print_clock("i_propagation")
-  CALL print_clock("i_iter_end")
+  CALL print_clock("p_iter_end")
 
   WRITE (stdout, 7556) 'i_propagator'
   CALL print_clock("i_solver")
   CALL print_clock("e_update_vrs")
 
-  WRITE (stdout, 7556) 'i_iter_end'
+  WRITE (stdout, 7556) 'p_iter_end'
   CALL print_clock("i_write_wfc")
 
   CALL i_ppsi_print_clock()

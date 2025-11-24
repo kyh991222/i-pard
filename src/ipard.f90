@@ -20,54 +20,54 @@ PROGRAM ipard
   !
   CALL p_initialize()
   !
-  CALL i_iter_start()
-  CALL i_iter_end(.TRUE.)
+  CALL p_iter_start()
+  CALL p_iter_end(.TRUE.)
   !
   IF (propagator_id >= 0) THEN
     DO idx_time = nstart + 1, nmax
-      CALL i_iter_start()
-      CALL i_iter_setup()
+      CALL p_iter_start()
+      CALL p_iter_setup()
       CALL i_propagation()
-      CALL i_iter_end(.FALSE.)
+      CALL p_iter_end(.FALSE.)
     END DO
   ELSE
     DO idx_time = nstart + energy_step, nmax, energy_step
-      CALL i_iter_start()
+      CALL p_iter_start()
       CALL e_read_wfcs(idx_time)
       CALL e_update_vrs()
-      CALL i_iter_end(.FALSE.)
+      CALL p_iter_end(.FALSE.)
     END DO
   END IF
   !
   CALL stop_ipard()
   CALL e_stop("ipard", __DATE__, __TIME__)
 CONTAINS
-  SUBROUTINE i_iter_start()
+  SUBROUTINE p_iter_start()
     USE io_files, ONLY: stdout
     USE p_var, ONLY: dt, idx_time, curtime
     IMPLICIT NONE
     WRITE (stdout, '("=========================")')
     WRITE (stdout, '(5X, "Time step   :",I8)') idx_time
     curtime = dt*idx_time
-  END SUBROUTINE i_iter_start
+  END SUBROUTINE p_iter_start
   !
-  SUBROUTINE i_iter_setup()
+  SUBROUTINE p_iter_setup()
     USE e_scf, ONLY: e_update_vrs
     USE p_wvfct, ONLY: p_prev_evc, p_curr_evc, p_next_evc, &
                        p_curr_vrs, p_next_vrs
     USE e_motion, ONLY: lmotion, e_move_ions
     USE p_var, ONLY: dt_ry
-    CALL start_clock("i_iter_setup")
+    CALL start_clock("p_iter_setup")
     p_prev_evc = p_curr_evc
     p_curr_evc = p_next_evc
     p_curr_vrs = p_next_vrs
     IF (lmotion) THEN
       CALL e_move_ions(dt_ry)
     END IF
-    CALL stop_clock("i_iter_setup")
-  END SUBROUTINE i_iter_setup
+    CALL stop_clock("p_iter_setup")
+  END SUBROUTINE p_iter_setup
 ! ================================================== !
-  SUBROUTINE i_iter_end(init)
+  SUBROUTINE p_iter_end(init)
     USE constants, ONLY: DP
     USE io_global, ONLY: stdout
     USE p_io, ONLY: p_write_energy, p_write_ekin, p_write_wfc
@@ -79,7 +79,7 @@ CONTAINS
     IMPLICIT NONE
     LOGICAL, INTENT(IN)::init
     REAL(DP), EXTERNAL::get_clock
-    CALL start_clock('i_iter_end')
+    CALL start_clock('p_iter_end')
 
     CALL p_write_energy()
     IF (.NOT. init) THEN
@@ -99,8 +99,8 @@ CONTAINS
     CALL p_write_angular()
 
     WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'
-    CALL stop_clock('i_iter_end')
+    CALL stop_clock('p_iter_end')
     CALL p_check_if_stop()
 212 FORMAT(7X, A12, ":", F18.2, ' ', A4)
-  END SUBROUTINE i_iter_end
+  END SUBROUTINE p_iter_end
 END PROGRAM ipard
