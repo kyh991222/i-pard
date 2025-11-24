@@ -47,7 +47,7 @@ CONTAINS
     USE p_var, ONLY: dt, idx_time, curtime
     IMPLICIT NONE
     WRITE (stdout, '("=========================")')
-    WRITE (stdout, '(5X, "Time step   :",I8)') idx_time
+    WRITE (stdout, '(5X, "Time step     :",I8)') idx_time
     curtime = dt*idx_time
   END SUBROUTINE p_iter_start
   !
@@ -98,9 +98,9 @@ CONTAINS
     CALL p_write_current()
     CALL p_write_angular()
 
-    WRITE (stdout, 212) 'elapsed time', get_clock('ipard'), 'secs'
+    WRITE (stdout, 212) '- elapsed time', get_clock('ipard'), 'secs'
     CALL stop_clock('p_iter_end')
     CALL p_check_if_stop()
-212 FORMAT(7X, A12, ":", F18.2, ' ', A4)
+212 FORMAT(5X, A14, ":", F18.2, ' ', A4)
   END SUBROUTINE p_iter_end
 END PROGRAM ipard
