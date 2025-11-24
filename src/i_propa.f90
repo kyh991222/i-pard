@@ -16,6 +16,8 @@ CONTAINS
     USE mp_images, ONLY: intra_image_comm
     USE io_files, ONLY: ionode_id
     CALL mp_bcast(propagator, ionode_id, intra_image_comm)
+    CALL mp_bcast(m_max, ionode_id, intra_image_comm)
+    CALL mp_bcast(m_thr, ionode_id, intra_image_comm)
   END SUBROUTINE i_propa_bcast
   ! ================================================== !
   SUBROUTINE i_propa_setup()

@@ -11,7 +11,8 @@ MODULE p_namelists
   !... &Ipard
   USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp
   USE i_ppsi, ONLY: lMomentum, lNonlocal
-  USE i_propa, ONLY: propagator
+  USE i_propa, ONLY: propagator, m_max, m_thr
+  USE i_solver, ONLY: l_max, l_thr
   USE p_window, ONLY: win_enable, win_preview, window
   USE p_current, ONLY: lcurrent, dim
   USE p_angular, ONLY: lSAM, lOAM, lrxp, lSLI
@@ -35,7 +36,8 @@ MODULE p_namelists
     lMomentum, lNonlocal, & ! ppsi
     lcurrent, dim, & ! current
     lSAM, lOAM, lrxp, lSLI, & ! angular momentum
-    propagator ! propagator
+    propagator, m_max, m_thr, & ! propagator
+    l_max, l_thr ! solver
 CONTAINS
   SUBROUTINE p_read_namelists()
     USE read_namelists_module, ONLY: check_namelist_read
@@ -113,6 +115,7 @@ CONTAINS
   SUBROUTINE p_ipard_bcast()
     USE i_gauge_vel, ONLY: i_Eext_bcast
     USE i_propa, ONLY: i_propa_bcast
+    USE i_solver, ONLY: i_solver_bcast
     USE p_current, ONLY: p_current_bcast
     USE i_ppsi, ONLY: i_ppsi_bcast
     USE p_angular, ONLY: p_angular_bcast
@@ -120,6 +123,8 @@ CONTAINS
     ! window
     CALL mp_bcast(win_enable, ionode_id, intra_image_comm)
     CALL i_propa_bcast()
+    CALL i_solver_bcast()
+    !
     CALL p_current_bcast()
     CALL i_ppsi_bcast()
     CALL p_angular_bcast()

@@ -10,6 +10,13 @@ MODULE i_solver
   INTEGER::max_l
   REAL(DP)::max_thr
 CONTAINS
+  SUBROUTINE i_solver_bcast()
+    USE mp, ONLY: mp_bcast
+    USE mp_images, ONLY: intra_image_comm
+    USE io_files, ONLY: ionode_id
+    CALL mp_bcast(l_max, ionode_id, intra_image_comm)
+    CALL mp_bcast(l_thr, ionode_id, intra_image_comm)
+  END SUBROUTINE i_solver_bcast
   SUBROUTINE i_solver_header()
     USE io_files, ONLY: stdout
     WRITE (stdout, '(7X,A)') "max step, tol (linalg)"
