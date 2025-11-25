@@ -22,9 +22,10 @@ CONTAINS
   SUBROUTINE p_win_setup()
     USE io_files, ONLY: stdout, ionode
     USE wvfct, ONLY: nbnd
-    USE klist, ONLY: nks
+    USE klist, ONLY: nks, nkstot
     USE p_io_param, ONLY: iunwin
     INTEGER::iks, ibnd
+    LOGICAL::window_total(nbnd, nkstot)
     CALL p_alloc_win()
     DO iks = 1, nks
       DO ibnd = 1, nbnd
@@ -32,13 +33,17 @@ CONTAINS
       END DO
     END DO
     WRITE (stdout, *) '    i_win_setup:'
-    WRITE (stdout, '(7x,"window enable = ",L15)') win_enable
+    WRITE (stdout, '(7x, "- window_enable = ",L)') win_enable
+    !
+    CALL poolcollect(nbnd, nks, window, nkstot, window_total)
+    WRITE (stdout, '(7x, "- # of WFCs (Total) : ", I7)') nkstot*nbnd
+    WRITE (stdout, '(7x, "- # of WFCs (Window): ", I7)') COUNT(.NOT. window_total)
     ! write window data
     IF (win_preview .AND. ionode) THEN
       OPEN (iunwin, FILE='window.dat')
       WRITE (iunwin, *) "# band index, ", "k_1, k_2, ..."
       DO ibnd = 1, nbnd
-        WRITE (iunwin, '(I4,9999(1X,L1))') ibnd, window(ibnd, :)
+        WRITE (iunwin, '(I4,9999(1X,L1))') ibnd, window_total(ibnd, :)
       END DO
       CLOSE (iunwin)
     END IF
