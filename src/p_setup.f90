@@ -7,15 +7,17 @@ SUBROUTINE p_setup()
   USE p_current, ONLY: p_current_setup
   USE p_angular, ONLY: p_angular_setup
   IMPLICIT NONE
+  !... should be call first
   CALL i_ppsi_setup()
-  CALL i_propa_setup()
 
+  !... w/o any dependency (except read input)
+  CALL i_propa_setup()
   CALL p_Eext_setup()
   CALL p_current_setup()
-
-  CALL p_rho_setup()
+  CALL p_angular_setup()
   CALL p_win_setup()
 
+  !... some dependency
   CALL e_motion_setup()
-  CALL p_angular_setup()
+  CALL p_rho_setup()
 END SUBROUTINE p_setup
