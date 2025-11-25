@@ -8,6 +8,7 @@ MODULE p_window
   !< .TRUE. for Full window, .FALSE. for Occupied only
   LOGICAL::win_preview = .FALSE.
   LOGICAL, ALLOCATABLE::window(:, :)
+  LOGICAL, ALLOCATABLE::window_k(:)
   !< save window data.
   ! custom window will be re-developed in the future
 CONTAINS
@@ -15,9 +16,11 @@ CONTAINS
     USE wvfct, ONLY: nbnd
     USE klist, ONLY: nks
     ALLOCATE (window(nbnd, nks))
+    ALLOCATE (window_k(nks))
   END SUBROUTINE p_alloc_win
   SUBROUTINE p_dealloc_win()
     DEALLOCATE (window)
+    DEALLOCATE (window_k)
   END SUBROUTINE p_dealloc_win
   SUBROUTINE p_win_setup()
     USE io_files, ONLY: stdout, ionode
@@ -38,6 +41,7 @@ CONTAINS
           win_real(ibnd, iks) = 0.0_DP
         END IF
       END DO
+      window_k(iks) = ALL(window(:, iks))
     END DO
     WRITE (stdout, *) '    i_win_setup:'
     WRITE (stdout, '(7x, "- window_enable = ",L)') win_enable

@@ -16,7 +16,7 @@ SUBROUTINE i_propagator_RK4()
   USE p_var, ONLY: dt_ry
   USE p_wvfct, ONLY: p_curr_evc, p_next_evc, &
                      p_old_rho, p_new_rho
-  USE p_window, ONLY: window
+  USE p_window, ONLY: window, window_k
   USE i_solver, ONLY: i_solve, i_solver_init, i_solver_fin
   IMPLICIT NONE
   INTEGER::ibnd, ipw
@@ -29,6 +29,9 @@ SUBROUTINE i_propagator_RK4()
   CALL allocate_bec_type(nkb, nbnd, becp)
   !
   DO iks = 1, nks
+    ! fixed wavefunction
+    IF (window_k(iks)) CYCLE
+
     npw = ngk(iks)
     IF (lsda) current_spin = isk(iks)
 

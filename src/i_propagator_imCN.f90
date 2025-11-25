@@ -24,7 +24,7 @@ SUBROUTINE i_propagator_imCN()
                      p_old_rho, p_new_rho, &
                      p_curr_vrs, p_next_vrs
   USE i_propa, ONLY: idx_ham, m_max, m_thr
-  USE p_window, ONLY: window
+  USE p_window, ONLY: window, window_k
   USE i_solver, ONLY: i_solve, l_max, max_l, &
                       i_solver_header, i_solver_init, i_solver_fin
 
@@ -49,6 +49,9 @@ SUBROUTINE i_propagator_imCN()
     ! midpoint Hamiltonian
     vrs = 0.5_DP*(p_curr_vrs + p_next_vrs)
     DO iks = 1, nks
+      ! fixed wavefunction
+      IF (window_k(iks)) CYCLE
+
       npw = ngk(iks)
       IF (lsda) current_spin = isk(iks)
 
