@@ -25,31 +25,48 @@ CONTAINS
     USE klist, ONLY: nks, nkstot
     USE p_io_param, ONLY: iunwin
     INTEGER::iks, ibnd
-    LOGICAL::window_total(nbnd, nkstot)
+    REAL(DP)::win_real(nbnd, nks)
+    REAL(DP)::tot_real(nbnd, nkstot)
+    LOGICAL::tot_logical(nbnd, nkstot)
     CALL p_alloc_win()
     DO iks = 1, nks
       DO ibnd = 1, nbnd
         window(ibnd, iks) = i_is_out_win_range(ibnd, iks)
+        IF (window(ibnd, iks)) THEN
+          win_real(ibnd, iks) = 1.0_DP
+        ELSE
+          win_real(ibnd, iks) = 0.0_DP
+        END IF
       END DO
     END DO
     WRITE (stdout, *) '    i_win_setup:'
     WRITE (stdout, '(7x, "- window_enable = ",L)') win_enable
-    !
-    CALL poolcollect(nbnd, nks, window, nkstot, window_total)
     WRITE (stdout, '(7x, "- # of WFCs (Total) : ", I7)') nkstot*nbnd
-    WRITE (stdout, '(7x, "- # of WFCs (Window): ", I7)') COUNT(.NOT. window_total)
-    ! write window data
-    IF (win_preview .AND. ionode) THEN
-      OPEN (iunwin, FILE='window.dat')
-      WRITE (iunwin, *) "# band index, ", "k_1, k_2, ..."
+    !
+    CALL poolcollect(nbnd, nks, win_real, nkstot, tot_real)
+    DO iks = 1, nkstot
       DO ibnd = 1, nbnd
-        WRITE (iunwin, '(I4,9999(1X,L1))') ibnd, window_total(ibnd, :)
+        IF (tot_real(ibnd, iks) > 0.5_DP) THEN
+          tot_logical(ibnd, iks) = .TRUE.
+        ELSE
+          tot_logical(ibnd, iks) = .FALSE.
+        END IF
       END DO
-      CLOSE (iunwin)
-    END IF
+    END DO
+    WRITE (stdout, '(7x, "- # of WFCs (Window): ", I7)') COUNT(.NOT. tot_logical)
+
+    ! write window data
+    IF (.NOT. win_preview) RETURN
+    OPEN (iunwin, FILE='window.dat')
+    WRITE (iunwin, '("# band index, fixed (k_1, k_2, ...)")')
+    DO ibnd = 1, nbnd
+      WRITE (iunwin, '(I4,9999(1X,L1))') ibnd, tot_logical(ibnd, :)
+    END DO
+    CLOSE (iunwin)
   END SUBROUTINE p_win_setup
   ! ==================================================
   LOGICAL FUNCTION i_is_out_win_range(ibnd, iks)
+    USE i_var, ONLY: eps_wg
     USE wvfct, ONLY: wg
     INTEGER, INTENT(IN) :: ibnd !< band index
     INTEGER, INTENT(IN) :: iks !< k-point index
@@ -57,7 +74,7 @@ CONTAINS
     i_is_out_win_range = .FALSE.
     !... Occupied Only
     IF (.NOT. win_enable) THEN
-      IF (wg(ibnd, iks) == 0.0_DP) THEN
+      IF (wg(ibnd, iks) < eps_wg) THEN
         i_is_out_win_range = .TRUE.
       END IF
     END IF
