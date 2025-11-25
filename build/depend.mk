@@ -6,7 +6,7 @@ i_propagator_imCN.o : i_solver.o p_window.o i_propa.o p_wvfct.o p_var.o
 i_propagator_RK4.o : i_solver.o p_window.o p_wvfct.o p_var.o 
 i_solver_cgs.o : i_solver.o i_propa.o p_var.o 
 i_solver.o : 
-p_angular.o : p_var.o 
+p_angular.o : p_io_param.o p_var.o 
 p_cards.o : 
 p_current.o : p_wvfct.o p_var.o p_io_param.o 
 p_etot.o : 

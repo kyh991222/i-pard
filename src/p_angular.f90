@@ -100,6 +100,9 @@ CONTAINS
   END SUBROUTINE p_angular_close
   !
   SUBROUTINE p_write_angular()
+    USE p_var, ONLY: idx_time
+    USE p_io_param, ONLY: energy_step
+    IF (MOD(idx_time, energy_step) /= 0) RETURN
     IF (lSAM) CALL p_write_SAM()
     IF (lOAM) CALL p_write_OAM()
     IF (lrxp) CALL p_write_rxp()
