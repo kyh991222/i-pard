@@ -1,5 +1,6 @@
 MODULE p_angular
   USE kinds, ONLY: DP
+  USE io_global, ONLY: ionode
   USE lsda_mod, ONLY: isp => current_spin
   IMPLICIT NONE
   PRIVATE
@@ -13,7 +14,7 @@ MODULE p_angular
   LOGICAL, PUBLIC::lSLI = .FALSE.
   INTEGER::iun_SLI(2)
   !
-  INTEGER::apol
+  INTEGER::apol, xspin !< 2 if lsda, 1 other
   REAL(DP)::Angular_Momentum(3, 2) !< (apol, isp)
   PUBLIC::p_angular_bcast, p_angular_setup, &
            p_angular_close, p_write_angular
@@ -44,13 +45,20 @@ CONTAINS
     END IF
   END FUNCTION p_lsda_fname
   SUBROUTINE p_angular_setup()
-    USE lsda_mod, ONLY: lsda, nspin
+    USE lsda_mod, ONLY: lsda
     INTEGER, EXTERNAL::find_free_unit
     !
     IF (lrxp) CALL errore('p_angular', 'rxp not implemented yet.', 1)
     IF (lSLI) CALL errore('p_angular', 'SLI not implemented yet.', 1)
     !
-    DO isp = 1, nspin
+    IF (lsda) THEN
+      xspin = 2
+    ELSE
+      xspin = 1
+    END IF
+    !
+    IF (.NOT. ionode) RETURN
+    DO isp = 1, xspin
       IF (lSAM) THEN
         iun_SAM(isp) = find_free_unit()
         OPEN (unit=iun_SAM(isp), file=TRIM(p_lsda_fname('SAM', isp)))
@@ -82,8 +90,8 @@ CONTAINS
   END SUBROUTINE p_angular_setup
   !
   SUBROUTINE p_angular_close()
-    USE lsda_mod, ONLY: nspin
-    DO isp = 1, nspin
+    IF (.NOT. ionode) RETURN
+    DO isp = 1, xspin
       IF (lSAM) CLOSE (iun_SAM(isp))
       IF (lOAM) CLOSE (iun_OAM(isp))
       IF (lrxp) CLOSE (iun_rxp(isp))
@@ -126,7 +134,8 @@ CONTAINS
     CALL mp_sum(Angular_Momentum, intra_bgrp_comm)
     CALL mp_sum(Angular_Momentum, inter_pool_comm)
     !
-    DO isp = 1, 2
+    IF (.NOT. ionode) RETURN
+    DO isp = 1, xspin
       WRITE (iun_SAM(isp), '(F12.6, 3X, 3F12.6)') &
         curtime, (Angular_Momentum(apol, isp), apol=1, 3)
     END DO
@@ -163,7 +172,8 @@ CONTAINS
     CALL mp_sum(Angular_Momentum, inter_pool_comm)
     Angular_Momentum = Angular_Momentum*conversion_factor
     !
-    DO isp = 1, 2
+    IF (.NOT. ionode) RETURN
+    DO isp = 1, xspin
       WRITE (iun_OAM(isp), '(F12.6, 3X, 3F12.6)') &
         curtime, (Angular_Momentum(apol, isp), apol=1, 3)
     END DO
