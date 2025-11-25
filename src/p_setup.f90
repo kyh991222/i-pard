@@ -1,4 +1,5 @@
 SUBROUTINE p_setup()
+  USE i_var, ONLY: i_var_setup
   USE i_ppsi, ONLY: i_ppsi_setup
   USE i_propa, ONLY: i_propa_setup
   USE p_wvfct, ONLY: p_rho_setup
@@ -8,6 +9,7 @@ SUBROUTINE p_setup()
   USE p_angular, ONLY: p_angular_setup
   IMPLICIT NONE
   !... should be call first
+  CALL i_var_setup()
   CALL i_ppsi_setup()
 
   !... w/o any dependency (except read input)

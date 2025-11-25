@@ -9,6 +9,7 @@ MODULE p_namelists
   !... &Ions
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
+  USE i_var, ONLY: eps_wg, eps_et, eps_drho
   USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp
   USE i_ppsi, ONLY: lMomentum, lNonlocal
   USE i_propa, ONLY: propagator, m_max, m_thr
@@ -31,6 +32,7 @@ MODULE p_namelists
 
   ! ... Namelist IPARD
   NAMELIST /IPARD/ &
+    eps_wg, eps_et, eps_drho, & ! i_var
     use_tot_fint, field_type, E_amp, & ! forces
     win_enable, win_preview, & ! window
     lMomentum, lNonlocal, & ! ppsi
@@ -113,12 +115,14 @@ CONTAINS
   END SUBROUTINE p_ipard_defaults
   !
   SUBROUTINE p_ipard_bcast()
+    USE i_var, ONLY: i_var_bcast
     USE i_gauge_vel, ONLY: i_Eext_bcast
     USE i_propa, ONLY: i_propa_bcast
     USE i_solver, ONLY: i_solver_bcast
     USE p_current, ONLY: p_current_bcast
     USE i_ppsi, ONLY: i_ppsi_bcast
     USE p_angular, ONLY: p_angular_bcast
+    CALL i_var_bcast(intra_image_comm)
     CALL i_Eext_bcast()
     ! window
     CALL mp_bcast(win_enable, ionode_id, intra_image_comm)
