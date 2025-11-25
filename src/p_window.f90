@@ -5,8 +5,10 @@ MODULE p_window
   SAVE
   ! use Full window
   LOGICAL::win_enable = .FALSE.
+  !< .TRUE. for Full window, .FALSE. for Occupied only
   LOGICAL::win_preview = .FALSE.
   LOGICAL, ALLOCATABLE::window(:, :)
+  !< save window data.
   ! custom window will be re-developed in the future
 CONTAINS
   SUBROUTINE p_alloc_win()
