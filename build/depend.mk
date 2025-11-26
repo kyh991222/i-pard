@@ -10,7 +10,7 @@ p_angular.o : p_io_param.o p_var.o
 p_cards.o : 
 p_current.o : p_wvfct.o p_var.o p_io_param.o 
 p_etot.o : 
-p_ext.o : p_var.o 
+p_ext.o : p_io_param.o p_var.o 
 p_g2kin.o : 
 p_init.o : p_var.o p_cards.o p_namelists.o p_io.o 
 p_io.o : p_var.o p_angular.o p_current.o p_io_param.o 

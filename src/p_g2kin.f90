@@ -9,6 +9,10 @@ SUBROUTINE p_g2kin(vkb, shift)
   COMPLEX(DP), INTENT(INOUT)::vkb(npwx, nkb)
   REAL(DP), INTENT(IN):: shift
 
-  IF (lEext) CALL p_Eext_calc(shift)
+  IF (lEext) THEN
+    CALL p_Eext_calc(shift)
+    !> TODO: should only run for each (shift == -1.0_DP) case. (once per time step)
+    CALL p_Eext_print(shift)
+  END IF
   CALL i_g2kin(vkb)
 END SUBROUTINE p_g2kin
