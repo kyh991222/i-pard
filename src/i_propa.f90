@@ -25,6 +25,10 @@ CONTAINS
     USE p_io_param, ONLY: wfc_step
     USE p_var, ONLY: nmax
     USE e_motion, ONLY: lmotion
+    USE i_solver, ONLY: i_solver_setup
+    LOGICAL::use_solver
+    use_solver = .FALSE.
+    !
     SELECT CASE (propagator)
     CASE ('read', 'read-only')
       propagator_id = -1
@@ -37,9 +41,11 @@ CONTAINS
       END IF
     CASE ('Crank-Nicolson', 'CN')
       propagator_id = 0
+      use_solver = .TRUE.
       WRITE (stdout, '(5X,A)') 'Propagator: Explicit Crank-Nicolson'
     CASE ('implicit CN', 'imCN')
       propagator_id = 1
+      use_solver = .TRUE.
       WRITE (stdout, '(5X,A)') 'Propagator: Implicit Crank-Nicolson'
     CASE ('Runge-Kutta4', 'RK4')
       propagator_id = 2
@@ -47,6 +53,13 @@ CONTAINS
     CASE DEFAULT
       CALL errore('i_iosys', 'Unsupported propagator: '//TRIM(propagator), 1)
     END SELECT
+    !
+    WRITE (stdout, '(5X,A, I5)') "- m_max = ", m_max
+    WRITE (stdout, '(5X,A,D12.5)') "- m_thr = ", m_thr
+    !
+    IF (use_solver) THEN
+      CALL i_solver_setup()
+    END IF
   END SUBROUTINE i_propa_setup
   ! ================================================== !
   SUBROUTINE i_propagation()

@@ -44,8 +44,8 @@ CONTAINS
       window_k(iks) = ALL(window(:, iks))
     END DO
     WRITE (stdout, *) '    i_win_setup:'
-    WRITE (stdout, '(7x, "- window_enable = ",L)') win_enable
-    WRITE (stdout, '(7x, "- # of WFCs (Total) : ", I7)') nkstot*nbnd
+    WRITE (stdout, '(5x, "- window_enable = ",L)') win_enable
+    WRITE (stdout, '(5x, "- # of WFCs (Total) : ", I7)') nkstot*nbnd
     !
     CALL poolcollect(nbnd, nks, win_real, nkstot, tot_real)
     DO iks = 1, nkstot
@@ -57,7 +57,7 @@ CONTAINS
         END IF
       END DO
     END DO
-    WRITE (stdout, '(7x, "- # of WFCs (Window): ", I7)') COUNT(.NOT. tot_logical)
+    WRITE (stdout, '(5x, "- # of WFCs (Window): ", I7)') COUNT(.NOT. tot_logical)
 
     ! write window data
     IF (.NOT. win_preview) RETURN
