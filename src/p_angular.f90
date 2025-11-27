@@ -1,7 +1,7 @@
 MODULE p_angular
   USE kinds, ONLY: DP
   USE io_global, ONLY: ionode
-  USE lsda_mod, ONLY: isp => current_spin
+  USE noncollin_module, ONLY: nspin_lsda
   IMPLICIT NONE
   PRIVATE
   !
@@ -14,7 +14,7 @@ MODULE p_angular
   LOGICAL, PUBLIC::lSLI = .FALSE.
   INTEGER::iun_SLI(2)
   !
-  INTEGER::apol, xspin !< 2 if lsda, 1 other
+  INTEGER::apol, isp_lsda !< 2 if lsda, 1 other
   REAL(DP)::Angular_Momentum(3, 2) !< (apol, isp)
   PUBLIC::p_angular_bcast, p_angular_setup, &
            p_angular_close, p_write_angular
@@ -51,51 +51,45 @@ CONTAINS
     IF (lrxp) CALL errore('p_angular', 'rxp not implemented yet.', 1)
     IF (lSLI) CALL errore('p_angular', 'SLI not implemented yet.', 1)
     !
-    IF (lsda) THEN
-      xspin = 2
-    ELSE
-      xspin = 1
-    END IF
-    !
     IF (.NOT. ionode) RETURN
-    DO isp = 1, xspin
+    DO isp_lsda = 1, nspin_lsda
       IF (lSAM) THEN
-        iun_SAM(isp) = find_free_unit()
-        OPEN (unit=iun_SAM(isp), file=TRIM(p_lsda_fname('SAM', isp)))
-        WRITE (iun_SAM(isp), '(A)') "# Units: hbar/2 (spin), mu_B(m_spin)"
-        WRITE (iun_SAM(isp), '(A)') '# Time(fs), SAM'
+        iun_SAM(isp_lsda) = find_free_unit()
+        OPEN (unit=iun_SAM(isp_lsda), file=TRIM(p_lsda_fname('SAM', isp_lsda)))
+        WRITE (iun_SAM(isp_lsda), '(A)') "# Units: hbar/2 (spin), mu_B(m_spin)"
+        WRITE (iun_SAM(isp_lsda), '(A)') '# Time(fs), SAM'
       END IF
       !
       IF (lOAM) THEN
-        iun_OAM(isp) = find_free_unit()
-        OPEN (unit=iun_OAM(isp), file=TRIM(p_lsda_fname('OAM', isp)))
-        WRITE (iun_OAM(isp), '(A)') "# Units: hbar/2 (OAM), mu_B(m_orb)"
-        WRITE (iun_OAM(isp), '(A)') '# Time(fs), OAM'
+        iun_OAM(isp_lsda) = find_free_unit()
+        OPEN (unit=iun_OAM(isp_lsda), file=TRIM(p_lsda_fname('OAM', isp_lsda)))
+        WRITE (iun_OAM(isp_lsda), '(A)') "# Units: hbar/2 (OAM), mu_B(m_orb)"
+        WRITE (iun_OAM(isp_lsda), '(A)') '# Time(fs), OAM'
       END IF
       !
       IF (lrxp) THEN
-        iun_rxp(isp) = find_free_unit()
-        OPEN (unit=iun_rxp(isp), file=TRIM(p_lsda_fname('rxp', isp)))
-        WRITE (iun_rxp(isp), '(A)') "# Units: hbar/2 (rxp), mu_B(m_orb)"
-        WRITE (iun_rxp(isp), '(A)') '# Time(fs), rxp'
+        iun_rxp(isp_lsda) = find_free_unit()
+        OPEN (unit=iun_rxp(isp_lsda), file=TRIM(p_lsda_fname('rxp', isp_lsda)))
+        WRITE (iun_rxp(isp_lsda), '(A)') "# Units: hbar/2 (rxp), mu_B(m_orb)"
+        WRITE (iun_rxp(isp_lsda), '(A)') '# Time(fs), rxp'
       END IF
       !
       IF (lSLI) THEN
-        iun_SLI(isp) = find_free_unit()
-        OPEN (unit=iun_SLI(isp), file=TRIM(p_lsda_fname('SLI', isp)))
-        WRITE (iun_SLI(isp), '(A)') "# Units: hbar/2 (SLI), mu_B(m_orb)"
-        WRITE (iun_SLI(isp), '(A)') '# Time(fs), SLI'
+        iun_SLI(isp_lsda) = find_free_unit()
+        OPEN (unit=iun_SLI(isp_lsda), file=TRIM(p_lsda_fname('SLI', isp_lsda)))
+        WRITE (iun_SLI(isp_lsda), '(A)') "# Units: hbar/2 (SLI), mu_B(m_orb)"
+        WRITE (iun_SLI(isp_lsda), '(A)') '# Time(fs), SLI'
       END IF
     END DO
   END SUBROUTINE p_angular_setup
   !
   SUBROUTINE p_angular_close()
     IF (.NOT. ionode) RETURN
-    DO isp = 1, xspin
-      IF (lSAM) CLOSE (iun_SAM(isp))
-      IF (lOAM) CLOSE (iun_OAM(isp))
-      IF (lrxp) CLOSE (iun_rxp(isp))
-      IF (lSLI) CLOSE (iun_SLI(isp))
+    DO isp_lsda = 1, nspin_lsda
+      IF (lSAM) CLOSE (iun_SAM(isp_lsda))
+      IF (lOAM) CLOSE (iun_OAM(isp_lsda))
+      IF (lrxp) CLOSE (iun_rxp(isp_lsda))
+      IF (lSLI) CLOSE (iun_SLI(isp_lsda))
     END DO
   END SUBROUTINE p_angular_close
   !
@@ -116,6 +110,7 @@ CONTAINS
     USE wvfct, ONLY: wg
     USE e_wvfct, ONLY: npwx, npwx, npol, nbnd, iks, nks, e_evc, &
                        e_iks_start
+    USE lsda_mod, ONLY: isp => current_spin
     USE i_angular, ONLY: i_Pauli
     USE p_var, ONLY: curtime
     INTEGER::ibnd
@@ -138,9 +133,9 @@ CONTAINS
     CALL mp_sum(Angular_Momentum, inter_pool_comm)
     !
     IF (.NOT. ionode) RETURN
-    DO isp = 1, xspin
-      WRITE (iun_SAM(isp), '(F12.6, 3X, 3F12.6)') &
-        curtime, (Angular_Momentum(apol, isp), apol=1, 3)
+    DO isp_lsda = 1, nspin_lsda
+      WRITE (iun_SAM(isp_lsda), '(F12.6, 3X, 3F12.6)') &
+        curtime, (Angular_Momentum(apol, isp_lsda), apol=1, 3)
     END DO
   END SUBROUTINE p_write_SAM
   !
@@ -151,6 +146,7 @@ CONTAINS
     USE wvfct, ONLY: wg
     USE e_wvfct, ONLY: npwx, npwx, npol, nbnd, iks, nks, e_evc, &
                        e_iks_start
+    USE lsda_mod, ONLY: isp => current_spin
     USE i_ppsi, ONLY: i_compute_pmat
     USE i_angular, ONLY: i_L_mod_diag
     USE p_var, ONLY: curtime
@@ -176,9 +172,9 @@ CONTAINS
     Angular_Momentum = Angular_Momentum*conversion_factor
     !
     IF (.NOT. ionode) RETURN
-    DO isp = 1, xspin
-      WRITE (iun_OAM(isp), '(F12.6, 3X, 3F12.6)') &
-        curtime, (Angular_Momentum(apol, isp), apol=1, 3)
+    DO isp_lsda = 1, nspin_lsda
+      WRITE (iun_OAM(isp_lsda), '(F12.6, 3X, 3F12.6)') &
+        curtime, (Angular_Momentum(apol, isp_lsda), apol=1, 3)
     END DO
   END SUBROUTINE p_write_OAM
   !
