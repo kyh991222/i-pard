@@ -11,7 +11,7 @@ SUBROUTINE p_Eext_setup()
   INTEGER::iunEfield1
   INTEGER, EXTERNAL::find_free_unit
   CALL i_Eext_setup()
-  IF (ionode .AND. (field_type /= 0)) THEN
+  IF (ionode .AND. lEext) THEN
     E_amp = E_amp*E_ry2si
 
     iunEfield1 = find_free_unit()
