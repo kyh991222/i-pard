@@ -66,18 +66,21 @@ CONTAINS
   ! ==================================================
   SUBROUTINE p_rho_setup()
     USE buffers, ONLY: get_buffer
-    USE io_files, ONLY: diropn
+    USE io_files, ONLY: diropn, stdout
     USE p_var, ONLY: idx_time
     USE e_wvfct, ONLY: e_read_wfcs
     USE e_scf, ONLY: e_update_vrs
     INTEGER, EXTERNAL:: find_free_unit
     !
+    WRITE (stdout, '(5X,A)') "Initializing WFCs and charge density"
     CALL p_wvfct_allocate()
 
+    WRITE (stdout, '(5X,A)') "- Reading WFCs..."
     CALL e_read_wfcs(idx_time)
     p_init_evc = p_next_evc
     p_curr_evc = p_next_evc
     !
+    WRITE (stdout, '(5X,A)') "- Initializing charge density..."
     CALL e_update_vrs()
     p_old_rho%of_r = p_new_rho%of_r
     p_old_rho%of_g = p_new_rho%of_g
