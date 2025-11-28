@@ -21,7 +21,7 @@ CONTAINS
     USE io_files, ONLY: stdout
     WRITE (stdout, '(5X,A)') "Linear Solver: CGS"
     WRITE (stdout, '(5X,A, I5)') "- l_max = ", l_max
-    WRITE (stdout, '(5X,A,D12.5)') "- l_thr = ", l_thr
+    WRITE (stdout, '(5X,A,1PE12.5)') "- l_thr = ", l_thr
   END SUBROUTINE i_solver_setup
   SUBROUTINE i_solver_header()
     USE io_files, ONLY: stdout
