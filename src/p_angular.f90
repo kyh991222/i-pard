@@ -154,7 +154,6 @@ CONTAINS
     COMPLEX(DP)::p_psi(npwx*npol, nbnd, 3)
     COMPLEX(DP)::p_mat(nbnd, nbnd, 3)
     REAL(DP)::OAM_mat(nbnd, 3)
-    REAL(DP)::conversion_factor = 2.0_DP/hbar
     Angular_Momentum = 0.0_DP
     DO iks = 1, nks
       CALL e_iks_start()
@@ -169,7 +168,6 @@ CONTAINS
     END DO
     !
     CALL mp_sum(Angular_Momentum, inter_pool_comm)
-    Angular_Momentum = Angular_Momentum*conversion_factor
     !
     IF (.NOT. ionode) RETURN
     DO isp_lsda = 1, nspin_lsda
