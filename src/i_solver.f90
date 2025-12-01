@@ -37,7 +37,7 @@ CONTAINS
     USE io_files, ONLY: stdout
     CALL mp_max(max_l, inter_pool_comm)
     CALL mp_max(max_thr, inter_pool_comm)
-    WRITE (stdout, '(9X,I5,1X,E14.5)') max_l, max_thr
+    WRITE (stdout, '(9X,I5,1X,1PE14.5)') max_l, max_thr
   END SUBROUTINE i_solver_fin
   SUBROUTINE i_solve(b_rhs, x_lhs)
     USE constants, ONLY: DP

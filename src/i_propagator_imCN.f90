@@ -102,6 +102,6 @@ SUBROUTINE i_propagator_imCN()
     END IF
   END DO
 
-  WRITE (stdout, '(7x,"tol(propa): ",E12.5)') m_tol
+  WRITE (stdout, '(7x,"tol(propa): ",1PE12.5)') m_tol
   CALL deallocate_bec_type(becp)
 END SUBROUTINE i_propagator_imCN
