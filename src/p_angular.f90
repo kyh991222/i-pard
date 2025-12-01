@@ -63,21 +63,21 @@ CONTAINS
       IF (lOAM) THEN
         iun_OAM(isp_lsda) = find_free_unit()
         OPEN (unit=iun_OAM(isp_lsda), file=TRIM(p_lsda_fname('OAM', isp_lsda)))
-        WRITE (iun_OAM(isp_lsda), '(A)') "# Units: hbar/2 (OAM), mu_B(m_orb)"
+        WRITE (iun_OAM(isp_lsda), '(A)') "# Units: hbar (OAM), mu_B(m_orb)"
         WRITE (iun_OAM(isp_lsda), '(A)') '# Time(fs), OAM'
       END IF
       !
       IF (lrxp) THEN
         iun_rxp(isp_lsda) = find_free_unit()
         OPEN (unit=iun_rxp(isp_lsda), file=TRIM(p_lsda_fname('rxp', isp_lsda)))
-        WRITE (iun_rxp(isp_lsda), '(A)') "# Units: hbar/2 (rxp), mu_B(m_orb)"
+        WRITE (iun_rxp(isp_lsda), '(A)') "# Units: hbar (rxp), mu_B(m_orb)"
         WRITE (iun_rxp(isp_lsda), '(A)') '# Time(fs), rxp'
       END IF
       !
       IF (lSLI) THEN
         iun_SLI(isp_lsda) = find_free_unit()
         OPEN (unit=iun_SLI(isp_lsda), file=TRIM(p_lsda_fname('SLI', isp_lsda)))
-        WRITE (iun_SLI(isp_lsda), '(A)') "# Units: hbar/2 (SLI), mu_B(m_orb)"
+        WRITE (iun_SLI(isp_lsda), '(A)') "# Units: hbar (SLI), mu_B(m_orb)"
         WRITE (iun_SLI(isp_lsda), '(A)') '# Time(fs), SLI'
       END IF
     END DO
