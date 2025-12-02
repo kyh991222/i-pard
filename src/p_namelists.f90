@@ -11,7 +11,7 @@ MODULE p_namelists
   !... &Ipard
   USE i_var, ONLY: eps_wg, eps_et, eps_drho
   USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp
-  USE i_ppsi, ONLY: lMomentum, lNonlocal
+  USE i_ppsi, ONLY: lMomentum, lNonlocal, lUS
   USE i_propa, ONLY: propagator, m_max, m_thr
   USE i_solver, ONLY: l_max, l_thr
   USE p_window, ONLY: win_enable, win_preview, window
@@ -35,7 +35,7 @@ MODULE p_namelists
     eps_wg, eps_et, eps_drho, & ! i_var
     use_tot_fint, field_type, E_amp, & ! forces
     win_enable, win_preview, & ! window
-    lMomentum, lNonlocal, & ! ppsi
+    lMomentum, lNonlocal, lUS, & ! ppsi
     lcurrent, dim, & ! current
     lSAM, lOAM, lrxp, lSLI, & ! angular momentum
     propagator, m_max, m_thr, & ! propagator
