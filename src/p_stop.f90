@@ -37,6 +37,8 @@ SUBROUTINE p_print_clock_ipard()
 
   WRITE (stdout, 7556) 'p_iter_end'
   CALL print_clock("i_write_wfc")
+  CALL print_clock("p_write_current")
+  CALL print_clock("p_write_angular")
 
   CALL i_ppsi_print_clock()
   CALL e_rho_print_clock()

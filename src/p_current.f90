@@ -74,6 +74,7 @@ CONTAINS
     IF (.NOT. lcurrent) RETURN
     IF (MOD(idx_time, energy_step) /= 0) RETURN
     !
+    CALL start_clock("p_write_current")
     CALL p_Eext_calc(0.0_DP)
     j_val = 0.0_DP
     DO iks = 1, nks
@@ -93,6 +94,7 @@ CONTAINS
     CALL mp_sum(j_val, inter_pool_comm)
     WRITE (iuncurrent, '(F12.6, 3(1X, F18.10))') &
       curtime, (j_val(ipol)*conv_factor, ipol=1, dim)
+    CALL stop_clock("p_write_current")
   END SUBROUTINE p_write_current
 
 END MODULE p_current
