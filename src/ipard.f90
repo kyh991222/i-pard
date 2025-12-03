@@ -11,8 +11,10 @@ PROGRAM ipard
   USE e_scf, ONLY: e_update_vrs
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
+  CHARACTER(LEN=*), PARAMETER::m_ver = 'v0.3'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14'
   !
-  CALL e_env("ipard")
+  CALL e_env("ipard", m_ver, VERSION)
   WRITE (stdout, *) ""
   WRITE (stdout, '(5X,A)') "Real-Time Time-Dependent Density Functional Theory code"
   WRITE (stdout, '(5X,A)') "generates by Younghun Kim & Jeongwoo Kim"
