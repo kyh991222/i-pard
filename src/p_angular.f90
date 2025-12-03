@@ -5,6 +5,7 @@ MODULE p_angular
   IMPLICIT NONE
   PRIVATE
   !
+  LOGICAL::lAngular
   LOGICAL, PUBLIC::lSAM = .FALSE.
   INTEGER::iun_SAM(2)
   LOGICAL, PUBLIC::lOAM = .FALSE.
@@ -27,6 +28,7 @@ CONTAINS
     CALL mp_bcast(lOAM, ionode_id, intra_image_comm)
     CALL mp_bcast(lrxp, ionode_id, intra_image_comm)
     CALL mp_bcast(lSLI, ionode_id, intra_image_comm)
+    lAngular = lSAM .OR. lOAM .OR. lrxp .OR. lSLI
   END SUBROUTINE p_angular_bcast
   !
   FUNCTION p_lsda_fname(prefix, ispin) RESULT(fname)
@@ -47,7 +49,7 @@ CONTAINS
   SUBROUTINE p_angular_setup()
     USE lsda_mod, ONLY: lsda
     INTEGER, EXTERNAL::find_free_unit
-    !
+    IF (.NOT. lAngular) RETURN
     IF (lrxp) CALL errore('p_angular', 'rxp not implemented yet.', 1)
     IF (lSLI) CALL errore('p_angular', 'SLI not implemented yet.', 1)
     !
@@ -85,6 +87,7 @@ CONTAINS
   !
   SUBROUTINE p_angular_close()
     IF (.NOT. ionode) RETURN
+    IF (.NOT. lAngular) RETURN
     DO isp_lsda = 1, nspin_lsda
       IF (lSAM) CLOSE (iun_SAM(isp_lsda))
       IF (lOAM) CLOSE (iun_OAM(isp_lsda))
@@ -96,6 +99,7 @@ CONTAINS
   SUBROUTINE p_write_angular()
     USE p_var, ONLY: idx_time
     USE p_io_param, ONLY: energy_step
+    IF (.NOT. lAngular) RETURN
     IF (MOD(idx_time, energy_step) /= 0) RETURN
     CALL start_clock("p_write_angular")
     IF (lSAM) CALL p_write_SAM()
