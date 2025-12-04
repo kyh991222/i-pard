@@ -12,7 +12,7 @@ PROGRAM ipard
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
   CHARACTER(LEN=*), PARAMETER::m_ver = 'v0.3.0.4'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.0.2'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.0.3'
   !
   CALL e_env("ipard", m_ver, VERSION)
   WRITE (stdout, *) ""
@@ -72,15 +72,24 @@ CONTAINS
   SUBROUTINE p_iter_end(init)
     USE constants, ONLY: DP
     USE io_global, ONLY: stdout
+    USE e_wvfct, ONLY: iks, nks
     USE p_io, ONLY: p_write_energy, p_write_ekin, p_write_wfc
     USE p_var, ONLY: dt_ry
     USE e_motion, ONLY: lmotion, e_calc_force, &
                         force_old, force_new
-    USE p_current, ONLY: p_write_current
-    USE p_angular, ONLY: p_write_angular
+    !... to calculate momentum matrix
+    USE e_wvfct, ONLY: npwx, npol, nbnd, e_iks_start, e_evc
+    USE i_ppsi, ONLY: i_compute_pmat, i_pmat_diag
+    USE p_current, ONLY: p_write_current_init, p_write_current_iter, &
+                         p_write_current_fin, lcurrent
+    USE p_angular, ONLY: p_write_angular_init, p_write_angular_iter, &
+                         p_write_angular_fin, lAngular
     IMPLICIT NONE
     LOGICAL, INTENT(IN)::init
     REAL(DP), EXTERNAL::get_clock
+    LOGICAL::lreq_pmat, lreq_pmat_diag
+    INTEGER::ibnd
+    COMPLEX(DP), ALLOCATABLE::p_psi(:, :, :), p_mat(:, :, :), p_mat_diag(:, :)
     CALL start_clock('p_iter_end')
 
     CALL p_write_energy()
@@ -97,9 +106,49 @@ CONTAINS
       END IF
       CALL p_write_ekin()
     END IF
-    CALL p_write_current()
-    CALL p_write_angular()
 
+    !... momentum matrix calculation is too expensive.
+    !... so, control it here.
+    IF (MOD(idx_time, energy_step) == 0) THEN
+      CALL p_Eext_calc(0.0_DP)
+      lreq_pmat = lAngular
+      lreq_pmat_diag = lcurrent
+      !
+      IF (lreq_pmat) THEN
+        ALLOCATE (p_psi(npwx*npol, nbnd, 3))
+        ALLOCATE (p_mat(nbnd, nbnd, 3))
+      END IF
+      IF (lreq_pmat_diag) THEN
+        ALLOCATE (p_mat_diag(nbnd, 3))
+      END IF
+      !
+      CALL p_write_angular_init()
+      CALL p_write_current_init()
+      DO iks = 1, nks
+        CALL e_iks_start()
+        IF (lreq_pmat) THEN
+          CALL i_compute_pmat(e_evc(:, :, iks), p_psi, p_mat)
+          IF (lreq_pmat_diag) THEN
+            DO ibnd = 1, nbnd
+              p_mat_diag(ibnd, :) = p_mat(ibnd, ibnd, :)
+            END DO
+          END IF
+        ELSE IF (lreq_pmat_diag) THEN
+          CALL i_pmat_diag(e_evc(:, :, iks), p_mat_diag)
+        END IF
+
+        CALL p_write_angular_iter(p_mat)
+        CALL p_write_current_iter(p_mat_diag)
+      END DO
+      CALL p_write_angular_fin()
+      CALL p_write_current_fin()
+    END IF
+    !
+    IF (ALLOCATED(p_psi)) DEALLOCATE (p_psi)
+    IF (ALLOCATED(p_mat)) DEALLOCATE (p_mat)
+    IF (ALLOCATED(p_mat_diag)) DEALLOCATE (p_mat_diag)
+    !
+    !... end iter_end
     WRITE (stdout, 212) '- elapsed time', get_clock('ipard'), 'secs'
     CALL stop_clock('p_iter_end')
     CALL p_check_if_stop()
