@@ -4,7 +4,7 @@ MODULE p_namelists
   USE input_parameters, ONLY: tprnfor
   USE e_io_input, ONLY: prefix, outdir
   USE e_motion, ONLY: lmotion
-  USE p_io_param, ONLY: energy_step, wfc_step
+  USE p_io_param, ONLY: energy_step, wfc_step, lwrite_eigen
   USE p_var, ONLY: dt, nstep => nmax, nstart
   !... &Ions
   USE input_parameters, ONLY: ion_dynamics
@@ -27,7 +27,8 @@ MODULE p_namelists
 
   !... Namelist QE
   NAMELIST /CONTROL/ prefix, outdir, dt, nstep, nstart, &
-    lmotion, tprnfor, energy_step, wfc_step
+    lmotion, tprnfor, &
+    energy_step, wfc_step, lwrite_eigen  ! p_io_param
   NAMELIST /IONS/ ion_dynamics
 
   ! ... Namelist IPARD
