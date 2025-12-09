@@ -207,6 +207,8 @@ CONTAINS
                              wg(ibnd, iks)*DBLE(OAM_mat(ibnd, apol))
       END DO
     END DO
+    !> p_mat to v_mat & to (hbar or bohr magneton) units
+    ! nothing: (1/m)^2 and m/2/hbar => 1 (2m=1, hbar=1 in Ryd. units)
   END SUBROUTINE p_write_OAM
   !
   SUBROUTINE p_write_rxp()
