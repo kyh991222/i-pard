@@ -12,7 +12,7 @@ PROGRAM ipard
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
   CHARACTER(LEN=*), PARAMETER::m_ver = 'v0.3.0.4'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.0.4'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.0.4.1'
   !
   CALL e_env("ipard", m_ver, VERSION)
   WRITE (stdout, *) ""
@@ -51,7 +51,7 @@ CONTAINS
     curtime = dt*idx_time
     WRITE (stdout, '("=========================")')
     WRITE (stdout, '(5X, "Time step     :",I8)') idx_time
-    WRITE (stdout, '(5X, "Current time  :",F12.6," (fs)")') curtime
+    WRITE (stdout, '(5X, "- Time (fs)   :",F12.6)') curtime
   END SUBROUTINE p_iter_start
   !
   SUBROUTINE p_iter_setup()
