@@ -5,14 +5,14 @@
 PROGRAM ipard
   USE kinds, ONLY: DP
   USE io_files, ONLY: stdout
-  USE p_var, ONLY: nstart, nmax, idx_time, curtime, dt
+  USE p_var, ONLY: nstart, nmax, idx_time
   USE p_io_param, ONLY: energy_step
   USE e_wvfct, ONLY: e_read_wfcs
   USE e_scf, ONLY: e_update_vrs
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
   CHARACTER(LEN=*), PARAMETER::m_ver = 'v0.3.0.4'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.0.3.2'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.0.4'
   !
   CALL e_env("ipard", m_ver, VERSION)
   WRITE (stdout, *) ""
@@ -48,9 +48,10 @@ CONTAINS
     USE io_files, ONLY: stdout
     USE p_var, ONLY: dt, idx_time, curtime
     IMPLICIT NONE
+    curtime = dt*idx_time
     WRITE (stdout, '("=========================")')
     WRITE (stdout, '(5X, "Time step     :",I8)') idx_time
-    curtime = dt*idx_time
+    WRITE (stdout, '(5X, "Current time  :",F12.6," (fs)")') curtime
   END SUBROUTINE p_iter_start
   !
   SUBROUTINE p_iter_setup()
