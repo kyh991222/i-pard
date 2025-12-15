@@ -15,10 +15,11 @@ SUBROUTINE p_Eext_setup()
     E_amp = E_amp*E_ry2si
 
     iunEfield1 = find_free_unit()
-    OPEN (unit=iunEfield1, file='Efield1.dat')
-    OPEN (unit=iunefield2, file='Efield2.dat')
+    OPEN (unit=iunEfield1, file='Efield.dat')
     WRITE (iunEfield1, '(A)') '# Time(fs)   E_x,y,z(V/Angstrom), A_x,y,z(V)'
-    WRITE (iunEfield2, '(A)') '# Time(fs)   E_x,y,z(V/Angstrom), A_x,y,z(V)'
+    ! FIXME: not req. feature
+    ! OPEN (unit=iunefield2, file='Efield2.dat')
+    ! WRITE (iunEfield2, '(A)') '# Time(fs)   E_x,y,z(V/Angstrom), A_x,y,z(V)'
 
     DO idx_time = nstart, nmax
       CALL p_Eext_calc(0.0_DP)
