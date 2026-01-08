@@ -103,7 +103,7 @@ SUBROUTINE i_solve_cgs(b_rhs, x_lhs)
       END IF
     END DO
 
-    ! ... v = Ap, A=(I-i dt/2 H)
+    ! ... v = Ap, A=(I+i dt/2 H)
     CALL e_hs_1psi(p_evc, H_evc, S_evc)
 
     ! ... sigma = <v, z>
