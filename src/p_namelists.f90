@@ -17,6 +17,8 @@ MODULE p_namelists
   USE p_window, ONLY: win_enable, win_preview, window
   USE p_current, ONLY: lcurrent, dim
   USE p_angular, ONLY: lSAM, lOAM, lrxp, lSLI
+  USE p_prjwfc, ONLY: lcdos, lcband, prj_nbnd, prj_prefix, &
+                      cdos_Emin, cdos_Emax, cdos_dE, cdos_temper
   !
   USE mp, ONLY: mp_bcast
   USE mp_images, ONLY: intra_image_comm
@@ -39,6 +41,8 @@ MODULE p_namelists
     lMomentum, lNonlocal, lUS, & ! ppsi
     lcurrent, dim, & ! current
     lSAM, lOAM, lrxp, lSLI, & ! angular momentum
+    lcdos, lcband, prj_nbnd, prj_prefix, & ! wfc projection
+    cdos_Emin, cdos_Emax, cdos_dE, cdos_temper, & ! prjwfc cdos
     propagator, m_max, m_thr, & ! propagator
     l_max, l_thr ! solver
 CONTAINS
@@ -123,6 +127,7 @@ CONTAINS
     USE p_current, ONLY: p_current_bcast
     USE i_ppsi, ONLY: i_ppsi_bcast
     USE p_angular, ONLY: p_angular_bcast
+    USE p_prjwfc, ONLY: p_prjwfc_bcast
     CALL i_var_bcast(intra_image_comm)
     CALL i_Eext_bcast()
     ! window
@@ -133,6 +138,7 @@ CONTAINS
     CALL p_current_bcast()
     CALL i_ppsi_bcast()
     CALL p_angular_bcast()
+    CALL p_prjwfc_bcast()
     !
   END SUBROUTINE p_ipard_bcast
   ! ==================================================

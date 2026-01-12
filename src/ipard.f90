@@ -11,8 +11,8 @@ PROGRAM ipard
   USE e_scf, ONLY: e_update_vrs
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
-  CHARACTER(LEN=*), PARAMETER::m_ver = 'v0.3.1'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.1.0.4'
+  CHARACTER(LEN=*), PARAMETER::m_ver = 'v0.3.2.4.2'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.1.1.0'
   !
   CALL e_env("ipard", m_ver, VERSION)
   WRITE (stdout, *) ""
@@ -78,6 +78,7 @@ CONTAINS
     USE p_var, ONLY: dt_ry
     USE e_motion, ONLY: lmotion, e_calc_force, &
                         force_old, force_new
+    USE p_prjwfc, ONLY: p_write_prjwfc
     !... to calculate momentum matrix
     USE e_wvfct, ONLY: npwx, npol, nbnd, e_iks_start, e_evc
     USE i_ppsi, ONLY: i_compute_pmat, i_pmat_diag
@@ -97,6 +98,7 @@ CONTAINS
     IF (.NOT. init) THEN
       CALL p_write_wfc()
     END IF
+    CALL p_write_prjwfc()
 
     IF (lmotion) THEN
       IF (init) THEN

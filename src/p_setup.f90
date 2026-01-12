@@ -7,6 +7,7 @@ SUBROUTINE p_setup()
   USE e_motion, ONLY: e_motion_setup
   USE p_current, ONLY: p_current_setup
   USE p_angular, ONLY: p_angular_setup
+  USE p_prjwfc, ONLY: p_prjwfc_setup
   IMPLICIT NONE
   !... should be call first
   CALL i_var_setup()
@@ -18,6 +19,7 @@ SUBROUTINE p_setup()
   CALL p_current_setup()
   CALL p_angular_setup()
   CALL p_win_setup()
+  CALL p_prjwfc_setup()
 
   !... some dependency
   CALL e_motion_setup()
