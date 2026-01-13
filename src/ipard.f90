@@ -12,7 +12,7 @@ PROGRAM ipard
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
   CHARACTER(LEN=*), PARAMETER::m_ver = 'v0.3.2.5'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.1.1.2'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.1.2'
   !
   CALL e_env("ipard", m_ver, VERSION)
   WRITE (stdout, *) ""

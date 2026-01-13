@@ -1,4 +1,5 @@
 MODULE p_io
+  USE io_files, ONLY: ionode
   USE p_io_param
   IMPLICIT NONE
   PRIVATE
@@ -9,6 +10,8 @@ CONTAINS
   !> TODO: IO files.
   SUBROUTINE p_io_open()
     USE e_motion, ONLY: lmotion
+    IF (.NOT. ionode) RETURN
+    !
     OPEN (iunetot, file=file_etot)
     WRITE (iunetot, 42914) 'etot(eV)', 'hartree', 'XC', 'ewald', 'eigen sum', '[hubbard]', '[paw]'
     ! OPEN (iuneigen, file=file_eigen)
@@ -27,6 +30,8 @@ CONTAINS
     USE e_motion, ONLY: lmotion
     USE p_current, ONLY: lcurrent
     USE p_angular, ONLY: p_angular_close
+    IF (.NOT. ionode) RETURN
+    !
     CLOSE (iunetot)
     ! CLOSE (iuneigen)
     IF (lmotion) THEN
