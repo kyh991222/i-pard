@@ -92,6 +92,7 @@ CONTAINS
     USE e_wvfct, ONLY: iks, nks, e_get_evc, e_iks_start
     USE p_wvfct, ONLY: p_next_evc
     USE ener, ONLY: ef
+    !
     INTEGER::tmp_nbnd, ibnd, i_bin
     CHARACTER(LEN=256)::tmp_prefix
     REAL(DP), ALLOCATABLE::W_val(:, :), diff(:, :), diff_tot(:, :)
@@ -106,8 +107,7 @@ CONTAINS
 
     ALLOCATE (W_val(prj_nbnd, nks))
     ALLOCATE (prj_evc(npwx*npol, prj_nbnd))
-    ALLOCATE (diff(prj_nbnd, nkstot))
-    ALLOCATE (diff_tot(prj_nbnd, nkstot))
+    ALLOCATE (diff(prj_nbnd, nks))
     tmp_nbnd = nbnd
     diff = 0.0_DP
     IF (lcdos) cdos_val%hist_data = 0.0_DP
@@ -119,8 +119,9 @@ CONTAINS
       nbnd = tmp_nbnd
       CALL i_prjwfc(p_next_evc(:, :, iks), prj_evc, W_val(:, iks), prj_nbnd, 0)
 
-      diff(:nbnd, iks) = W_val(:nbnd, iks) - wg2(:, iks)
-      diff(nbnd + 1:, iks) = W_val(nbnd + 1:, iks)
+      diff(:nbnd, iks) = W_val(:nbnd, iks) - wg2(:nbnd, iks)
+      IF (nbnd < prj_nbnd) &
+        diff(nbnd + 1:, iks) = W_val(nbnd + 1:, iks)
       ! TODO: et2 from prj_prefix xml file
       !... Ref 1. qexsd.f90 - qexsd_readschema
       !... Ref 2. qexsd_copy.f90 - qexsd_copy_band_structure
@@ -134,8 +135,10 @@ CONTAINS
         END DO
       END IF
     END DO
+    DEALLOCATE (W_val, prj_evc)
 
     IF (lcband) THEN
+      ALLOCATE (diff_tot(prj_nbnd, nkstot))
       CALL poolcollect(prj_nbnd, nks, diff, nkstot, diff_tot)
 
       IF (ionode) THEN
@@ -143,21 +146,21 @@ CONTAINS
           WRITE (iun_cband, *) curtime, iks, diff_tot(:, iks)
         END DO
       END IF
-
+      DEALLOCATE (diff_tot)
     END IF
+    DEALLOCATE (diff)
 
     IF (lcdos) THEN
       CALL mp_sum(cdos_val%hist_data, inter_pool_comm)
       IF (ionode) THEN
         DO i_bin = 1, cdos_val%n_bins
           WRITE (iun_cdos, *) curtime, &
-            cdos_val%val_bin(i_bin)*RYTOEV, cdos_val%hist_data(i_bin)
+            cdos_val%val_bin(i_bin)*RYTOEV, cdos_val%hist_data(i_bin)/RYTOEV
+          !< Ry to eV conversion
         END DO
       END IF
     END IF
 
     prefix = tmp_prefix
-    DEALLOCATE (W_val, prj_evc)
-    DEALLOCATE (diff, diff_tot)
   END SUBROUTINE p_write_prjwfc
 END MODULE p_prjwfc
