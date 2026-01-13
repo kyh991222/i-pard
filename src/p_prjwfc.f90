@@ -15,7 +15,7 @@ MODULE p_prjwfc
   INTEGER::prj_nbnd = 0
 
   !> CDOS
-  REAL(DP)::cdos_Emin, cdos_Emax, cdos_dE, cdos_temper
+  REAL(DP)::cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss
 
   !... internal variables
   LOGICAL, PRIVATE::lprjwfc
@@ -47,7 +47,7 @@ CONTAINS
       cdos_val%val_min = cdos_Emin/RYTOEV
       cdos_val%val_max = cdos_Emax/RYTOEV
       cdos_val%d_val = cdos_dE/RYTOEV
-      cdos_val%degauss = cdos_temper*K_BOLTZMANN_RY
+      cdos_val%degauss = cdos_degauss*K_BOLTZMANN_RY
       CALL cdos_val%bcast('p_prjwfc_bcast', intra_image_comm)
     END IF
 
