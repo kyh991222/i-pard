@@ -11,8 +11,8 @@ PROGRAM ipard
   USE e_scf, ONLY: e_update_vrs
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
-  CHARACTER(LEN=*), PARAMETER::m_ver = 'v0.3.3'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v0.14.2'
+  CHARACTER(LEN=*), PARAMETER::m_ver = 'v1'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1'
   !
   CALL e_env("ipard", m_ver, VERSION)
   WRITE (stdout, *) ""
