@@ -11,8 +11,9 @@ SUBROUTINE p_g2kin(vkb, shift)
 
   IF (lEext) THEN
     CALL p_Eext_calc(shift)
+    ! FIXME: not req. feature
     !> TODO: should only run for each (shift == -1.0_DP) case. (once per time step)
-    CALL p_Eext_print(shift)
+    ! CALL p_Eext_print(shift)
   END IF
   CALL i_g2kin(vkb)
 END SUBROUTINE p_g2kin

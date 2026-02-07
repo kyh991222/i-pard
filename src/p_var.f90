@@ -28,12 +28,12 @@ CONTAINS
     USE kinds, ONLY: DP
     IF (dt <= 0.0_DP) &
       CALL errore('p_control_checkin', 'dt must be positive', 1)
-    IF (nmax <= 0) &
-      CALL errore('p_control_checkin', 'nstep must be positive', 1)
+    IF (nmax < 0) &
+      CALL errore('p_control_checkin', "nstep can't be negative", 1)
     IF (nstart < 0) THEN
       CALL errore('p_control_checkin', 'nstart must be non-negative', 1)
-    ELSE IF (nstart >= nmax) THEN
-      CALL errore('p_control_checkin', 'nstart must be less than nstep', 1)
+    ELSE IF (nstart > nmax) THEN
+      CALL errore('p_control_checkin', "nstart can't be greater than nstep", 1)
     END IF
   END SUBROUTINE p_var_checkin
 END MODULE p_var

@@ -4,6 +4,7 @@ MODULE p_io_param
   !
   INTEGER:: energy_step
   INTEGER:: wfc_step
+  LOGICAL::lwrite_eigen = .FALSE.
   !
   ! ... IO units
   !> io unit for total energy
@@ -30,6 +31,7 @@ CONTAINS
     INTEGER, INTENT(IN)::e_mpi_comm
     CALL mp_bcast(energy_step, ionode_id, e_mpi_comm)
     CALL mp_bcast(wfc_step, ionode_id, e_mpi_comm)
+    CALL mp_bcast(lwrite_eigen, ionode_id, e_mpi_comm)
   END SUBROUTINE p_io_param_bcast
   !
   SUBROUTINE p_io_param_checkin()

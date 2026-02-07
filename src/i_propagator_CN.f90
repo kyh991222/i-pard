@@ -49,6 +49,8 @@ SUBROUTINE i_propagator_CN()
     CALL p_g2kin(vkb, -1.0_DP)
 
     ! compute b (right-hand side) for linear system Ax=b
+    ! A = I + i*dt/2*H
+    ! b= (I - i*dt/2*H) |psi(t+dt)>
     DO ibnd = 1, nbnd
       ! fixed wavefunction
       IF (window(ibnd, iks)) CYCLE

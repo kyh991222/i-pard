@@ -5,20 +5,27 @@ MODULE p_angular
   IMPLICIT NONE
   PRIVATE
   !
-  LOGICAL::lAngular
+  LOGICAL, PUBLIC::lAngular
+
   LOGICAL, PUBLIC::lSAM = .FALSE.
   INTEGER::iun_SAM(2)
+  REAL(DP)::SAM_val(3, 2)
+
   LOGICAL, PUBLIC::lOAM = .FALSE.
   INTEGER::iun_OAM(2)
+  REAL(DP)::OAM_val(3, 2)
+
   LOGICAL, PUBLIC::lrxp = .FALSE.
   INTEGER::iun_rxp(2)
+  REAL(DP)::rxp_val(3, 2)
+
   LOGICAL, PUBLIC::lSLI = .FALSE.
   INTEGER::iun_SLI(2)
+  REAL(DP)::SLI_val(3, 2)
   !
   INTEGER::apol, isp_lsda !< 2 if lsda, 1 other
-  REAL(DP)::Angular_Momentum(3, 2) !< (apol, isp)
-  PUBLIC::p_angular_bcast, p_angular_setup, &
-           p_angular_close, p_write_angular
+  PUBLIC::p_angular_bcast, p_angular_setup, p_angular_close, &
+           p_write_angular_init, p_write_angular_iter, p_write_angular_fin
 CONTAINS
   SUBROUTINE p_angular_bcast()
     USE mp, ONLY: mp_bcast
@@ -95,19 +102,72 @@ CONTAINS
       IF (lSLI) CLOSE (iun_SLI(isp_lsda))
     END DO
   END SUBROUTINE p_angular_close
-  !
-  SUBROUTINE p_write_angular()
+  ! ================================================== !
+  SUBROUTINE p_write_angular_init()
     USE p_var, ONLY: idx_time
     USE p_io_param, ONLY: energy_step
     IF (.NOT. lAngular) RETURN
     IF (MOD(idx_time, energy_step) /= 0) RETURN
+    IF (lSAM) SAM_val = 0.0_DP
+    IF (lOAM) OAM_val = 0.0_DP
+    IF (lrxp) rxp_val = 0.0_DP
+    IF (lSLI) SLI_val = 0.0_DP
+  END SUBROUTINE p_write_angular_init
+  !
+  SUBROUTINE p_write_angular_fin()
+    USE mp, ONLY: mp_sum
+    USE mp_pools, ONLY: inter_pool_comm
+    USE mp_bands, ONLY: intra_bgrp_comm
+    USE p_var, ONLY: idx_time, curtime
+    USE p_io_param, ONLY: energy_step
+    IF (.NOT. lAngular) RETURN
+    IF (MOD(idx_time, energy_step) /= 0) RETURN
+    !
+    IF (lSAM) THEN
+      CALL mp_sum(SAM_val, intra_bgrp_comm)
+      CALL mp_sum(SAM_val, inter_pool_comm)
+      !
+      IF (ionode) THEN
+        DO isp_lsda = 1, nspin_lsda
+          WRITE (iun_SAM(isp_lsda), '(F12.6, 3X, 3F12.6)') &
+            curtime, (SAM_val(apol, isp_lsda), apol=1, 3)
+        END DO
+      END IF
+    END IF
+    !
+    IF (lOAM) THEN
+      CALL mp_sum(OAM_val, inter_pool_comm)
+      IF (ionode) THEN
+        DO isp_lsda = 1, nspin_lsda
+          WRITE (iun_OAM(isp_lsda), '(F12.6, 3X, 3F12.6)') &
+            curtime, (OAM_val(apol, isp_lsda), apol=1, 3)
+        END DO
+      END IF
+    END IF
+    !
+    IF (lrxp) THEN
+      ! TODO
+    END IF
+    !
+    IF (lSLI) THEN
+      ! TODO
+    END IF
+  END SUBROUTINE p_write_angular_fin
+  !
+  SUBROUTINE p_write_angular_iter(p_mat)
+    USE e_wvfct, ONLY: nbnd
+    USE p_var, ONLY: idx_time
+    USE p_io_param, ONLY: energy_step
+    COMPLEX(DP), INTENT(IN)::p_mat(nbnd, nbnd, 3)
+    IF (.NOT. lAngular) RETURN
+    !
     CALL start_clock("p_write_angular")
     IF (lSAM) CALL p_write_SAM()
-    IF (lOAM) CALL p_write_OAM()
+    IF (lOAM) CALL p_write_OAM(p_mat)
     IF (lrxp) CALL p_write_rxp()
     IF (lSLI) CALL p_write_SLI()
     CALL stop_clock("p_write_angular")
-  END SUBROUTINE p_write_angular
+  END SUBROUTINE p_write_angular_iter
   !
   SUBROUTINE p_write_SAM()
     USE mp, ONLY: mp_sum
@@ -122,64 +182,33 @@ CONTAINS
     INTEGER::ibnd
     COMPLEX(DP)::SAM_psi(npwx*npol, nbnd)
     COMPLEX(DP)::SAM_mat(nbnd)
-    Angular_Momentum = 0.0_DP
-    DO iks = 1, nks
-      CALL e_iks_start()
-      DO apol = 1, 3
-        CALL i_Pauli(e_evc(:, :, iks), SAM_psi, apol)
-        CALL i_observ_G_diag(e_evc(:, :, iks), SAM_psi, SAM_mat)
-        DO ibnd = 1, nbnd
-          Angular_Momentum(apol, isp) = Angular_Momentum(apol, isp) + &
-                                        wg(ibnd, iks)*DBLE(SAM_mat(ibnd))
-        END DO
+    DO apol = 1, 3
+      CALL i_Pauli(e_evc(:, :, iks), SAM_psi, apol)
+      CALL i_observ_G_diag(e_evc(:, :, iks), SAM_psi, SAM_mat)
+      DO ibnd = 1, nbnd
+        SAM_val(apol, isp) = SAM_val(apol, isp) + &
+                             wg(ibnd, iks)*DBLE(SAM_mat(ibnd))
       END DO
-    END DO
-    !
-    CALL mp_sum(Angular_Momentum, intra_bgrp_comm)
-    CALL mp_sum(Angular_Momentum, inter_pool_comm)
-    !
-    IF (.NOT. ionode) RETURN
-    DO isp_lsda = 1, nspin_lsda
-      WRITE (iun_SAM(isp_lsda), '(F12.6, 3X, 3F12.6)') &
-        curtime, (Angular_Momentum(apol, isp_lsda), apol=1, 3)
     END DO
   END SUBROUTINE p_write_SAM
   !
-  SUBROUTINE p_write_OAM()
-    USE i_const, ONLY: hbar
-    USE mp, ONLY: mp_sum
-    USE mp_pools, ONLY: inter_pool_comm
+  SUBROUTINE p_write_OAM(p_mat)
     USE wvfct, ONLY: wg
-    USE e_wvfct, ONLY: npwx, npwx, npol, nbnd, iks, nks, e_evc, &
-                       e_iks_start
+    USE e_wvfct, ONLY: nbnd, iks
     USE lsda_mod, ONLY: isp => current_spin
-    USE i_ppsi, ONLY: i_compute_pmat
     USE i_angular, ONLY: i_L_mod_diag
-    USE p_var, ONLY: curtime
     INTEGER::ibnd
-    COMPLEX(DP)::p_psi(npwx*npol, nbnd, 3)
-    COMPLEX(DP)::p_mat(nbnd, nbnd, 3)
+    COMPLEX(DP), INTENT(IN)::p_mat(nbnd, nbnd, 3)
     REAL(DP)::OAM_mat(nbnd, 3)
-    Angular_Momentum = 0.0_DP
-    DO iks = 1, nks
-      CALL e_iks_start()
-      CALL i_compute_pmat(e_evc(:, :, iks), p_psi, p_mat)
-      CALL i_L_mod_diag(p_mat, p_mat, OAM_mat)
-      DO apol = 1, 3
-        DO ibnd = 1, nbnd
-          Angular_Momentum(apol, isp) = Angular_Momentum(apol, isp) + &
-                                        wg(ibnd, iks)*DBLE(OAM_mat(ibnd, apol))
-        END DO
+    CALL i_L_mod_diag(p_mat, p_mat, OAM_mat)
+    DO apol = 1, 3
+      DO ibnd = 1, nbnd
+        OAM_val(apol, isp) = OAM_val(apol, isp) + &
+                             wg(ibnd, iks)*DBLE(OAM_mat(ibnd, apol))
       END DO
     END DO
-    !
-    CALL mp_sum(Angular_Momentum, inter_pool_comm)
-    !
-    IF (.NOT. ionode) RETURN
-    DO isp_lsda = 1, nspin_lsda
-      WRITE (iun_OAM(isp_lsda), '(F12.6, 3X, 3F12.6)') &
-        curtime, (Angular_Momentum(apol, isp_lsda), apol=1, 3)
-    END DO
+    !> p_mat to v_mat & to (hbar or bohr magneton) units
+    ! nothing: (1/m)^2 and m/2/hbar => 1 (2m=1, hbar=1 in Ryd. units)
   END SUBROUTINE p_write_OAM
   !
   SUBROUTINE p_write_rxp()
