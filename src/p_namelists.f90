@@ -4,19 +4,21 @@ MODULE p_namelists
   USE input_parameters, ONLY: tprnfor
   USE e_io_input, ONLY: prefix, outdir
   USE e_motion, ONLY: lmotion
-  USE p_io_param, ONLY: energy_step, wfc_step
+  USE p_io_param, ONLY: energy_step, wfc_step, lwrite_eigen
   USE p_var, ONLY: dt, nstep => nmax, nstart
   !... &Ions
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
   USE i_var, ONLY: eps_wg, eps_et, eps_drho
-  USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp
+  USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp, AC_freq, t_on
   USE i_ppsi, ONLY: lMomentum, lNonlocal, lUS
   USE i_propa, ONLY: propagator, m_max, m_thr
   USE i_solver, ONLY: l_max, l_thr
   USE p_window, ONLY: win_enable, win_preview, window
   USE p_current, ONLY: lcurrent, dim
   USE p_angular, ONLY: lSAM, lOAM, lrxp, lSLI
+  USE p_prjwfc, ONLY: lcdos, lcband, prj_nbnd, prj_prefix, &
+                      cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss
   !
   USE mp, ONLY: mp_bcast
   USE mp_images, ONLY: intra_image_comm
@@ -27,17 +29,20 @@ MODULE p_namelists
 
   !... Namelist QE
   NAMELIST /CONTROL/ prefix, outdir, dt, nstep, nstart, &
-    lmotion, tprnfor, energy_step, wfc_step
+    lmotion, tprnfor, &
+    energy_step, wfc_step, lwrite_eigen  ! p_io_param
   NAMELIST /IONS/ ion_dynamics
 
   ! ... Namelist IPARD
   NAMELIST /IPARD/ &
     eps_wg, eps_et, eps_drho, & ! i_var
-    use_tot_fint, field_type, E_amp, & ! forces
+    use_tot_fint, field_type, E_amp, AC_freq, t_on, & ! velocity gauge
     win_enable, win_preview, & ! window
     lMomentum, lNonlocal, lUS, & ! ppsi
     lcurrent, dim, & ! current
     lSAM, lOAM, lrxp, lSLI, & ! angular momentum
+    lcdos, lcband, prj_nbnd, prj_prefix, & ! wfc projection
+    cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss, & ! prjwfc cdos
     propagator, m_max, m_thr, & ! propagator
     l_max, l_thr ! solver
 CONTAINS
@@ -122,6 +127,7 @@ CONTAINS
     USE p_current, ONLY: p_current_bcast
     USE i_ppsi, ONLY: i_ppsi_bcast
     USE p_angular, ONLY: p_angular_bcast
+    USE p_prjwfc, ONLY: p_prjwfc_bcast
     CALL i_var_bcast(intra_image_comm)
     CALL i_Eext_bcast()
     ! window
@@ -132,6 +138,7 @@ CONTAINS
     CALL p_current_bcast()
     CALL i_ppsi_bcast()
     CALL p_angular_bcast()
+    CALL p_prjwfc_bcast()
     !
   END SUBROUTINE p_ipard_bcast
   ! ==================================================

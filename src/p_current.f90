@@ -13,6 +13,8 @@ MODULE p_current
   REAL(DP)::conv_factor = &
              1.0E+6_DP*(ELECTRON_SI/e1) &
              /(RY_SEC)
+
+  REAL(DP), ALLOCATABLE::j_val(:)
 CONTAINS
   SUBROUTINE p_current_bcast()
     USE mp, ONLY: mp_bcast
@@ -56,45 +58,44 @@ CONTAINS
       CALL errore("i_current_init", "invalid dimension for current calculation", 1)
     END SELECT
   END SUBROUTINE p_current_setup
-  SUBROUTINE p_write_current()
-    USE mp, ONLY: mp_sum
-    USE mp_pools, ONLY: inter_pool_comm
-    USE wvfct, ONLY: nbnd, wg, npw, iks => current_k
-    USE klist, ONLY: nks, ngk
-    USE lsda_mod, ONLY: isk, current_spin
-    USE i_const, ONLY: m_inv, e1
-    USE p_io_param, ONLY: iuncurrent, energy_step
-    USE p_var, ONLY: curtime, idx_time
-    USE p_wvfct, ONLY: p_next_evc
-    USE i_ppsi, ONLY: i_pmat_diag
-    INTEGER::ibnd, ipol, jpol
-    COMPLEX(DP)::p_mat(nbnd, 3)
-    REAL(DP)::j_val(dim)
-    !
+  ! ================================================== !
+  SUBROUTINE p_write_current_init()
     IF (.NOT. lcurrent) RETURN
-    IF (MOD(idx_time, energy_step) /= 0) RETURN
-    !
-    CALL start_clock("p_write_current")
-    CALL p_Eext_calc(0.0_DP)
+    ALLOCATE (j_val(dim))
     j_val = 0.0_DP
-    DO iks = 1, nks
-      npw = ngk(iks)
-      current_spin = isk(iks)
-      CALL i_pmat_diag(p_next_evc(:, :, iks), p_mat)
-      !> J = -e/V/m * sum_nk w_nk * p_nk
-      DO ibnd = 1, nbnd
-        DO ipol = 1, dim
-          jpol = apol(ipol)
-          j_val(ipol) = j_val(ipol) &
-                        - e1/V_D*m_inv*wg(ibnd, iks) &
-                        *REAL(p_mat(ibnd, jpol), DP)
-        END DO
+  END SUBROUTINE p_write_current_init
+  !
+  SUBROUTINE p_write_current_iter(p_mat)
+    USE i_const, ONLY: m_inv
+    USE wvfct, ONLY: wg
+    USE e_wvfct, ONLY: nbnd, iks
+    INTEGER::ibnd, ipol, jpol
+    COMPLEX(DP), INTENT(IN)::p_mat(nbnd, 3)
+    IF (.NOT. lcurrent) RETURN
+    CALL start_clock("p_write_current")
+    !> J = -e/V/m * sum_nk w_nk * p_nk
+    DO ibnd = 1, nbnd
+      DO ipol = 1, dim
+        jpol = apol(ipol)
+        j_val(ipol) = j_val(ipol) &
+                      - e1/V_D*m_inv*wg(ibnd, iks) &
+                      *REAL(p_mat(ibnd, jpol), DP)
       END DO
     END DO
+
+    CALL stop_clock("p_write_current")
+  END SUBROUTINE p_write_current_iter
+  !
+  SUBROUTINE p_write_current_fin()
+    USE mp, ONLY: mp_sum
+    USE mp_pools, ONLY: inter_pool_comm
+    USE p_var, ONLY: curtime
+    USE p_io_param, ONLY: iuncurrent
+    INTEGER::ipol
+    IF (.NOT. lcurrent) RETURN
     CALL mp_sum(j_val, inter_pool_comm)
     WRITE (iuncurrent, '(F12.6, 3(1X, F18.10))') &
       curtime, (j_val(ipol)*conv_factor, ipol=1, dim)
-    CALL stop_clock("p_write_current")
-  END SUBROUTINE p_write_current
-
+    DEALLOCATE (j_val)
+  END SUBROUTINE p_write_current_fin
 END MODULE p_current

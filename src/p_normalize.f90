@@ -1,4 +1,5 @@
-!... Ref. TDDFPT/src/lr_normalise.f90
+!... Ref1. PW/src/update_pot.f90
+!... Ref2. TDDFPT/src/lr_normalise.f90
 SUBROUTINE p_normalize()
   USE kinds, ONLY: DP
   USE mp, ONLY: mp_sum

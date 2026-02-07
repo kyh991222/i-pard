@@ -1,4 +1,5 @@
 MODULE p_io
+  USE io_files, ONLY: ionode
   USE p_io_param
   IMPLICIT NONE
   PRIVATE
@@ -9,6 +10,8 @@ CONTAINS
   !> TODO: IO files.
   SUBROUTINE p_io_open()
     USE e_motion, ONLY: lmotion
+    IF (.NOT. ionode) RETURN
+    !
     OPEN (iunetot, file=file_etot)
     WRITE (iunetot, 42914) 'etot(eV)', 'hartree', 'XC', 'ewald', 'eigen sum', '[hubbard]', '[paw]'
     ! OPEN (iuneigen, file=file_eigen)
@@ -27,6 +30,8 @@ CONTAINS
     USE e_motion, ONLY: lmotion
     USE p_current, ONLY: lcurrent
     USE p_angular, ONLY: p_angular_close
+    IF (.NOT. ionode) RETURN
+    !
     CLOSE (iunetot)
     ! CLOSE (iuneigen)
     IF (lmotion) THEN
@@ -47,10 +52,17 @@ CONTAINS
     USE p_var, ONLY: idx_time, curtime
     USE e_scf, ONLY: e_charge
     USE ener, ONLY: etot, ehart, etxc, ewld, eband, deband, epaw
+    ! tmp
+    USE e_io_input, ONLY: e_set_prefix
+    USE io_files, ONLY: prefix_ => prefix
+    !
     IF (MOD(idx_time, energy_step) /= 0) RETURN
     CALL p_etot()
+    !tmp
+    CALL e_set_prefix(idx_time)
+    IF (lwrite_eigen) &
+      CALL i_write_eigen(iuneigen, "eigen_"//TRIM(prefix_)//".dat")
     !
-    ! CALL i_write_eigen()
     IF (.NOT. ionode) RETURN
 211 FORMAT(5X, A14, ":", F18.10, ' ', A2)
     WRITE (stdout, 211) "- charge      ", e_charge
