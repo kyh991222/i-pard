@@ -10,7 +10,7 @@ MODULE p_namelists
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
   USE i_var, ONLY: eps_wg, eps_et, eps_drho
-  USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp, AC_freq, t_on
+  USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp, AC_freq, AC_phase, t_on
   USE i_ppsi, ONLY: lMomentum, lNonlocal, lUS
   USE i_propa, ONLY: propagator, m_max, m_thr
   USE i_solver, ONLY: l_max, l_thr
@@ -36,7 +36,7 @@ MODULE p_namelists
   ! ... Namelist IPARD
   NAMELIST /IPARD/ &
     eps_wg, eps_et, eps_drho, & ! i_var
-    use_tot_fint, field_type, E_amp, AC_freq, t_on, & ! velocity gauge
+    use_tot_fint, field_type, E_amp, AC_freq, AC_phase, t_on, & ! velocity gauge
     win_enable, win_preview, & ! window
     lMomentum, lNonlocal, lUS, & ! ppsi
     lcurrent, dim, & ! current
