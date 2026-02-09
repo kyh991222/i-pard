@@ -17,7 +17,7 @@ MODULE p_namelists
   USE p_window, ONLY: win_enable, win_preview, window
   USE p_current, ONLY: lcurrent, dim
   USE p_angular, ONLY: lSAM, lOAM, lrxp, lSLI
-  USE p_prjwfc, ONLY: lcdos, lcband, prj_nbnd, prj_prefix, &
+  USE p_prjwfc, ONLY: lcdos, lcband, prj_nbnd, prj_prefix, prj_dir, &
                       cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss
   !
   USE mp, ONLY: mp_bcast
@@ -41,7 +41,7 @@ MODULE p_namelists
     lMomentum, lNonlocal, lUS, & ! ppsi
     lcurrent, dim, & ! current
     lSAM, lOAM, lrxp, lSLI, & ! angular momentum
-    lcdos, lcband, prj_nbnd, prj_prefix, & ! wfc projection
+    lcdos, lcband, prj_nbnd, prj_prefix, prj_dir, & ! wfc projection
     cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss, & ! prjwfc cdos
     propagator, m_max, m_thr, & ! propagator
     l_max, l_thr ! solver

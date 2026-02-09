@@ -12,6 +12,7 @@ MODULE p_prjwfc
   !> Cover external bands.
   !> scf - propagate - nscf - p_prjwfc case.
   CHARACTER(LEN=256)::prj_prefix = ''
+  CHARACTER(LEN=256)::prj_dir = ''
   INTEGER::prj_nbnd = 0
 
   !> CDOS
@@ -35,6 +36,7 @@ CONTAINS
     CALL mp_bcast(lcdos, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_nbnd, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_prefix, ionode_id, intra_image_comm)
+    CALL mp_bcast(prj_dir, ionode_id, intra_image_comm)
 
     IF (.NOT. (lcband .OR. lcdos)) RETURN
     lprjwfc = .TRUE.
@@ -55,13 +57,14 @@ CONTAINS
   !
   SUBROUTINE p_prjwfc_setup()
     USE wvfct, ONLY: nbnd
-    USE io_files, ONLY: ionode
+    USE io_files, ONLY: ionode, tmp_dir
     USE e_io_input, ONLY: prefix
     INTEGER, EXTERNAL::find_free_unit
     IF (.NOT. lprjwfc) RETURN
     !
     IF (prj_nbnd == 0) prj_nbnd = nbnd
     IF (TRIM(prj_prefix) == '') prj_prefix = prefix
+    IF (TRIM(prj_dir) == '') prj_dir = tmp_dir
     !
     IF (.NOT. ionode) RETURN
     IF (lcdos) THEN
@@ -80,7 +83,7 @@ CONTAINS
     USE constants, ONLY: RYTOEV
     USE mp, ONLY: mp_sum
     USE mp_pools, ONLY: inter_pool_comm
-    USE io_files, ONLY: restart_dir, ionode
+    USE io_files, ONLY: restart_dir, ionode, dir => tmp_dir
     USE pw_restart_new, ONLY: read_collected_wfc
     USE e_io_input, ONLY: prefix, e_set_prefix
     USE klist, ONLY: nkstot
@@ -94,7 +97,7 @@ CONTAINS
     USE ener, ONLY: ef
     !
     INTEGER::tmp_nbnd, ibnd, i_bin
-    CHARACTER(LEN=256)::tmp_prefix
+    CHARACTER(LEN=256)::tmp_prefix, tmp_dir
     REAL(DP), ALLOCATABLE::W_val(:, :), diff(:, :), diff_tot(:, :)
     IF (.NOT. lprjwfc) RETURN
     IF (MOD(idx_time, energy_step) /= 0) RETURN
@@ -102,7 +105,9 @@ CONTAINS
     ! Set prefix to prjwfc_prefix and restore later
     ! to read wavefunctions correctly
     tmp_prefix = prefix
+    tmp_dir = dir
     prefix = prj_prefix
+    dir = prj_dir
     CALL e_set_prefix(0)
 
     ALLOCATE (W_val(prj_nbnd, nks))
@@ -162,5 +167,6 @@ CONTAINS
     END IF
 
     prefix = tmp_prefix
+    dir = tmp_dir
   END SUBROUTINE p_write_prjwfc
 END MODULE p_prjwfc
