@@ -19,9 +19,9 @@ SUBROUTINE p_setup()
   CALL p_current_setup()
   CALL p_angular_setup()
   CALL p_win_setup()
-  CALL p_prjwfc_setup()
 
   !... some dependency
   CALL e_motion_setup()
+  CALL p_prjwfc_setup()
   CALL p_rho_setup()
 END SUBROUTINE p_setup

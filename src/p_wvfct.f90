@@ -42,15 +42,15 @@ CONTAINS
     USE lsda_mod, ONLY: nspin
     USE noncollin_module, ONLY: npol
     !
-    ALLOCATE (p_init_evc(npwx*npol, nbnd, nks))
-    ALLOCATE (p_prev_evc(npwx*npol, nbnd, nks))
-    ALLOCATE (p_next_evc(npwx*npol, nbnd, nks))
-    ALLOCATE (p_curr_evc(npwx*npol, nbnd, nks))
+    IF (.NOT. ALLOCATED(p_init_evc)) ALLOCATE (p_init_evc(npwx*npol, nbnd, nks))
+    IF (.NOT. ALLOCATED(p_prev_evc)) ALLOCATE (p_prev_evc(npwx*npol, nbnd, nks))
+    IF (.NOT. ALLOCATED(p_next_evc)) ALLOCATE (p_next_evc(npwx*npol, nbnd, nks))
+    IF (.NOT. ALLOCATED(p_curr_evc)) ALLOCATE (p_curr_evc(npwx*npol, nbnd, nks))
     !
-    ALLOCATE (p_old_rho%of_r(dfftp%nnr, nspin))
-    ALLOCATE (p_old_rho%of_g(ngm, nspin))
+    IF (.NOT. ALLOCATED(p_old_rho%of_r)) ALLOCATE (p_old_rho%of_r(dfftp%nnr, nspin))
+    IF (.NOT. ALLOCATED(p_old_rho%of_g)) ALLOCATE (p_old_rho%of_g(ngm, nspin))
     !
-    ALLOCATE (p_curr_vrs(dffts%nnr, nspin))
+    IF (.NOT. ALLOCATED(p_curr_vrs)) ALLOCATE (p_curr_vrs(dffts%nnr, nspin))
   END SUBROUTINE p_wvfct_allocate
   !
   SUBROUTINE p_wvfct_deallocate()
