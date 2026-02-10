@@ -148,10 +148,11 @@ CONTAINS
 
       IF (ionode) THEN
         DO iks = 1, nkstot
-          WRITE (iun_cband, *) curtime, iks, diff_tot(:, iks)
+          WRITE (iun_cband, 2365) curtime, iks, diff_tot(:, iks)
         END DO
       END IF
       DEALLOCATE (diff_tot)
+2365  FORMAT(F14.6, 1X, I7, *(1X, 1PE12.5))
     END IF
     DEALLOCATE (diff)
 
@@ -159,11 +160,12 @@ CONTAINS
       CALL mp_sum(cdos_val%hist_data, inter_pool_comm)
       IF (ionode) THEN
         DO i_bin = 1, cdos_val%n_bins
-          WRITE (iun_cdos, *) curtime, &
+          WRITE (iun_cdos, 2366) curtime, &
             cdos_val%val_bin(i_bin)*RYTOEV, cdos_val%hist_data(i_bin)/RYTOEV
           !< Ry to eV conversion
         END DO
       END IF
+2366  FORMAT(F14.6, 1X, F14.6, 1X, 1PE12.5)
     END IF
 
     prefix = tmp_prefix
