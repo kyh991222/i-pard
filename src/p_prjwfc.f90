@@ -152,7 +152,7 @@ CONTAINS
         END DO
       END IF
       DEALLOCATE (diff_tot)
-2365  FORMAT(F14.6, 1X, I7, *(1X, 1PE12.5))
+2365  FORMAT(F14.6, 1X, I7, *(1X, ES13.5E3))
     END IF
     DEALLOCATE (diff)
 
@@ -165,7 +165,7 @@ CONTAINS
           !< Ry to eV conversion
         END DO
       END IF
-2366  FORMAT(F14.6, 1X, F14.6, 1X, 1PE12.5)
+2366  FORMAT(F14.6, 1X, F7.3, 1X, ES13.5E3)
     END IF
 
     prefix = tmp_prefix

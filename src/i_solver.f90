@@ -21,7 +21,7 @@ CONTAINS
     USE io_files, ONLY: stdout
     WRITE (stdout, '(5X,A)') "Linear Solver: CGS"
     WRITE (stdout, '(5X,A, I5)') "- l_max = ", l_max
-    WRITE (stdout, '(5X,A,1PE12.5)') "- l_thr = ", l_thr
+    WRITE (stdout, '(5X,A,ES13.5E3)') "- l_thr = ", l_thr
   END SUBROUTINE i_solver_setup
   SUBROUTINE i_solver_header()
     USE io_files, ONLY: stdout
@@ -37,7 +37,7 @@ CONTAINS
     USE io_files, ONLY: stdout
     CALL mp_max(max_l, inter_pool_comm)
     CALL mp_max(max_thr, inter_pool_comm)
-    WRITE (stdout, '(9X,I5,1X,1PE14.5)') max_l, max_thr
+    WRITE (stdout, '(9X,I5,1X,ES14.6E3)') max_l, max_thr
   END SUBROUTINE i_solver_fin
   SUBROUTINE i_solve(b_rhs, x_lhs)
     USE constants, ONLY: DP
