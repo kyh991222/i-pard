@@ -22,7 +22,7 @@ CONTAINS
       OPEN (iunpos, file=file_pos)
       WRITE (iunpos, 42915) 'XYZs(Angstrom)'
     END IF
-42914 FORMAT('#    time(fs)', 99(1X, A18))
+42914 FORMAT('#    time(fs)', *(1X, A18))
 42915 FORMAT('#    time(fs)', 3X, A)
   END SUBROUTINE p_io_open
   !
@@ -67,7 +67,7 @@ CONTAINS
 211 FORMAT(5X, A14, ":", F18.10, ' ', A2)
     WRITE (stdout, 211) "- charge      ", e_charge
     WRITE (stdout, 211) "- Total energy", etot, "Ry"
-2592 FORMAT(F14.6, 9999(1X, F18.10))
+2592 FORMAT(F14.6, *(1X, F18.10))
     WRITE (iunetot, 2592) curtime, etot*RYtoEV, ehart*RYtoEV, etxc*RYtoEV, &
       ewld*RYtoEV, (eband + deband)*RYtoEV, eth*RYtoEV, epaw*RYtoEV
   END SUBROUTINE p_write_energy
@@ -96,8 +96,8 @@ CONTAINS
       WRITE (iunpos, 2593) curtime, (tau_tmp(:, iat), iat=1, nat)
     END IF
 
-2592 FORMAT(F14.6, 99(1X, F18.10))
-2593 FORMAT(F14.6, 9999(F18.10, 1X))
+2592 FORMAT(F14.6, *(1X, F18.10))
+2593 FORMAT(F14.6, *(F18.10, 1X))
   END SUBROUTINE p_write_ekin
   ! ================================================== !
   SUBROUTINE p_write_wfc()

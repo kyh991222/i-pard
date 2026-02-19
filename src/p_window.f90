@@ -64,7 +64,7 @@ CONTAINS
     OPEN (iunwin, FILE='window.dat')
     WRITE (iunwin, '("# band index, fixed (k_1, k_2, ...)")')
     DO ibnd = 1, nbnd
-      WRITE (iunwin, '(I4,9999(1X,L1))') ibnd, tot_logical(ibnd, :)
+      WRITE (iunwin, '(I4,*(1X,L1))') ibnd, tot_logical(ibnd, :)
     END DO
     CLOSE (iunwin)
   END SUBROUTINE p_win_setup

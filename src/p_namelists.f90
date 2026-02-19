@@ -10,14 +10,14 @@ MODULE p_namelists
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
   USE i_var, ONLY: eps_wg, eps_et, eps_drho
-  USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp, AC_freq, t_on
+  USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp, AC_freq, AC_phase, t_on
   USE i_ppsi, ONLY: lMomentum, lNonlocal, lUS
   USE i_propa, ONLY: propagator, m_max, m_thr
   USE i_solver, ONLY: l_max, l_thr
   USE p_window, ONLY: win_enable, win_preview, window
   USE p_current, ONLY: lcurrent, dim
   USE p_angular, ONLY: lSAM, lOAM, lrxp, lSLI
-  USE p_prjwfc, ONLY: lcdos, lcband, prj_nbnd, prj_prefix, &
+  USE p_prjwfc, ONLY: lcdos, lcband, prj_nbnd, prj_prefix, prj_dir, &
                       cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss
   !
   USE mp, ONLY: mp_bcast
@@ -36,12 +36,12 @@ MODULE p_namelists
   ! ... Namelist IPARD
   NAMELIST /IPARD/ &
     eps_wg, eps_et, eps_drho, & ! i_var
-    use_tot_fint, field_type, E_amp, AC_freq, t_on, & ! velocity gauge
+    use_tot_fint, field_type, E_amp, AC_freq, AC_phase, t_on, & ! velocity gauge
     win_enable, win_preview, & ! window
     lMomentum, lNonlocal, lUS, & ! ppsi
     lcurrent, dim, & ! current
     lSAM, lOAM, lrxp, lSLI, & ! angular momentum
-    lcdos, lcband, prj_nbnd, prj_prefix, & ! wfc projection
+    lcdos, lcband, prj_nbnd, prj_prefix, prj_dir, & ! wfc projection
     cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss, & ! prjwfc cdos
     propagator, m_max, m_thr, & ! propagator
     l_max, l_thr ! solver

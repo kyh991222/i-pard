@@ -55,7 +55,7 @@ CONTAINS
     END SELECT
     !
     WRITE (stdout, '(5X,A, I5)') "- m_max = ", m_max
-    WRITE (stdout, '(5X,A,1PE12.5)') "- m_thr = ", m_thr
+    WRITE (stdout, '(5X,A,ES13.5E3)') "- m_thr = ", m_thr
     !
     IF (use_solver) THEN
       CALL i_solver_setup()

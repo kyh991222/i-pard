@@ -17,7 +17,7 @@ p_io.o : p_var.o p_angular.o p_current.o p_io_param.o
 p_io_param.o : 
 p_namelists.o : p_prjwfc.o p_angular.o p_current.o p_window.o i_solver.o i_propa.o p_var.o p_io_param.o 
 p_normalize.o : p_wvfct.o 
-p_prjwfc.o : p_wvfct.o p_io_param.o p_var.o 
+p_prjwfc.o : p_io_param.o p_wvfct.o p_var.o 
 p_setup.o : p_prjwfc.o p_angular.o p_current.o p_window.o p_wvfct.o i_propa.o 
 p_stop.o : p_wvfct.o p_io.o 
 p_var.o : 

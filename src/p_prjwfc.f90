@@ -12,6 +12,7 @@ MODULE p_prjwfc
   !> Cover external bands.
   !> scf - propagate - nscf - p_prjwfc case.
   CHARACTER(LEN=256)::prj_prefix = ''
+  CHARACTER(LEN=256)::prj_dir = ''
   INTEGER::prj_nbnd = 0
 
   !> CDOS
@@ -20,6 +21,7 @@ MODULE p_prjwfc
   !... internal variables
   LOGICAL, PRIVATE::lprjwfc
   COMPLEX(DP), ALLOCATABLE, PRIVATE::prj_evc(:, :)
+  REAL(DP), ALLOCATABLE::prj_et(:, :)
 
   INTEGER, PRIVATE::iun_cdos, iun_cband
   CHARACTER(LEN=*), PARAMETER, PRIVATE::fn_cdos = 'cdos.dat'
@@ -35,6 +37,7 @@ CONTAINS
     CALL mp_bcast(lcdos, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_nbnd, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_prefix, ionode_id, intra_image_comm)
+    CALL mp_bcast(prj_dir, ionode_id, intra_image_comm)
 
     IF (.NOT. (lcband .OR. lcdos)) RETURN
     lprjwfc = .TRUE.
@@ -55,32 +58,90 @@ CONTAINS
   !
   SUBROUTINE p_prjwfc_setup()
     USE wvfct, ONLY: nbnd
-    USE io_files, ONLY: ionode
-    USE e_io_input, ONLY: prefix
+    USE io_files, ONLY: ionode, restart_dir, dir => tmp_dir
+    USE e_io_input, ONLY: prefix, e_set_prefix
+    !
+    USE p_var, ONLY: nstart, idx_time
+    USE e_wvfct, ONLY: nks, nbnd
+    USE p_wvfct, ONLY: p_rho_setup
+    !
+    USE mp_bands, ONLY: intra_bgrp_comm
+    USE pw_restart_new, ONLY: read_collected_wfc
+    USE wvfct, ONLY: npwx, npw, nbnd, iks => current_k, wg
+    USE klist, ONLY: nks, nkstot, ngk, igk_k, xk
+    USE lsda_mod, ONLY: isk, current_spin
+    USE noncollin_module, ONLY: npol
+    USE uspp, ONLY: nkb, vkb
+    USE uspp_init, ONLY: init_us_2
+    USE becmod, ONLY: becp, allocate_bec_type, deallocate_bec_type
+
+    USE constants, ONLY: RYTOEV
     INTEGER, EXTERNAL::find_free_unit
+    INTEGER::tmp_time, ibnd, tmp_nbnd
+    CHARACTER(LEN=256)::tmp_prefix, tmp_dir
     IF (.NOT. lprjwfc) RETURN
     !
     IF (prj_nbnd == 0) prj_nbnd = nbnd
     IF (TRIM(prj_prefix) == '') prj_prefix = prefix
+    IF (TRIM(prj_dir) == '') prj_dir = dir
     !
-    IF (.NOT. ionode) RETURN
-    IF (lcdos) THEN
-      iun_cdos = find_free_unit()
-      OPEN (iun_cdos, file=fn_cdos)
-      WRITE (iun_cdos, '(A)') '# time (fs), Energy (eV), carrier dos (states/eV)'
+    IF (ionode) THEN
+      IF (lcdos) THEN
+        iun_cdos = find_free_unit()
+        OPEN (iun_cdos, file=fn_cdos)
+        WRITE (iun_cdos, '(A)') '# time (fs), Energy (eV), carrier dos (states/eV)'
+      END IF
+      IF (lcband) THEN
+        iun_cband = find_free_unit()
+        OPEN (iun_cband, file=fn_cband)
+        WRITE (iun_cband, '(A)') '# time (fs), iks, carrier (for each band)'
+      END IF
     END IF
-    IF (lcband) THEN
-      iun_cband = find_free_unit()
-      OPEN (iun_cband, file=fn_cband)
-      WRITE (iun_cband, '(A)') '# time (fs), iks, carrier (for each band)'
+    !
+    ! Ground state Hamiltonian
+    IF (nstart /= 0) THEN
+      tmp_time = idx_time
+      idx_time = 0
+      CALL p_rho_setup()
+      idx_time = tmp_time
     END IF
+    ! Compute eigenvalues
+    tmp_nbnd = nbnd
+    nbnd = prj_nbnd
+    tmp_prefix = prefix
+    prefix = prj_prefix
+    tmp_dir = dir
+    dir = prj_dir
+    CALL e_set_prefix(0)
+    ALLOCATE (prj_evc(npwx*npol, nbnd))
+    ALLOCATE (prj_et(nbnd, nkstot))
+
+    CALL allocate_bec_type(nkb, nbnd, becp, intra_bgrp_comm)
+    DO iks = 1, nks
+      npw = ngk(iks)
+      current_spin = isk(iks)
+      CALL read_collected_wfc(restart_dir(), iks, prj_evc)
+
+      CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
+      CALL i_g2kin(vkb)
+
+      DO ibnd = 1, nbnd
+        CALL e_compute_eigen(prj_evc(:, ibnd), prj_et(ibnd, iks))
+      END DO
+    END DO
+    CALL deallocate_bec_type(becp)
+    nbnd = tmp_nbnd
+    prefix = tmp_prefix
+    dir = tmp_dir
+    DEALLOCATE (prj_evc)
+    CALL poolrecover(prj_et, prj_nbnd, nkstot, nks)
   END SUBROUTINE p_prjwfc_setup
   !
   SUBROUTINE p_write_prjwfc()
     USE constants, ONLY: RYTOEV
     USE mp, ONLY: mp_sum
     USE mp_pools, ONLY: inter_pool_comm
-    USE io_files, ONLY: restart_dir, ionode
+    USE io_files, ONLY: restart_dir, ionode, dir => tmp_dir
     USE pw_restart_new, ONLY: read_collected_wfc
     USE e_io_input, ONLY: prefix, e_set_prefix
     USE klist, ONLY: nkstot
@@ -88,13 +149,13 @@ CONTAINS
     !
     USE p_var, ONLY: idx_time, curtime
     USE p_io_param, ONLY: energy_step
-    USE wvfct, ONLY: wg2 => wg, et2 => et
+    USE wvfct, ONLY: wg2 => wg
     USE e_wvfct, ONLY: iks, nks, e_get_evc, e_iks_start
     USE p_wvfct, ONLY: p_next_evc
     USE ener, ONLY: ef
     !
     INTEGER::tmp_nbnd, ibnd, i_bin
-    CHARACTER(LEN=256)::tmp_prefix
+    CHARACTER(LEN=256)::tmp_prefix, tmp_dir
     REAL(DP), ALLOCATABLE::W_val(:, :), diff(:, :), diff_tot(:, :)
     IF (.NOT. lprjwfc) RETURN
     IF (MOD(idx_time, energy_step) /= 0) RETURN
@@ -102,7 +163,9 @@ CONTAINS
     ! Set prefix to prjwfc_prefix and restore later
     ! to read wavefunctions correctly
     tmp_prefix = prefix
+    tmp_dir = dir
     prefix = prj_prefix
+    dir = prj_dir
     CALL e_set_prefix(0)
 
     ALLOCATE (W_val(prj_nbnd, nks))
@@ -125,13 +188,12 @@ CONTAINS
       ! TODO: et2 from prj_prefix xml file
       !... Ref 1. qexsd.f90 - qexsd_readschema
       !... Ref 2. qexsd_copy.f90 - qexsd_copy_band_structure
-
       IF (lcdos) THEN
         DO ibnd = 1, prj_nbnd
           ! TODO: ef -> E_fermi
           !... Ref. i-cat/e_Ef.f90
           CALL cdos_val%add(diff(ibnd, iks), &
-                            et2(ibnd, iks) - ef)
+                            prj_et(ibnd, iks) - ef)
         END DO
       END IF
     END DO
@@ -143,10 +205,11 @@ CONTAINS
 
       IF (ionode) THEN
         DO iks = 1, nkstot
-          WRITE (iun_cband, *) curtime, iks, diff_tot(:, iks)
+          WRITE (iun_cband, 2365) curtime, iks, diff_tot(:, iks)
         END DO
       END IF
       DEALLOCATE (diff_tot)
+2365  FORMAT(F14.6, 1X, I7, *(1X, ES13.5E3))
     END IF
     DEALLOCATE (diff)
 
@@ -154,13 +217,15 @@ CONTAINS
       CALL mp_sum(cdos_val%hist_data, inter_pool_comm)
       IF (ionode) THEN
         DO i_bin = 1, cdos_val%n_bins
-          WRITE (iun_cdos, *) curtime, &
+          WRITE (iun_cdos, 2366) curtime, &
             cdos_val%val_bin(i_bin)*RYTOEV, cdos_val%hist_data(i_bin)/RYTOEV
           !< Ry to eV conversion
         END DO
       END IF
+2366  FORMAT(F14.6, 1X, F7.3, 1X, ES13.5E3)
     END IF
 
     prefix = tmp_prefix
+    dir = tmp_dir
   END SUBROUTINE p_write_prjwfc
 END MODULE p_prjwfc
