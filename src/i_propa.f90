@@ -5,7 +5,7 @@ MODULE i_propa
   INTEGER::idx_ham
   !< index of Hamiltonian iteration
   !< for implicit method
-  CHARACTER(LEN=20)::propagator = 'Crank-Nicolson'
+  CHARACTER(LEN=30)::propagator
   INTEGER::propagator_id = 1
   !... propagator iter
   INTEGER::m_max = 20
@@ -22,6 +22,7 @@ CONTAINS
   ! ================================================== !
   SUBROUTINE i_propa_setup()
     USE io_global, ONLY: stdout
+    USE i_utils, ONLY: capitalize
     USE p_io_param, ONLY: wfc_step
     USE p_var, ONLY: nmax
     USE e_motion, ONLY: lmotion
@@ -29,8 +30,9 @@ CONTAINS
     LOGICAL::use_solver
     use_solver = .FALSE.
     !
-    SELECT CASE (propagator)
-    CASE ('read', 'read-only')
+    CALL capitalize(propagator)
+    SELECT CASE (TRIM(propagator))
+    CASE ('READ', 'READ-ONLY')
       propagator_id = -1
       WRITE (stdout, '(5X,A)') 'Propagator: No propagation (wfc read from file)'
       !
@@ -39,15 +41,15 @@ CONTAINS
         CALL errore('i_read_only_setup', &
                     'read-only with ionic motion is not implemented.', 1)
       END IF
-    CASE ('Crank-Nicolson', 'CN')
+    CASE ('LINEARIZED CRANK-NICOLSON', 'LINEARIZED CN', 'LCN')
       propagator_id = 0
       use_solver = .TRUE.
-      WRITE (stdout, '(5X,A)') 'Propagator: Explicit Crank-Nicolson'
-    CASE ('implicit CN', 'imCN')
+      WRITE (stdout, '(5X,A)') 'Propagator: Linearized Crank-Nicolson'
+    CASE ('IMPLICIT CN', 'IMCN')
       propagator_id = 1
       use_solver = .TRUE.
       WRITE (stdout, '(5X,A)') 'Propagator: Implicit Crank-Nicolson'
-    CASE ('Runge-Kutta4', 'RK4')
+    CASE ('RUNGE-KUTTA4', 'RK4')
       propagator_id = 2
       WRITE (stdout, '(5X,A)') 'Propagator: Explicit Runge-Kutta (4th)'
     CASE DEFAULT
@@ -68,7 +70,7 @@ CONTAINS
 
     SELECT CASE (propagator_id)
     CASE (0)
-      CALL i_propagator_CN()
+      CALL i_propagator_LCN()
     CASE (1)
       CALL i_propagator_imCN()
     CASE (2)

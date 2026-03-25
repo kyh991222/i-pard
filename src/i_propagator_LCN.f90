@@ -1,5 +1,5 @@
-!> @brief Implicit Crank-Nicolson method.
-SUBROUTINE i_propagator_CN()
+!> @brief Linearized Crank-Nicolson method.
+SUBROUTINE i_propagator_LCN()
   USE kinds, ONLY: DP
   USE io_global, ONLY: stdout
   USE wvfct, ONLY: npw, npwx, nbnd, iks => current_k
@@ -78,4 +78,4 @@ SUBROUTINE i_propagator_CN()
   CALL e_update_vrs()
 
   CALL deallocate_bec_type(becp)
-END SUBROUTINE i_propagator_CN
+END SUBROUTINE i_propagator_LCN
