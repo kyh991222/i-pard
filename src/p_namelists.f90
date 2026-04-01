@@ -11,7 +11,7 @@ MODULE p_namelists
   !... &Ipard
   USE i_var, ONLY: eps_wg, eps_et, eps_drho
   USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp, &
-                         AC_freq, AC_phase, t_on, t_width
+                         AC_freq, AC_phase, t_on, t_fwhm
   USE i_ppsi, ONLY: lMomentum, lNonlocal, lUS
   USE i_propa, ONLY: propagator, m_max, m_thr
   USE i_solver, ONLY: l_max, l_thr
@@ -38,7 +38,7 @@ MODULE p_namelists
   NAMELIST /IPARD/ &
     eps_wg, eps_et, eps_drho, & ! i_var
     use_tot_fint, field_type, E_amp, &  ! velocity gauge
-    AC_freq, AC_phase, t_on, t_width, & ! velocity gauge
+    AC_freq, AC_phase, t_on, t_fwhm, & ! velocity gauge
     win_enable, win_preview, & ! window
     lMomentum, lNonlocal, lUS, & ! ppsi
     lcurrent, dim, & ! current
