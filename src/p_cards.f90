@@ -14,7 +14,7 @@ CONTAINS
   SUBROUTINE p_read_cards()
     USE kinds, ONLY: DP
     USE parser, ONLY: parse_unit
-    USE io_global, ONLY: qestdin
+    USE io_global, ONLY: qestdin, stdout
     USE i_utils, ONLY: capitalize, is_empty_line
     USE read_cards_module
     INTEGER::ios
@@ -32,6 +32,8 @@ CONTAINS
       SELECT CASE (TRIM(card))
       CASE ('ATOMIC_VELOCITIES')
         CALL p_read_velocities()
+      CASE default
+        WRITE (stdout, '(A, A)') 'Warning: Unrecognized card: ', TRIM(line)
       END SELECT
     END DO
   END SUBROUTINE p_read_cards
@@ -65,9 +67,17 @@ CONTAINS
       !
       IF (nfield == 4) THEN !> iat, vel_x, vel_y, vel_z
         READ (line, *) iat, vel_tmp(1:3)
+        IF (iat <= 0 .OR. iat > SIZE(rd_vel, 2)) THEN
+          CALL errore(' p_read_velocities ', ' atomic index out of bounds: '// &
+                      TRIM(line), SIZE(rd_vel, 2))
+        END IF
         rd_vel(:, iat) = vel_tmp(:)
       ELSE IF (nfield == 3) THEN !> iat, ipol, vel_cpol
         READ (line, *) iat, ipol, vel_tmp(1)
+        IF (iat <= 0 .OR. iat > SIZE(rd_vel, 2)) THEN
+          CALL errore(' p_read_velocities ', ' atomic index out of bounds: '// &
+                      TRIM(line), SIZE(rd_vel, 2))
+        END IF
         rd_vel(ipol, iat) = vel_tmp(1)
       ELSE
         CALL errore(' p_read_velocities ', &

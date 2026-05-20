@@ -22,6 +22,7 @@ CONTAINS
     USE io_files, ONLY: ionode_id
     CALL mp_bcast(lcurrent, ionode_id, intra_image_comm)
     CALL mp_bcast(dim, ionode_id, intra_image_comm)
+    IF (dim < 1 .OR. dim > 3) CALL errore("p_current_bcast", "invalid dimension for current calculation", dim)
   END SUBROUTINE p_current_bcast
   !
   SUBROUTINE p_current_setup()

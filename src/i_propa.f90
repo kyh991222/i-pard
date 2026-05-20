@@ -17,7 +17,9 @@ CONTAINS
     USE io_files, ONLY: ionode_id
     CALL mp_bcast(propagator, ionode_id, intra_image_comm)
     CALL mp_bcast(m_max, ionode_id, intra_image_comm)
+    IF (m_max < 1) CALL errore('i_propa_bcast', 'm_max must be >= 1', m_max)
     CALL mp_bcast(m_thr, ionode_id, intra_image_comm)
+    IF (m_thr <= 0.0_DP) CALL errore('i_propa_bcast', 'm_thr must be > 0', 1)
   END SUBROUTINE i_propa_bcast
   ! ================================================== !
   SUBROUTINE i_propa_setup()

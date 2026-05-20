@@ -5,8 +5,8 @@ MODULE p_prjwfc
   IMPLICIT NONE
   !... input parameters
   !> Carrier band/dos
-  LOGICAL::lcband
-  LOGICAL::lcdos
+  LOGICAL::lcband = .FALSE.
+  LOGICAL::lcdos = .FALSE.
 
   !> Project target WFCs infos.
   !> Cover external bands.
@@ -16,7 +16,10 @@ MODULE p_prjwfc
   INTEGER::prj_nbnd = 0
 
   !> CDOS
-  REAL(DP)::cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss
+  REAL(DP)::cdos_Emin = 0.0_DP
+  REAL(DP)::cdos_Emax = 0.0_DP
+  REAL(DP)::cdos_dE = 0.0_DP
+  REAL(DP)::cdos_degauss = 0.0_DP
 
   !... internal variables
   LOGICAL, PRIVATE::lprjwfc
@@ -52,6 +55,16 @@ CONTAINS
       cdos_val%d_val = cdos_dE/RYTOEV
       cdos_val%degauss = cdos_degauss*K_BOLTZMANN_RY
       CALL cdos_val%bcast('p_prjwfc_bcast', intra_image_comm)
+
+      IF (cdos_val%val_min >= cdos_val%val_max) THEN
+        CALL errore('p_prjwfc_bcast', 'cdos_Emax must be greater than cdos_Emin', 1)
+      END IF
+      IF (cdos_val%d_val <= 0.0_DP) THEN
+        CALL errore('p_prjwfc_bcast', 'cdos_dE must be greater than 0', 1)
+      END IF
+      IF (cdos_val%degauss < 0.0_DP) THEN
+        CALL errore('p_prjwfc_bcast', 'cdos_degauss must be non-negative', 1)
+      END IF
     END IF
 
   END SUBROUTINE p_prjwfc_bcast
@@ -135,6 +148,11 @@ CONTAINS
     dir = tmp_dir
     DEALLOCATE (prj_evc)
     CALL poolrecover(prj_et, prj_nbnd, nkstot, nks)
+    IF (ionode) THEN
+      DO iks = 1, nkstot
+        WRITE (324, '(I3, *(1X, ES14.6E3))') iks, prj_et(:, iks)
+      END DO
+    END IF
   END SUBROUTINE p_prjwfc_setup
   !
   SUBROUTINE p_write_prjwfc()
@@ -168,9 +186,9 @@ CONTAINS
     dir = prj_dir
     CALL e_set_prefix(0)
 
-    ALLOCATE (W_val(prj_nbnd, nks))
+    ALLOCATE (W_val(prj_nbnd, nkstot))
     ALLOCATE (prj_evc(npwx*npol, prj_nbnd))
-    ALLOCATE (diff(prj_nbnd, nks))
+    ALLOCATE (diff(prj_nbnd, nkstot))
     tmp_nbnd = nbnd
     diff = 0.0_DP
     IF (lcdos) cdos_val%hist_data = 0.0_DP
@@ -197,6 +215,14 @@ CONTAINS
         END DO
       END IF
     END DO
+    CALL poolrecover(W_val, prj_nbnd, nkstot, nks)
+    CALL poolrecover(diff, prj_nbnd, nkstot, nks)
+    IF (ionode) THEN
+      DO iks = 1, nkstot
+        WRITE (325, '(I3, *(1X, ES14.6E3))') iks, W_val(:, iks)
+        WRITE (326, '(I3, *(1X, ES14.6E3))') iks, diff(:, iks)
+      END DO
+    END IF
     DEALLOCATE (W_val, prj_evc)
 
     IF (lcband) THEN

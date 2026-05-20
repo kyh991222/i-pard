@@ -4,12 +4,12 @@ MODULE p_var
   SAVE
   PUBLIC
   !... time steps
-  REAL(DP)::dt !< time step in fs
+  REAL(DP)::dt = -1.0_DP !< time step in fs
   REAL(DP)::dt_ry !< time step in Ry
   REAL(DP)::curtime !< current idx_ham time in fs
 
   INTEGER::idx_time = 0 !< idx of time step
-  INTEGER::nmax !< maximum idx of time steps
+  INTEGER::nmax = -1!< maximum idx of time steps
   INTEGER::nstart = 0 !< starting idx of time steps
 CONTAINS
   SUBROUTINE p_var_bcast(e_mpi_comm)

@@ -15,7 +15,9 @@ CONTAINS
     USE mp_images, ONLY: intra_image_comm
     USE io_files, ONLY: ionode_id
     CALL mp_bcast(l_max, ionode_id, intra_image_comm)
+    IF (l_max < 1) CALL errore('i_solver_bcast', 'l_max must be >= 1', l_max)
     CALL mp_bcast(l_thr, ionode_id, intra_image_comm)
+    IF (l_thr <= 0.0_DP) CALL errore('i_solver_bcast', 'l_thr must be > 0', 1)
   END SUBROUTINE i_solver_bcast
   SUBROUTINE i_solver_setup()
     USE io_files, ONLY: stdout

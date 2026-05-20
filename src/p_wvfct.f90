@@ -69,7 +69,7 @@ CONTAINS
     USE io_files, ONLY: diropn, stdout
     USE p_var, ONLY: idx_time
     USE e_wvfct, ONLY: e_read_wfcs
-    USE e_scf, ONLY: e_update_vrs
+    USE e_scf, ONLY: e_charge, e_update_vrs
     INTEGER, EXTERNAL:: find_free_unit
     !
     WRITE (stdout, '(5X,A)') "Initializing WFCs and charge density"
@@ -81,7 +81,12 @@ CONTAINS
     p_curr_evc = p_next_evc
     !
     WRITE (stdout, '(5X,A)') "- Initializing charge density..."
-    CALL e_update_vrs()
+    ! FIXME: no reason to call e_update_vrs here.
+    ! read_file_new gets the charge density from file, so we do not need to call e_update_vrs here.
+    ! CALL e_update_vrs()
+    ! read_file_new save variables locally.
+    ! call e_v_of_rho to calculate ehart, etxc, vtxc, etotefield, charge
+    CALL e_v_of_rho(e_charge)
     p_old_rho%of_r = p_new_rho%of_r
     p_old_rho%of_g = p_new_rho%of_g
   END SUBROUTINE p_rho_setup

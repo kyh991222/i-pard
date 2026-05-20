@@ -65,11 +65,13 @@ CONTAINS
     CALL p_control_checkin()
     WRITE (stdout, 1221) 'CONTROL'
     !... &Ions
-    IF (ionode) READ (qestdin, IONS, IOSTAT=ios)
-    CALL check_namelist_read(ios, qestdin, 'IONS')
-    CALL p_ions_bcast()
-    CALL p_ions_checkin()
-    WRITE (stdout, 1221) 'IONS'
+    IF (lmotion) THEN
+      IF (ionode) READ (qestdin, IONS, IOSTAT=ios)
+      CALL check_namelist_read(ios, qestdin, 'IONS')
+      CALL p_ions_bcast()
+      CALL p_ions_checkin()
+      WRITE (stdout, 1221) 'IONS'
+    END IF
     !... &Ipard
     IF (ionode) READ (qestdin, IPARD, IOSTAT=ios)
     CALL check_namelist_read(ios, qestdin, 'IPARD')
@@ -79,11 +81,9 @@ CONTAINS
   END SUBROUTINE p_read_namelists
   ! ==================================================
   SUBROUTINE p_control_defaults()
-    USE control_flags, ONLY: lscf
     CALL GET_ENVIRONMENT_VARIABLE('ESPRESSO_TMPDIR', outdir)
     IF (TRIM(outdir) == ' ') outdir = './'
     prefix = 'ipard'
-    lscf = .TRUE.
   END SUBROUTINE p_control_defaults
   !
   SUBROUTINE p_control_bcast()
