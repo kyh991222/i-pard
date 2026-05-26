@@ -17,10 +17,14 @@
     * electronic excited state for each spin configurations
     * atomic motion under DC electric field.
 
-## Example03 (TODO)
-* latest run: 
+## Example03
+* latest run: v1
 * Calculation: Current density
 * system: insulator Si, metallic Na.
+* Details: 
+    * Time evolution of current density under DC electric field.
+    * Comparison of insulator and metal.
+    * Si has negligible current density, while Na has finite current density.
 
 ## Example04 (TODO)
 * latest run:
