@@ -1,0 +1,36 @@
+&CONTROL
+ calculation  = 'scf',
+ prefix       = 'H2',
+ pseudo_dir   = '../PPs/ONCV_fr'
+ outdir       = './work/'
+/
+&SYSTEM
+ ibrav        = 0,
+ nat          = 2, ntyp = 1,
+ nbnd         = 8
+ ecutwfc      = 60.0, ecutrho = 240.0,
+ occupations  = 'from_input',
+ nosym        = .TRUE.
+ noncolin = .TRUE.
+ lspinorb = .TRUE.
+/
+&ELECTRONS
+/
+
+CELL_PARAMETERS {angstrom}
+ 10.000000000 0.000000000 0.000000000
+  0.000000000 6.000000000 0.000000000
+  0.000000000 0.000000000 6.000000000
+
+ATOMIC_SPECIES
+H 1.00794 H
+
+ATOMIC_POSITIONS {angstrom}
+H 3.000000000 3.000000000 3.000000000
+H 3.749732800 3.000000000 3.000000000
+
+K_POINTS {automatic}
+ 1 1 1 0 0 0
+
+OCCUPATIONS
+ 0.50 0.50 0.50 0.50 0.00 0.00 0.00 0.00

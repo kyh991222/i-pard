@@ -1,0 +1,15 @@
+&CONTROL
+ prefix       = 'H2'
+ outdir       = './work/'
+ dt           = 0.0005   ! (fs) = 0.5 as
+ nstep        = 20000
+ lmotion      = .TRUE.
+ energy_step  = 1
+ wfc_step     = 500
+/
+&IONS
+ ion_dynamics = 'simple'
+/
+&IPARD
+  propagator = 'RK4'
+/
