@@ -1,0 +1,9 @@
+
+Running ipard.x -nk 16 with input ipard.in on 64 processors...
+real	3m9.292s
+user	147m37.536s
+sys	51m59.928s
+
+
+Entering directory: work
+Error: Input file ipard.in not found!

@@ -1,0 +1,658 @@
+
+     Program ipard v.7.3.1 starts on  7Jan2026 at 16: 3:35 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI), running on    64 processors
+
+     MPI processes distributed on     1 nodes
+     K-points division:     npool     =      16
+     R & G space division:  proc/nbgrp/npool/nimage =       4
+     7750 MiB available memory on the printing compute node when the environment starts
+ 
+ 
+     Real-Time Time-Dependent Density Functional Theory code
+     generates by Younghun Kim & Jeongwoo Kim
+ 
+     Reading input from ipard.in
+ 
+     Reading input data...
+     Read Namelist: &CONTROL
+     Read Namelist: &IONS
+     Read Namelist: &IPARD
+
+     Reading xml data from directory:
+
+     ./work/silicon.save/
+
+     IMPORTANT: XC functional enforced from input :
+     Exchange-correlation= PBE
+                           (   1   4   3   4   0   0   0)
+     Any further DFT definition will be discarded
+     Please, verify this is what you really want
+
+ 
+     Parallelization info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Min         186     186     58                 3330     3330     569
+     Max         187     187     59                 3333     3333     570
+     Sum         745     745    235                13323    13323    2277
+ 
+     Using Slab Decomposition
+ 
+ 
+     K-points division:     npool     =      16
+     R & G space division:  proc/nbgrp/npool/nimage =       4
+     Subspace diagonalization in iterative solution of the eigenvalue problem:
+     a serial algorithm will be used
+
+
+     celldm(1)=   7.318264  celldm(2)=   0.000000  celldm(3)=   0.000000
+     celldm(4)=   0.000000  celldm(5)=   0.000000  celldm(6)=   0.000000
+
+     crystal axes: (cart. coord. in units of alat)
+               a(1) = (  -0.707107   0.000000   0.707107 )  
+               a(2) = (   0.000000   0.707107   0.707107 )  
+               a(3) = (  -0.707107   0.707107   0.000000 )  
+
+     reciprocal axes: (cart. coord. in units 2 pi/alat)
+               b(1) = ( -0.707107 -0.707107  0.707107 )  
+               b(2) = (  0.707107  0.707107  0.707107 )  
+               b(3) = ( -0.707107  0.707107 -0.707107 )  
+
+
+     number of k points=   216
+
+     Estimated max dynamical RAM per process >       1.95 MB
+
+     Estimated total dynamical RAM >     124.97 MB
+
+     highest occupied, lowest unoccupied level (ev):     5.9672    6.7084
+ 
+=========================
+===== IPARD OUTPUT
+=========================
+     Small Values (Some values may not be used.)
+     - eps_wg:  1.00000E-06
+     - eps_et:  1.00000E-12
+     - eps_drho:  1.00000E-08
+     momentum pi: p V_NL
+     Propagator: Explicit Runge-Kutta (4th)
+     - m_max =    20
+     - m_thr =  1.00000E-06
+     i_win_setup:
+     - window_enable =  F
+     - # of WFCs (Total) :    1728
+     - # of WFCs (Window):     864
+     Initializing WFCs and charge density
+     - Reading WFCs...
+     - Initializing charge density...
+=========================
+     Time step     :       0
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:              0.78 secs
+=========================
+     Time step     :    3334
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:             91.79 secs
+=========================
+     Time step     :    6668
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            182.34 secs
+=========================
+     Time step     :   10002
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            272.71 secs
+=========================
+     Time step     :   13336
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            363.14 secs
+=========================
+     Time step     :   16670
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            453.64 secs
+=========================
+     Time step     :   20004
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            544.04 secs
+=========================
+     Time step     :   23338
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            634.34 secs
+=========================
+     Time step     :   26672
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            724.59 secs
+=========================
+     Time step     :   30006
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            814.67 secs
+=========================
+     Time step     :   33340
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            904.92 secs
+=========================
+     Time step     :   36674
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            995.03 secs
+=========================
+     Time step     :   40008
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1085.14 secs
+=========================
+     Time step     :   43342
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1175.14 secs
+=========================
+     Time step     :   46676
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1265.11 secs
+=========================
+     Time step     :   50010
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1355.17 secs
+=========================
+     Time step     :   53344
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1445.00 secs
+=========================
+     Time step     :   56678
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1534.79 secs
+=========================
+     Time step     :   60012
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1624.60 secs
+=========================
+     Time step     :   63346
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1714.37 secs
+=========================
+     Time step     :   66680
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1804.04 secs
+=========================
+     Time step     :   70014
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1893.65 secs
+=========================
+     Time step     :   73348
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1983.36 secs
+=========================
+     Time step     :   76682
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2073.02 secs
+=========================
+     Time step     :   80016
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2162.85 secs
+=========================
+     Time step     :   83350
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2252.51 secs
+=========================
+     Time step     :   86684
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2342.17 secs
+=========================
+     Time step     :   90018
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2431.82 secs
+=========================
+     Time step     :   93352
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2521.54 secs
+=========================
+     Time step     :   96686
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2611.20 secs
+=========================
+     Time step     :  100020
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2700.93 secs
+=========================
+     Time step     :  103354
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2790.75 secs
+=========================
+     Time step     :  106688
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2880.57 secs
+=========================
+     Time step     :  110022
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2970.35 secs
+=========================
+     Time step     :  113356
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3060.08 secs
+=========================
+     Time step     :  116690
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3149.81 secs
+=========================
+     Time step     :  120024
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3239.34 secs
+=========================
+     Time step     :  123358
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3328.84 secs
+=========================
+     Time step     :  126692
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3418.43 secs
+=========================
+     Time step     :  130026
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3507.98 secs
+=========================
+     Time step     :  133360
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3597.47 secs
+=========================
+     Time step     :  136694
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3686.93 secs
+=========================
+     Time step     :  140028
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3776.52 secs
+=========================
+     Time step     :  143362
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3866.11 secs
+=========================
+     Time step     :  146696
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3955.80 secs
+=========================
+     Time step     :  150030
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4045.55 secs
+=========================
+     Time step     :  153364
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4135.28 secs
+=========================
+     Time step     :  156698
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4224.98 secs
+=========================
+     Time step     :  160032
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4314.64 secs
+=========================
+     Time step     :  163366
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4404.24 secs
+=========================
+     Time step     :  166700
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4493.88 secs
+=========================
+     Time step     :  170034
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4583.47 secs
+=========================
+     Time step     :  173368
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4673.07 secs
+=========================
+     Time step     :  176702
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4762.67 secs
+=========================
+     Time step     :  180036
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4852.28 secs
+=========================
+     Time step     :  183370
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4941.89 secs
+=========================
+     Time step     :  186704
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5031.48 secs
+=========================
+     Time step     :  190038
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5121.23 secs
+=========================
+     Time step     :  193372
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5210.80 secs
+=========================
+     Time step     :  196706
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5300.26 secs
+=========================
+     Time step     :  200040
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5389.73 secs
+=========================
+     Time step     :  203374
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5479.15 secs
+=========================
+     Time step     :  206708
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5568.50 secs
+=========================
+     Time step     :  210042
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5657.82 secs
+=========================
+     Time step     :  213376
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5747.11 secs
+=========================
+     Time step     :  216710
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5836.45 secs
+=========================
+     Time step     :  220044
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5925.82 secs
+=========================
+     Time step     :  223378
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6015.23 secs
+=========================
+     Time step     :  226712
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6104.73 secs
+=========================
+     Time step     :  230046
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6194.16 secs
+=========================
+     Time step     :  233380
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6283.68 secs
+=========================
+     Time step     :  236714
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6373.18 secs
+=========================
+     Time step     :  240048
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6462.72 secs
+=========================
+     Time step     :  243382
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6552.22 secs
+=========================
+     Time step     :  246716
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6641.86 secs
+=========================
+     Time step     :  250050
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6732.68 secs
+=========================
+     Time step     :  253384
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6822.28 secs
+=========================
+     Time step     :  256718
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6911.82 secs
+=========================
+     Time step     :  260052
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7001.40 secs
+=========================
+     Time step     :  263386
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7090.87 secs
+=========================
+     Time step     :  266720
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7180.35 secs
+=========================
+     Time step     :  270054
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7269.89 secs
+=========================
+     Time step     :  273388
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7359.54 secs
+=========================
+     Time step     :  276722
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7448.99 secs
+=========================
+     Time step     :  280056
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7538.32 secs
+=========================
+     Time step     :  283390
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7627.88 secs
+=========================
+     Time step     :  286724
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7717.29 secs
+=========================
+     Time step     :  290058
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7806.73 secs
+=========================
+     Time step     :  293392
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7896.20 secs
+=========================
+     Time step     :  296726
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7985.80 secs
+=========================
+     Time step     :  300060
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8075.30 secs
+=========================
+     Time step     :  303394
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8164.79 secs
+=========================
+     Time step     :  306728
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8254.25 secs
+=========================
+     Time step     :  310062
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8343.74 secs
+=========================
+     Time step     :  313396
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8433.32 secs
+=========================
+     Time step     :  316730
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8523.02 secs
+=========================
+     Time step     :  320064
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8612.53 secs
+=========================
+     Time step     :  323398
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8702.22 secs
+=========================
+     Time step     :  326732
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8791.78 secs
+=========================
+     Time step     :  330066
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8881.42 secs
+=========================
+     Time step     :  333400
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8970.92 secs
+     Maximum Memory Usage (KB):   167604
+
+  PW computation times:
+
+     Called by init_run:
+
+     Called by electrons:
+     v_of_rho     :    605.71s CPU   1149.00s WALL (  333402 calls)
+
+     Called by c_bands:
+     init_us_2    :    109.10s CPU    143.77s WALL ( 4669014 calls)
+
+     Called by *egterg:
+     h_psi        :   4884.85s CPU   6271.17s WALL (74692912 calls)
+
+     Called by h_psi:
+     h_psi:calbec :    319.90s CPU    410.20s WALL (74692912 calls)
+     vloc_psi     :   4260.96s CPU   5476.12s WALL (74692912 calls)
+     add_vuspsi   :    150.56s CPU    195.25s WALL (74692912 calls)
+     hs_1psi      :   5012.42s CPU   6434.14s WALL (74692912 calls)
+
+     General routines
+     calbec       :    274.29s CPU    355.40s WALL (74692912 calls)
+     fft          :    166.25s CPU    276.85s WALL ( 3000619 calls)
+     ffts         :     38.64s CPU     46.54s WALL (  333401 calls)
+     fftw         :   4159.97s CPU   5312.11s WALL (******** calls)
+ 
+     Parallel routines
+     init         :      0.12s CPU      0.19s WALL (       1 calls)
+     calculation  :   6733.96s CPU   8970.74s WALL (       1 calls)
+
+  IPARD computation times:
+     p_iter_setup :     18.35s CPU     46.85s WALL (  333400 calls)
+     i_propagatio :   6713.74s CPU   8919.17s WALL (  333400 calls)
+     p_iter_end   :      1.50s CPU      3.28s WALL (  333401 calls)
+
+     Called by i_propagator:
+     e_update_vrs :   1504.66s CPU   2229.05s WALL (  333401 calls)
+
+     Called by p_iter_end:
+
+     Called by i_ppsi:
+
+     Called by e_rho:
+     e_add_rho_r_ :    631.37s CPU    772.39s WALL ( 4667614 calls)
+     e_sync_rho   :    261.55s CPU    297.21s WALL (  333401 calls)
+ 
+     ipard        :      1h52m CPU      2h29m WALL
+
+ 
+   This run was terminated on:  18:33: 6   7Jan2026            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=
+ Compiled on: Jan 06 2026 18:24:45

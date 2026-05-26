@@ -1,0 +1,14 @@
+&CONTROL
+ prefix       ='silicon'
+ outdir       ='./work'
+ dt           = 0.003  ! (fs)
+ nstep        = 3400 ! 10 fs
+ lmotion      = .FALSE.
+ energy_step  = 34
+ wfc_step     = 9999999
+/
+&IONS
+/
+&IPARD
+  propagator = 'CN'
+/
