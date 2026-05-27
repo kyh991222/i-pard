@@ -23,7 +23,7 @@ MODULE p_prjwfc
 
   !... internal variables
   LOGICAL, PRIVATE::lprjwfc
-  COMPLEX(DP), ALLOCATABLE, PRIVATE::prj_evc(:, :)
+  COMPLEX(DP), ALLOCATABLE, PRIVATE::prj_evc(:, :, :)
   REAL(DP), ALLOCATABLE::prj_et(:, :)
   REAL(DP), ALLOCATABLE::prj_wg(:, :)
   REAL(DP)::prj_ef
@@ -159,9 +159,13 @@ CONTAINS
 !
   SUBROUTINE p_prjwfc_setup()
     USE wvfct, ONLY: nbnd
-    USE io_files, ONLY: ionode, dir => tmp_dir
-    USE e_io_input, ONLY: prefix
+    USE io_files, ONLY: ionode, dir => tmp_dir, restart_dir
+    USE pw_restart_new, ONLY: read_collected_wfc
+    USE e_io_input, ONLY: prefix, e_set_prefix
+    USE e_wvfct, ONLY: npwx, npol, nks, e_iks_start, e_evc, iks
     INTEGER, EXTERNAL::find_free_unit
+    INTEGER::tmp_time, ibnd, tmp_nbnd
+    CHARACTER(LEN=256)::tmp_prefix, tmp_dir
     IF (.NOT. lprjwfc) RETURN
     !
     IF (prj_nbnd == 0) prj_nbnd = nbnd
@@ -183,13 +187,31 @@ CONTAINS
     !
     !... read prj_et
     CALL p_read_prj_band()
+    !... read prj_evc
+    ALLOCATE (prj_evc(npwx*npol, prj_nbnd, nks))
+    ! Set prefix to prjwfc_prefix and restore later
+    ! to read wavefunctions correctly
+    tmp_prefix = prefix
+    tmp_dir = dir
+    tmp_nbnd = nbnd
+    prefix = prj_prefix
+    dir = prj_dir
+    nbnd = prj_nbnd
+    CALL e_set_prefix(0)
+    DO iks = 1, nks
+      CALL e_iks_start()
+      CALL read_collected_wfc(restart_dir(), iks, prj_evc(:, :, iks))
+    END DO
+    prefix = tmp_prefix
+    dir = tmp_dir
+    nbnd = tmp_nbnd
   END SUBROUTINE p_prjwfc_setup
   !
   SUBROUTINE p_write_prjwfc()
     USE constants, ONLY: RYTOEV
     USE mp, ONLY: mp_sum
     USE mp_pools, ONLY: inter_pool_comm
-    USE io_files, ONLY: restart_dir, ionode, dir => tmp_dir
+    USE io_files, ONLY: ionode, dir => tmp_dir
     USE pw_restart_new, ONLY: read_collected_wfc
     USE e_io_input, ONLY: prefix, e_set_prefix
     USE klist, ONLY: nkstot
@@ -200,37 +222,22 @@ CONTAINS
     USE e_wvfct, ONLY: iks, nks, e_iks_start
     USE p_wvfct, ONLY: p_next_evc
     !
-    INTEGER::tmp_nbnd, ibnd, i_bin
-    CHARACTER(LEN=256)::tmp_prefix, tmp_dir
+    INTEGER::ibnd, i_bin
     REAL(DP), ALLOCATABLE::W_val(:, :), diff(:, :), diff_tot(:, :)
     IF (.NOT. lprjwfc) RETURN
     IF (MOD(idx_time, energy_step) /= 0) RETURN
     !
-    ! Set prefix to prjwfc_prefix and restore later
-    ! to read wavefunctions correctly
-    tmp_prefix = prefix
-    tmp_dir = dir
-    prefix = prj_prefix
-    dir = prj_dir
-    CALL e_set_prefix(0)
 
     ALLOCATE (W_val(prj_nbnd, nkstot))
-    ALLOCATE (prj_evc(npwx*npol, prj_nbnd))
     ALLOCATE (diff(prj_nbnd, nkstot))
-    tmp_nbnd = nbnd
     diff = 0.0_DP
     IF (lcdos) cdos_val%hist_data = 0.0_DP
 
     DO iks = 1, nks
       CALL e_iks_start()
-      nbnd = prj_nbnd
-      CALL read_collected_wfc(restart_dir(), iks, prj_evc)
-      nbnd = tmp_nbnd
-      CALL i_prjwfc(p_next_evc(:, :, iks), prj_evc, W_val(:, iks), prj_nbnd, 0)
+      CALL i_prjwfc(p_next_evc(:, :, iks), prj_evc(:, :, iks), W_val(:, iks), prj_nbnd, 0)
 
-      diff(:nbnd, iks) = W_val(:nbnd, iks) - prj_wg(:nbnd, iks)
-      IF (nbnd < prj_nbnd) &
-        diff(nbnd + 1:, iks) = W_val(nbnd + 1:, iks)
+      diff(:, iks) = W_val(:, iks) - prj_wg(:, iks)
       IF (lcdos) THEN
         DO ibnd = 1, prj_nbnd
           CALL cdos_val%add(diff(ibnd, iks), &
@@ -246,7 +253,7 @@ CONTAINS
     !     WRITE (326, '(I3, *(1X, ES14.6E3))') iks, diff(:, iks)
     !   END DO
     ! END IF
-    DEALLOCATE (W_val, prj_evc)
+    DEALLOCATE (W_val)
 
     IF (lcband) THEN
       ALLOCATE (diff_tot(prj_nbnd, nkstot))
@@ -274,7 +281,5 @@ CONTAINS
 2366  FORMAT(F14.6, 1X, F7.3, 1X, ES13.5E3)
     END IF
 
-    prefix = tmp_prefix
-    dir = tmp_dir
   END SUBROUTINE p_write_prjwfc
 END MODULE p_prjwfc
