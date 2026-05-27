@@ -226,6 +226,7 @@ CONTAINS
     REAL(DP), ALLOCATABLE::W_val(:, :), diff(:, :), diff_tot(:, :)
     IF (.NOT. lprjwfc) RETURN
     IF (MOD(idx_time, energy_step) /= 0) RETURN
+    CALL start_clock('p_write_prjwfc')
     !
 
     ALLOCATE (W_val(prj_nbnd, nkstot))
@@ -281,5 +282,6 @@ CONTAINS
 2366  FORMAT(F14.6, 1X, F7.3, 1X, ES13.5E3)
     END IF
 
+    CALL stop_clock('p_write_prjwfc')
   END SUBROUTINE p_write_prjwfc
 END MODULE p_prjwfc
