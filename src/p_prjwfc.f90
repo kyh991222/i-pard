@@ -25,6 +25,8 @@ MODULE p_prjwfc
   LOGICAL, PRIVATE::lprjwfc
   COMPLEX(DP), ALLOCATABLE, PRIVATE::prj_evc(:, :)
   REAL(DP), ALLOCATABLE::prj_et(:, :)
+  REAL(DP), ALLOCATABLE::prj_wg(:, :)
+  REAL(DP)::prj_ef
 
   INTEGER, PRIVATE::iun_cdos, iun_cband
   CHARACTER(LEN=*), PARAMETER, PRIVATE::fn_cdos = 'cdos.dat'
@@ -69,29 +71,97 @@ CONTAINS
 
   END SUBROUTINE p_prjwfc_bcast
   !
+  SUBROUTINE p_read_prj_band()
+    USE kinds, ONLY: DP
+    USE qexsd_module, ONLY: qexsd_readschema
+    USE qes_types_module, ONLY: output_type
+    USE mp, ONLY: mp_bcast
+    USE mp_images, ONLY: intra_image_comm
+    USE io_global, ONLY: ionode, ionode_id
+    USE klist, ONLY: nks, nkstot, wk
+    IMPLICIT NONE
+
+    TYPE(output_type) :: output_obj
+    CHARACTER(LEN=512) :: filename
+    INTEGER, EXTERNAL :: global_kpoint_index
+    INTEGER :: ierr, ik, ik_g, nb_xml, nks_xml, nb_copy
+    REAL(DP), ALLOCATABLE :: prj_et_g(:, :), prj_occ_g(:, :)
+
+    ALLOCATE (prj_et_g(prj_nbnd, nkstot))
+    ALLOCATE (prj_occ_g(prj_nbnd, nkstot))
+    ALLOCATE (prj_et(prj_nbnd, nks))
+    ALLOCATE (prj_wg(prj_nbnd, nks))
+
+    prj_et_g = 0.0_DP
+    prj_occ_g = 0.0_DP
+    prj_et = 0.0_DP
+    prj_wg = 0.0_DP
+    prj_ef = 0.0_DP
+
+    IF (ionode) THEN
+      filename = TRIM(prj_dir)//TRIM(prj_prefix)//'.save/data-file-schema.xml'
+
+      CALL qexsd_readschema(TRIM(filename), ierr, output_obj=output_obj)
+      IF (ierr /= 0) CALL errore('p_read_prj_band', &
+                                 'failed to read '//TRIM(filename), ierr)
+
+      nb_xml = output_obj%band_structure%nbnd
+      nks_xml = output_obj%band_structure%nks
+
+      IF (nks_xml /= nkstot) CALL errore('p_read_prj_band', &
+                                         'nks mismatch between propagation and prj_prefix', ABS(nks_xml - nkstot) + 1)
+
+      IF (nb_xml < prj_nbnd) CALL errore('p_read_prj_band', &
+                                         'prj_prefix has fewer bands than prj_nbnd', prj_nbnd - nb_xml)
+
+      DO ik = 1, nkstot
+        nb_copy = SIZE(output_obj%band_structure%ks_energies(ik)%eigenvalues%vector)
+        IF (nb_copy < prj_nbnd) CALL errore('p_read_prj_band', &
+                                            'eigenvalue vector shorter than prj_nbnd', prj_nbnd - nb_copy)
+
+        prj_et_g(:, ik) = output_obj%band_structure%ks_energies(ik)%eigenvalues%vector(1:prj_nbnd)
+
+        IF (ALLOCATED(output_obj%band_structure%ks_energies(ik)%occupations%vector)) THEN
+          nb_copy = SIZE(output_obj%band_structure%ks_energies(ik)%occupations%vector)
+          IF (nb_copy < prj_nbnd) CALL errore('p_read_prj_band', &
+                                              'occupation vector shorter than prj_nbnd', prj_nbnd - nb_copy)
+
+          prj_occ_g(:, ik) = output_obj%band_structure%ks_energies(ik)%occupations%vector(1:prj_nbnd)
+        ELSE
+          CALL errore('p_read_prj_band', 'occupations not found in prj_prefix XML', 1)
+        END IF
+      END DO
+
+      IF (output_obj%band_structure%fermi_energy_ispresent) THEN
+        prj_ef = output_obj%band_structure%fermi_energy
+      ELSE IF (output_obj%band_structure%highestOccupiedLevel_ispresent) THEN
+        prj_ef = output_obj%band_structure%highestOccupiedLevel
+      ELSE
+        prj_ef = 0.0_DP
+      END IF
+    END IF
+
+    CALL mp_bcast(prj_et_g, ionode_id, intra_image_comm)
+    CALL mp_bcast(prj_occ_g, ionode_id, intra_image_comm)
+    CALL mp_bcast(prj_ef, ionode_id, intra_image_comm)
+
+    prj_ef = 2.0_DP*prj_ef
+    DO ik = 1, nks
+      ik_g = global_kpoint_index(nkstot, ik)
+      ! XML Hartree -> PW internal Ry
+      prj_et(:, ik) = 2.0_DP*prj_et_g(:, ik_g)
+      ! XML occupation f_nk -> QE-like weighted occupation wg_nk
+      prj_wg(:, ik) = prj_occ_g(:, ik_g)*wk(ik)
+    END DO
+
+    DEALLOCATE (prj_et_g, prj_occ_g)
+  END SUBROUTINE p_read_prj_band
+!
   SUBROUTINE p_prjwfc_setup()
     USE wvfct, ONLY: nbnd
-    USE io_files, ONLY: ionode, restart_dir, dir => tmp_dir
-    USE e_io_input, ONLY: prefix, e_set_prefix
-    !
-    USE p_var, ONLY: nstart, idx_time
-    USE e_wvfct, ONLY: nks, nbnd
-    USE p_wvfct, ONLY: p_rho_setup
-    !
-    USE mp_bands, ONLY: intra_bgrp_comm
-    USE pw_restart_new, ONLY: read_collected_wfc
-    USE wvfct, ONLY: npwx, npw, nbnd, iks => current_k, wg
-    USE klist, ONLY: nks, nkstot, ngk, igk_k, xk
-    USE lsda_mod, ONLY: isk, current_spin
-    USE noncollin_module, ONLY: npol
-    USE uspp, ONLY: nkb, vkb
-    USE uspp_init, ONLY: init_us_2
-    USE becmod, ONLY: becp, allocate_bec_type, deallocate_bec_type
-
-    USE constants, ONLY: RYTOEV
+    USE io_files, ONLY: ionode, dir => tmp_dir
+    USE e_io_input, ONLY: prefix
     INTEGER, EXTERNAL::find_free_unit
-    INTEGER::tmp_time, ibnd, tmp_nbnd
-    CHARACTER(LEN=256)::tmp_prefix, tmp_dir
     IF (.NOT. lprjwfc) RETURN
     !
     IF (prj_nbnd == 0) prj_nbnd = nbnd
@@ -111,48 +181,8 @@ CONTAINS
       END IF
     END IF
     !
-    ! Ground state Hamiltonian
-    IF (nstart /= 0) THEN
-      tmp_time = idx_time
-      idx_time = 0
-      CALL p_rho_setup()
-      idx_time = tmp_time
-    END IF
-    ! Compute eigenvalues
-    tmp_nbnd = nbnd
-    nbnd = prj_nbnd
-    tmp_prefix = prefix
-    prefix = prj_prefix
-    tmp_dir = dir
-    dir = prj_dir
-    CALL e_set_prefix(0)
-    ALLOCATE (prj_evc(npwx*npol, nbnd))
-    ALLOCATE (prj_et(nbnd, nkstot))
-
-    CALL allocate_bec_type(nkb, nbnd, becp, intra_bgrp_comm)
-    DO iks = 1, nks
-      npw = ngk(iks)
-      current_spin = isk(iks)
-      CALL read_collected_wfc(restart_dir(), iks, prj_evc)
-
-      CALL init_us_2(npw, igk_k(1, iks), xk(:, iks), vkb)
-      CALL i_g2kin(vkb)
-
-      DO ibnd = 1, nbnd
-        CALL e_compute_eigen(prj_evc(:, ibnd), prj_et(ibnd, iks))
-      END DO
-    END DO
-    CALL deallocate_bec_type(becp)
-    nbnd = tmp_nbnd
-    prefix = tmp_prefix
-    dir = tmp_dir
-    DEALLOCATE (prj_evc)
-    CALL poolrecover(prj_et, prj_nbnd, nkstot, nks)
-    IF (ionode) THEN
-      DO iks = 1, nkstot
-        WRITE (324, '(I3, *(1X, ES14.6E3))') iks, prj_et(:, iks)
-      END DO
-    END IF
+    !... read prj_et
+    CALL p_read_prj_band()
   END SUBROUTINE p_prjwfc_setup
   !
   SUBROUTINE p_write_prjwfc()
@@ -167,10 +197,8 @@ CONTAINS
     !
     USE p_var, ONLY: idx_time, curtime
     USE p_io_param, ONLY: energy_step
-    USE wvfct, ONLY: wg2 => wg
-    USE e_wvfct, ONLY: iks, nks, e_get_evc, e_iks_start
+    USE e_wvfct, ONLY: iks, nks, e_iks_start
     USE p_wvfct, ONLY: p_next_evc
-    USE ener, ONLY: ef
     !
     INTEGER::tmp_nbnd, ibnd, i_bin
     CHARACTER(LEN=256)::tmp_prefix, tmp_dir
@@ -200,29 +228,24 @@ CONTAINS
       nbnd = tmp_nbnd
       CALL i_prjwfc(p_next_evc(:, :, iks), prj_evc, W_val(:, iks), prj_nbnd, 0)
 
-      diff(:nbnd, iks) = W_val(:nbnd, iks) - wg2(:nbnd, iks)
+      diff(:nbnd, iks) = W_val(:nbnd, iks) - prj_wg(:nbnd, iks)
       IF (nbnd < prj_nbnd) &
         diff(nbnd + 1:, iks) = W_val(nbnd + 1:, iks)
-      ! TODO: et2 from prj_prefix xml file
-      !... Ref 1. qexsd.f90 - qexsd_readschema
-      !... Ref 2. qexsd_copy.f90 - qexsd_copy_band_structure
       IF (lcdos) THEN
         DO ibnd = 1, prj_nbnd
-          ! TODO: ef -> E_fermi
-          !... Ref. i-cat/e_Ef.f90
           CALL cdos_val%add(diff(ibnd, iks), &
-                            prj_et(ibnd, iks) - ef)
+                            prj_et(ibnd, iks) - prj_ef)
         END DO
       END IF
     END DO
     CALL poolrecover(W_val, prj_nbnd, nkstot, nks)
     CALL poolrecover(diff, prj_nbnd, nkstot, nks)
-    IF (ionode) THEN
-      DO iks = 1, nkstot
-        WRITE (325, '(I3, *(1X, ES14.6E3))') iks, W_val(:, iks)
-        WRITE (326, '(I3, *(1X, ES14.6E3))') iks, diff(:, iks)
-      END DO
-    END IF
+    ! IF (ionode) THEN
+    !   DO iks = 1, nkstot
+    !     WRITE (325, '(I3, *(1X, ES14.6E3))') iks, W_val(:, iks)
+    !     WRITE (326, '(I3, *(1X, ES14.6E3))') iks, diff(:, iks)
+    !   END DO
+    ! END IF
     DEALLOCATE (W_val, prj_evc)
 
     IF (lcband) THEN
