@@ -73,11 +73,12 @@ CONTAINS
   !
   SUBROUTINE p_read_prj_band()
     USE kinds, ONLY: DP
+    USE constants, ONLY: AUTOEV
     USE qexsd_module, ONLY: qexsd_readschema
     USE qes_types_module, ONLY: output_type
     USE mp, ONLY: mp_bcast
     USE mp_images, ONLY: intra_image_comm
-    USE io_global, ONLY: ionode, ionode_id
+    USE io_global, ONLY: ionode, ionode_id, stdout
     USE klist, ONLY: nks, nkstot, wk
     IMPLICIT NONE
 
@@ -86,9 +87,11 @@ CONTAINS
     INTEGER, EXTERNAL :: global_kpoint_index
     INTEGER :: ierr, ik, ik_g, nb_xml, nks_xml, nb_copy
     REAL(DP), ALLOCATABLE :: prj_et_g(:, :), prj_occ_g(:, :)
+    REAL(DP), ALLOCATABLE::max_et_g(:)
 
     ALLOCATE (prj_et_g(prj_nbnd, nkstot))
     ALLOCATE (prj_occ_g(prj_nbnd, nkstot))
+    ALLOCATE (max_et_g(nkstot))
     ALLOCATE (prj_et(prj_nbnd, nks))
     ALLOCATE (prj_wg(prj_nbnd, nks))
 
@@ -130,7 +133,11 @@ CONTAINS
         ELSE
           CALL errore('p_read_prj_band', 'occupations not found in prj_prefix XML', 1)
         END IF
+
+        max_et_g(ik) = MAXVAL(prj_et_g(:, ik))
       END DO
+      WRITE (stdout, '(5X, A, "[", I3, ",", I3, "]")') &
+        "- Max eigval range (eV): ", MINVAL(max_et_g)*AUTOEV, MAXVAL(max_et_g)*AUTOEV
 
       IF (output_obj%band_structure%fermi_energy_ispresent) THEN
         prj_ef = output_obj%band_structure%fermi_energy
@@ -155,10 +162,12 @@ CONTAINS
     END DO
 
     DEALLOCATE (prj_et_g, prj_occ_g)
+    DEALLOCATE (max_et_g)
   END SUBROUTINE p_read_prj_band
 !
   SUBROUTINE p_prjwfc_setup()
     USE wvfct, ONLY: nbnd
+    USE io_global, ONLY: stdout
     USE io_files, ONLY: ionode, dir => tmp_dir, restart_dir
     USE pw_restart_new, ONLY: read_collected_wfc
     USE e_io_input, ONLY: prefix, e_set_prefix
@@ -185,6 +194,7 @@ CONTAINS
       END IF
     END IF
     !
+    WRITE (stdout, '(5X, A)') "Setting up projected WFCs from "//TRIM(prj_prefix)
     !... read prj_et
     CALL p_read_prj_band()
     !... read prj_evc
