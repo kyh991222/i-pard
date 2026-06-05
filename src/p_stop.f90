@@ -29,6 +29,7 @@ SUBROUTINE p_print_clock_ipard()
   IMPLICIT NONE
   CALL print_clock("p_iter_setup")
   CALL print_clock("i_propagation")
+  CALL print_clock('e_read_wfcs')
   CALL print_clock("p_iter_end")
 
   WRITE (stdout, 7556) 'i_propagator'
@@ -39,6 +40,7 @@ SUBROUTINE p_print_clock_ipard()
   CALL print_clock("i_write_wfc")
   CALL print_clock("p_write_current")
   CALL print_clock("p_write_angular")
+  CALL print_clock("p_write_prjwfc")
 
   CALL i_ppsi_print_clock()
   CALL e_rho_print_clock()

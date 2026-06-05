@@ -1,0 +1,13 @@
+&CONTROL
+ prefix='H2'
+ outdir='./work'
+ dt = 0.0005   ! (fs) = 0.5 as
+ nstep =20000
+ energy_step=1,
+ wfc_step=500
+/
+&IONS
+/
+&IPARD
+ propagator = 'RK4'
+/

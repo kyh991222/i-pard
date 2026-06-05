@@ -1,0 +1,1062 @@
+
+     Program ipard v.7.3.1 starts on  7Jan2026 at 18:33:13 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI), running on    64 processors
+
+     MPI processes distributed on     1 nodes
+     K-points division:     npool     =      16
+     R & G space division:  proc/nbgrp/npool/nimage =       4
+     7766 MiB available memory on the printing compute node when the environment starts
+ 
+ 
+     Real-Time Time-Dependent Density Functional Theory code
+     generates by Younghun Kim & Jeongwoo Kim
+ 
+     Reading input from ipard.in
+ 
+     Reading input data...
+     Read Namelist: &CONTROL
+     Read Namelist: &IONS
+     Read Namelist: &IPARD
+
+     Reading xml data from directory:
+
+     ./work/silicon.save/
+
+     IMPORTANT: XC functional enforced from input :
+     Exchange-correlation= PBE
+                           (   1   4   3   4   0   0   0)
+     Any further DFT definition will be discarded
+     Please, verify this is what you really want
+
+ 
+     Parallelization info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Min         186     186     58                 3330     3330     569
+     Max         187     187     59                 3333     3333     570
+     Sum         745     745    235                13323    13323    2277
+ 
+     Using Slab Decomposition
+ 
+ 
+     K-points division:     npool     =      16
+     R & G space division:  proc/nbgrp/npool/nimage =       4
+     Subspace diagonalization in iterative solution of the eigenvalue problem:
+     a serial algorithm will be used
+
+
+     celldm(1)=   7.318264  celldm(2)=   0.000000  celldm(3)=   0.000000
+     celldm(4)=   0.000000  celldm(5)=   0.000000  celldm(6)=   0.000000
+
+     crystal axes: (cart. coord. in units of alat)
+               a(1) = (  -0.707107   0.000000   0.707107 )  
+               a(2) = (   0.000000   0.707107   0.707107 )  
+               a(3) = (  -0.707107   0.707107   0.000000 )  
+
+     reciprocal axes: (cart. coord. in units 2 pi/alat)
+               b(1) = ( -0.707107 -0.707107  0.707107 )  
+               b(2) = (  0.707107  0.707107  0.707107 )  
+               b(3) = ( -0.707107  0.707107 -0.707107 )  
+
+
+     number of k points=   216
+
+     Estimated max dynamical RAM per process >       1.95 MB
+
+     Estimated total dynamical RAM >     124.97 MB
+
+     highest occupied, lowest unoccupied level (ev):     5.9672    6.7084
+ 
+=========================
+===== IPARD OUTPUT
+=========================
+     Small Values (Some values may not be used.)
+     - eps_wg:  1.00000E-06
+     - eps_et:  1.00000E-12
+     - eps_drho:  1.00000E-08
+     momentum pi: p V_NL
+     Propagator: Implicit Crank-Nicolson
+     - m_max =    20
+     - m_thr =  1.00000E-06
+     Linear Solver: CGS
+     - l_max =   300
+     - l_thr =  1.00000E-14
+     i_win_setup:
+     - window_enable =  F
+     - # of WFCs (Total) :    1728
+     - # of WFCs (Window):     864
+     Initializing WFCs and charge density
+     - Reading WFCs...
+     - Initializing charge density...
+=========================
+     Time step     :       0
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:              0.78 secs
+=========================
+     Time step     :   10000
+       max step, tol (linalg)
+             1    7.46238E-33
+             1    7.48159E-33
+       tol(propa):  2.07151E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:            559.62 secs
+=========================
+     Time step     :   20000
+       max step, tol (linalg)
+             1    8.36128E-33
+             1    8.36415E-33
+       tol(propa):  1.94124E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1114.68 secs
+=========================
+     Time step     :   30000
+       max step, tol (linalg)
+             1    7.23486E-33
+             1    7.23540E-33
+       tol(propa):  1.91818E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           1668.89 secs
+=========================
+     Time step     :   40000
+       max step, tol (linalg)
+             1    6.82177E-33
+             1    6.81660E-33
+       tol(propa):  1.51666E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2223.20 secs
+=========================
+     Time step     :   50000
+       max step, tol (linalg)
+             1    6.89911E-33
+             1    6.89329E-33
+       tol(propa):  2.13283E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           2777.19 secs
+=========================
+     Time step     :   60000
+       max step, tol (linalg)
+             1    7.70489E-33
+             1    7.70716E-33
+       tol(propa):  1.68185E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3333.10 secs
+=========================
+     Time step     :   70000
+       max step, tol (linalg)
+             1    7.08914E-33
+             1    7.08894E-33
+       tol(propa):  1.78425E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           3886.96 secs
+=========================
+     Time step     :   80000
+       max step, tol (linalg)
+             1    6.50699E-33
+             1    6.50615E-33
+       tol(propa):  1.73443E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4441.00 secs
+=========================
+     Time step     :   90000
+       max step, tol (linalg)
+             1    6.09294E-33
+             1    6.09356E-33
+       tol(propa):  1.75040E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           4993.81 secs
+=========================
+     Time step     :  100000
+       max step, tol (linalg)
+             1    7.15353E-33
+             1    7.15629E-33
+       tol(propa):  2.33467E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           5546.58 secs
+=========================
+     Time step     :  110000
+       max step, tol (linalg)
+             1    6.95184E-33
+             1    6.95299E-33
+       tol(propa):  2.20322E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6099.11 secs
+=========================
+     Time step     :  120000
+       max step, tol (linalg)
+             1    6.87659E-33
+             1    6.88799E-33
+       tol(propa):  2.24088E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           6652.01 secs
+=========================
+     Time step     :  130000
+       max step, tol (linalg)
+             1    6.16410E-33
+             1    6.16739E-33
+       tol(propa):  1.72637E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7204.85 secs
+=========================
+     Time step     :  140000
+       max step, tol (linalg)
+             1    6.10672E-33
+             1    6.10838E-33
+       tol(propa):  1.73730E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           7757.17 secs
+=========================
+     Time step     :  150000
+       max step, tol (linalg)
+             1    7.20629E-33
+             1    7.20007E-33
+       tol(propa):  1.68148E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8309.15 secs
+=========================
+     Time step     :  160000
+       max step, tol (linalg)
+             1    7.05636E-33
+             1    7.05737E-33
+       tol(propa):  1.66311E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           8862.45 secs
+=========================
+     Time step     :  170000
+       max step, tol (linalg)
+             1    6.25842E-33
+             1    6.25813E-33
+       tol(propa):  2.10135E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           9415.40 secs
+=========================
+     Time step     :  180000
+       max step, tol (linalg)
+             1    8.11898E-33
+             1    8.11931E-33
+       tol(propa):  1.96423E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:           9967.88 secs
+=========================
+     Time step     :  190000
+       max step, tol (linalg)
+             1    6.72519E-33
+             1    6.72587E-33
+       tol(propa):  1.79851E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          10521.03 secs
+=========================
+     Time step     :  200000
+       max step, tol (linalg)
+             1    6.21207E-33
+             1    6.21254E-33
+       tol(propa):  1.73128E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          11073.70 secs
+=========================
+     Time step     :  210000
+       max step, tol (linalg)
+             1    6.59696E-33
+             1    6.59772E-33
+       tol(propa):  2.05229E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          11626.47 secs
+=========================
+     Time step     :  220000
+       max step, tol (linalg)
+             1    6.87115E-33
+             1    6.86997E-33
+       tol(propa):  1.83342E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          12179.93 secs
+=========================
+     Time step     :  230000
+       max step, tol (linalg)
+             1    6.74485E-33
+             1    6.74488E-33
+       tol(propa):  1.84875E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          12732.57 secs
+=========================
+     Time step     :  240000
+       max step, tol (linalg)
+             1    6.45189E-33
+             1    6.45665E-33
+       tol(propa):  1.98364E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          13284.34 secs
+=========================
+     Time step     :  250000
+       max step, tol (linalg)
+             1    7.41829E-33
+             1    7.41668E-33
+       tol(propa):  1.90959E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          13836.25 secs
+=========================
+     Time step     :  260000
+       max step, tol (linalg)
+             1    6.01064E-33
+             1    6.01607E-33
+       tol(propa):  1.91745E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          14388.42 secs
+=========================
+     Time step     :  270000
+       max step, tol (linalg)
+             1    7.00868E-33
+             1    7.01011E-33
+       tol(propa):  2.16063E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          14941.32 secs
+=========================
+     Time step     :  280000
+       max step, tol (linalg)
+             1    7.32978E-33
+             1    7.33093E-33
+       tol(propa):  1.82998E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          15494.79 secs
+=========================
+     Time step     :  290000
+       max step, tol (linalg)
+             1    6.72690E-33
+             1    6.73129E-33
+       tol(propa):  1.95111E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          16049.02 secs
+=========================
+     Time step     :  300000
+       max step, tol (linalg)
+             1    8.47163E-33
+             1    8.47203E-33
+       tol(propa):  2.14959E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          16602.03 secs
+=========================
+     Time step     :  310000
+       max step, tol (linalg)
+             1    7.46061E-33
+             1    7.46287E-33
+       tol(propa):  1.89459E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          17155.05 secs
+=========================
+     Time step     :  320000
+       max step, tol (linalg)
+             1    6.68036E-33
+             1    6.67940E-33
+       tol(propa):  1.62520E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          17707.88 secs
+=========================
+     Time step     :  330000
+       max step, tol (linalg)
+             1    6.79472E-33
+             1    6.79515E-33
+       tol(propa):  2.29278E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          18260.99 secs
+=========================
+     Time step     :  340000
+       max step, tol (linalg)
+             1    6.02999E-33
+             1    6.02948E-33
+       tol(propa):  1.83758E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          18813.86 secs
+=========================
+     Time step     :  350000
+       max step, tol (linalg)
+             1    6.51841E-33
+             1    6.51893E-33
+       tol(propa):  1.91698E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          19366.28 secs
+=========================
+     Time step     :  360000
+       max step, tol (linalg)
+             1    6.98517E-33
+             1    6.98106E-33
+       tol(propa):  1.73342E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          19919.43 secs
+=========================
+     Time step     :  370000
+       max step, tol (linalg)
+             1    6.56620E-33
+             1    6.56742E-33
+       tol(propa):  2.07130E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          20473.92 secs
+=========================
+     Time step     :  380000
+       max step, tol (linalg)
+             1    6.89928E-33
+             1    6.89907E-33
+       tol(propa):  2.09784E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          21026.69 secs
+=========================
+     Time step     :  390000
+       max step, tol (linalg)
+             1    6.77026E-33
+             1    6.76779E-33
+       tol(propa):  1.69388E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          21580.25 secs
+=========================
+     Time step     :  400000
+       max step, tol (linalg)
+             1    6.79107E-33
+             1    6.79184E-33
+       tol(propa):  2.08424E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          22133.00 secs
+=========================
+     Time step     :  410000
+       max step, tol (linalg)
+             1    7.05141E-33
+             1    7.06466E-33
+       tol(propa):  1.93140E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          22685.64 secs
+=========================
+     Time step     :  420000
+       max step, tol (linalg)
+             1    6.43101E-33
+             1    6.43010E-33
+       tol(propa):  1.76458E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          23239.02 secs
+=========================
+     Time step     :  430000
+       max step, tol (linalg)
+             1    6.81833E-33
+             1    6.81776E-33
+       tol(propa):  1.79039E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          23791.54 secs
+=========================
+     Time step     :  440000
+       max step, tol (linalg)
+             1    7.18785E-33
+             1    7.18769E-33
+       tol(propa):  1.69003E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          24343.91 secs
+=========================
+     Time step     :  450000
+       max step, tol (linalg)
+             1    6.65431E-33
+             1    6.65500E-33
+       tol(propa):  2.02859E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          24897.16 secs
+=========================
+     Time step     :  460000
+       max step, tol (linalg)
+             1    6.18446E-33
+             1    6.18368E-33
+       tol(propa):  1.61273E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          25450.25 secs
+=========================
+     Time step     :  470000
+       max step, tol (linalg)
+             1    6.57211E-33
+             1    6.56834E-33
+       tol(propa):  1.72588E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          26004.29 secs
+=========================
+     Time step     :  480000
+       max step, tol (linalg)
+             1    6.72234E-33
+             1    6.72029E-33
+       tol(propa):  2.03857E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          26560.71 secs
+=========================
+     Time step     :  490000
+       max step, tol (linalg)
+             1    6.96452E-33
+             1    6.96914E-33
+       tol(propa):  1.96265E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          27113.09 secs
+=========================
+     Time step     :  500000
+       max step, tol (linalg)
+             1    6.76273E-33
+             1    6.76445E-33
+       tol(propa):  1.77705E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          27665.93 secs
+=========================
+     Time step     :  510000
+       max step, tol (linalg)
+             1    7.17218E-33
+             1    7.16787E-33
+       tol(propa):  1.93772E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          28219.15 secs
+=========================
+     Time step     :  520000
+       max step, tol (linalg)
+             1    7.38853E-33
+             1    7.38487E-33
+       tol(propa):  2.35179E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          28771.97 secs
+=========================
+     Time step     :  530000
+       max step, tol (linalg)
+             1    6.21162E-33
+             1    6.21162E-33
+       tol(propa):  1.71874E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          29324.37 secs
+=========================
+     Time step     :  540000
+       max step, tol (linalg)
+             1    7.28966E-33
+             1    7.28979E-33
+       tol(propa):  1.94311E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          29877.09 secs
+=========================
+     Time step     :  550000
+       max step, tol (linalg)
+             1    6.74773E-33
+             1    6.74743E-33
+       tol(propa):  2.17223E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          30431.29 secs
+=========================
+     Time step     :  560000
+       max step, tol (linalg)
+             1    6.33459E-33
+             1    6.33464E-33
+       tol(propa):  1.89183E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          30985.97 secs
+=========================
+     Time step     :  570000
+       max step, tol (linalg)
+             1    6.70520E-33
+             1    6.70347E-33
+       tol(propa):  2.45321E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          31542.54 secs
+=========================
+     Time step     :  580000
+       max step, tol (linalg)
+             1    5.94727E-33
+             1    5.94689E-33
+       tol(propa):  2.20432E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          32099.67 secs
+=========================
+     Time step     :  590000
+       max step, tol (linalg)
+             1    6.52456E-33
+             1    6.52369E-33
+       tol(propa):  1.73440E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          32656.52 secs
+=========================
+     Time step     :  600000
+       max step, tol (linalg)
+             1    6.38338E-33
+             1    6.38149E-33
+       tol(propa):  2.01537E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          33213.64 secs
+=========================
+     Time step     :  610000
+       max step, tol (linalg)
+             1    6.84567E-33
+             1    6.84461E-33
+       tol(propa):  2.12612E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          33771.39 secs
+=========================
+     Time step     :  620000
+       max step, tol (linalg)
+             1    6.93420E-33
+             1    6.93319E-33
+       tol(propa):  2.04310E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          34322.56 secs
+=========================
+     Time step     :  630000
+       max step, tol (linalg)
+             1    7.05127E-33
+             1    7.05352E-33
+       tol(propa):  2.27181E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          34874.29 secs
+=========================
+     Time step     :  640000
+       max step, tol (linalg)
+             1    6.99095E-33
+             1    6.99177E-33
+       tol(propa):  1.92657E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          35426.41 secs
+=========================
+     Time step     :  650000
+       max step, tol (linalg)
+             1    6.86341E-33
+             1    6.86490E-33
+       tol(propa):  1.83039E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          35978.49 secs
+=========================
+     Time step     :  660000
+       max step, tol (linalg)
+             1    7.03215E-33
+             1    7.02824E-33
+       tol(propa):  2.05940E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          36530.73 secs
+=========================
+     Time step     :  670000
+       max step, tol (linalg)
+             1    6.86071E-33
+             1    6.85846E-33
+       tol(propa):  1.56775E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          37082.55 secs
+=========================
+     Time step     :  680000
+       max step, tol (linalg)
+             1    6.36849E-33
+             1    6.35820E-33
+       tol(propa):  2.02068E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          37634.61 secs
+=========================
+     Time step     :  690000
+       max step, tol (linalg)
+             1    7.17487E-33
+             1    7.17337E-33
+       tol(propa):  2.06130E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          38187.84 secs
+=========================
+     Time step     :  700000
+       max step, tol (linalg)
+             1    6.81147E-33
+             1    6.81214E-33
+       tol(propa):  1.54731E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          38741.90 secs
+=========================
+     Time step     :  710000
+       max step, tol (linalg)
+             1    6.32400E-33
+             1    6.32641E-33
+       tol(propa):  2.06583E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          39296.88 secs
+=========================
+     Time step     :  720000
+       max step, tol (linalg)
+             1    6.37152E-33
+             1    6.36871E-33
+       tol(propa):  1.71424E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          39848.73 secs
+=========================
+     Time step     :  730000
+       max step, tol (linalg)
+             1    6.63356E-33
+             1    6.63788E-33
+       tol(propa):  1.89903E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          40400.32 secs
+=========================
+     Time step     :  740000
+       max step, tol (linalg)
+             1    6.11947E-33
+             1    6.11861E-33
+       tol(propa):  2.22194E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          40952.60 secs
+=========================
+     Time step     :  750000
+       max step, tol (linalg)
+             1    6.66577E-33
+             1    6.66539E-33
+       tol(propa):  1.86456E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          41505.55 secs
+=========================
+     Time step     :  760000
+       max step, tol (linalg)
+             1    6.81416E-33
+             1    6.81240E-33
+       tol(propa):  2.26156E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          42057.39 secs
+=========================
+     Time step     :  770000
+       max step, tol (linalg)
+             1    6.68945E-33
+             1    6.69070E-33
+       tol(propa):  1.77119E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          42609.58 secs
+=========================
+     Time step     :  780000
+       max step, tol (linalg)
+             1    6.72916E-33
+             1    6.73432E-33
+       tol(propa):  1.93958E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          43163.27 secs
+=========================
+     Time step     :  790000
+       max step, tol (linalg)
+             1    7.01814E-33
+             1    7.01955E-33
+       tol(propa):  2.13052E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          43717.83 secs
+=========================
+     Time step     :  800000
+       max step, tol (linalg)
+             1    6.85199E-33
+             1    6.85078E-33
+       tol(propa):  1.88360E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          44272.92 secs
+=========================
+     Time step     :  810000
+       max step, tol (linalg)
+             1    6.61122E-33
+             1    6.61481E-33
+       tol(propa):  2.11151E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          44828.77 secs
+=========================
+     Time step     :  820000
+       max step, tol (linalg)
+             1    7.63093E-33
+             1    7.62861E-33
+       tol(propa):  1.54009E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          45384.42 secs
+=========================
+     Time step     :  830000
+       max step, tol (linalg)
+             1    6.45970E-33
+             1    6.45841E-33
+       tol(propa):  1.92772E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          45940.52 secs
+=========================
+     Time step     :  840000
+       max step, tol (linalg)
+             1    6.63447E-33
+             1    6.63565E-33
+       tol(propa):  1.93729E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          46496.40 secs
+=========================
+     Time step     :  850000
+       max step, tol (linalg)
+             1    6.47813E-33
+             1    6.48644E-33
+       tol(propa):  1.81616E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          47048.12 secs
+=========================
+     Time step     :  860000
+       max step, tol (linalg)
+             1    6.81489E-33
+             1    6.81419E-33
+       tol(propa):  1.63397E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          47599.67 secs
+=========================
+     Time step     :  870000
+       max step, tol (linalg)
+             1    7.50232E-33
+             1    7.50664E-33
+       tol(propa):  1.73690E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          48151.51 secs
+=========================
+     Time step     :  880000
+       max step, tol (linalg)
+             1    6.08545E-33
+             1    6.08669E-33
+       tol(propa):  1.73266E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          48703.82 secs
+=========================
+     Time step     :  890000
+       max step, tol (linalg)
+             1    7.86127E-33
+             1    7.86192E-33
+       tol(propa):  2.28390E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          49255.65 secs
+=========================
+     Time step     :  900000
+       max step, tol (linalg)
+             1    6.68684E-33
+             1    6.68769E-33
+       tol(propa):  1.66713E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          49806.81 secs
+=========================
+     Time step     :  910000
+       max step, tol (linalg)
+             1    6.84198E-33
+             1    6.84082E-33
+       tol(propa):  1.58829E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          50359.04 secs
+=========================
+     Time step     :  920000
+       max step, tol (linalg)
+             1    7.62716E-33
+             1    7.62710E-33
+       tol(propa):  1.86123E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          50912.13 secs
+=========================
+     Time step     :  930000
+       max step, tol (linalg)
+             1    6.81806E-33
+             1    6.82456E-33
+       tol(propa):  2.32984E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          51466.54 secs
+=========================
+     Time step     :  940000
+       max step, tol (linalg)
+             1    6.78364E-33
+             1    6.78155E-33
+       tol(propa):  3.07485E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          52021.18 secs
+=========================
+     Time step     :  950000
+       max step, tol (linalg)
+             1    7.13851E-33
+             1    7.13724E-33
+       tol(propa):  1.68496E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          52573.04 secs
+=========================
+     Time step     :  960000
+       max step, tol (linalg)
+             1    6.45357E-33
+             1    6.45505E-33
+       tol(propa):  1.84941E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          53124.53 secs
+=========================
+     Time step     :  970000
+       max step, tol (linalg)
+             1    6.67958E-33
+             1    6.67827E-33
+       tol(propa):  1.87571E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          53676.87 secs
+=========================
+     Time step     :  980000
+       max step, tol (linalg)
+             1    6.59133E-33
+             1    6.58997E-33
+       tol(propa):  1.77432E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          54229.41 secs
+=========================
+     Time step     :  990000
+       max step, tol (linalg)
+             1    6.68708E-33
+             1    6.68672E-33
+       tol(propa):  1.99032E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          54781.47 secs
+=========================
+     Time step     : 1000000
+       max step, tol (linalg)
+             1    6.97437E-33
+             1    6.97330E-33
+       tol(propa):  2.32596E-16
+     - charge      :      8.0000000000 
+     - Total energy:    -15.7644201894 Ry
+     - elapsed time:          55334.56 secs
+     Maximum Memory Usage (KB):   178804
+
+  PW computation times:
+
+     Called by init_run:
+
+     Called by electrons:
+     v_of_rho     :   3579.40s CPU   6955.22s WALL ( 2000002 calls)
+
+     Called by c_bands:
+     init_us_2    :    655.75s CPU    859.25s WALL (28001414 calls)
+
+     Called by *egterg:
+     h_psi        :  29747.15s CPU  37675.64s WALL (******** calls)
+
+     Called by h_psi:
+     h_psi:calbec :   1984.88s CPU   2513.75s WALL (******** calls)
+     vloc_psi     :  25911.86s CPU  32836.85s WALL (******** calls)
+     add_vuspsi   :    907.65s CPU   1165.42s WALL (******** calls)
+     hs_1psi      :  30531.95s CPU  38656.57s WALL (******** calls)
+
+     General routines
+     calbec       :   1710.65s CPU   2191.90s WALL (******** calls)
+     fft          :    957.88s CPU   1618.85s WALL (18000019 calls)
+     ffts         :    208.29s CPU    273.77s WALL ( 2000001 calls)
+     fftw         :  25230.54s CPU  31808.09s WALL (******** calls)
+ 
+     Parallel routines
+     init         :      0.12s CPU      0.20s WALL (       1 calls)
+     calculation  :  41933.28s CPU  55334.36s WALL (       1 calls)
+
+  IPARD computation times:
+     p_iter_setup :     77.13s CPU    148.61s WALL ( 1000000 calls)
+     i_propagatio :  41852.40s CPU  55179.28s WALL ( 1000000 calls)
+     p_iter_end   :      1.95s CPU      3.36s WALL ( 1000001 calls)
+
+     Called by i_propagator:
+     i_solver     :  23649.84s CPU  29917.28s WALL (******** calls)
+     e_update_vrs :   8000.53s CPU  12379.57s WALL ( 2000001 calls)
+
+     Called by p_iter_end:
+
+     Called by i_ppsi:
+
+     Called by e_rho:
+     e_add_rho_r_ :   3863.44s CPU   4694.29s WALL (28000014 calls)
+     e_sync_rho   :    521.53s CPU    665.95s WALL ( 2000001 calls)
+ 
+     ipard        :     11h38m CPU     15h22m WALL
+
+ 
+   This run was terminated on:   9:55:28   8Jan2026            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=
+ Compiled on: Jan 06 2026 18:24:45

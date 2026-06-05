@@ -10,7 +10,8 @@ MODULE p_namelists
   USE input_parameters, ONLY: ion_dynamics
   !... &Ipard
   USE i_var, ONLY: eps_wg, eps_et, eps_drho
-  USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp, AC_freq, AC_phase, t_on
+  USE i_gauge_vel, ONLY: use_tot_fint, field_type, E_amp, &
+                         AC_freq, AC_phase, t_on, t_fwhm
   USE i_ppsi, ONLY: lMomentum, lNonlocal, lUS
   USE i_propa, ONLY: propagator, m_max, m_thr
   USE i_solver, ONLY: l_max, l_thr
@@ -36,7 +37,8 @@ MODULE p_namelists
   ! ... Namelist IPARD
   NAMELIST /IPARD/ &
     eps_wg, eps_et, eps_drho, & ! i_var
-    use_tot_fint, field_type, E_amp, AC_freq, AC_phase, t_on, & ! velocity gauge
+    use_tot_fint, field_type, E_amp, &  ! velocity gauge
+    AC_freq, AC_phase, t_on, t_fwhm, & ! velocity gauge
     win_enable, win_preview, & ! window
     lMomentum, lNonlocal, lUS, & ! ppsi
     lcurrent, dim, & ! current
@@ -63,11 +65,13 @@ CONTAINS
     CALL p_control_checkin()
     WRITE (stdout, 1221) 'CONTROL'
     !... &Ions
-    IF (ionode) READ (qestdin, IONS, IOSTAT=ios)
-    CALL check_namelist_read(ios, qestdin, 'IONS')
-    CALL p_ions_bcast()
-    CALL p_ions_checkin()
-    WRITE (stdout, 1221) 'IONS'
+    IF (lmotion) THEN
+      IF (ionode) READ (qestdin, IONS, IOSTAT=ios)
+      CALL check_namelist_read(ios, qestdin, 'IONS')
+      CALL p_ions_bcast()
+      CALL p_ions_checkin()
+      WRITE (stdout, 1221) 'IONS'
+    END IF
     !... &Ipard
     IF (ionode) READ (qestdin, IPARD, IOSTAT=ios)
     CALL check_namelist_read(ios, qestdin, 'IPARD')
@@ -77,11 +81,9 @@ CONTAINS
   END SUBROUTINE p_read_namelists
   ! ==================================================
   SUBROUTINE p_control_defaults()
-    USE control_flags, ONLY: lscf
     CALL GET_ENVIRONMENT_VARIABLE('ESPRESSO_TMPDIR', outdir)
     IF (TRIM(outdir) == ' ') outdir = './'
     prefix = 'ipard'
-    lscf = .TRUE.
   END SUBROUTINE p_control_defaults
   !
   SUBROUTINE p_control_bcast()

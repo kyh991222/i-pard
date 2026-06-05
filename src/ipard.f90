@@ -11,8 +11,9 @@ PROGRAM ipard
   USE e_scf, ONLY: e_update_vrs
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
-  CHARACTER(LEN=*), PARAMETER::m_ver = 'v1.0.2'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1.0.3'
+  CHARACTER(LEN=*), PARAMETER::m_ver = 'v1.0.5.1'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1.0.7.3'
+  REAL(DP), EXTERNAL::get_clock
   !
   CALL e_env("ipard", m_ver, VERSION)
   WRITE (stdout, *) ""
@@ -21,6 +22,7 @@ PROGRAM ipard
   WRITE (stdout, *) ""
   !
   CALL p_initialize()
+  WRITE (stdout, 212) '- elapsed time', get_clock('ipard'), 'secs'
   !
   CALL p_iter_start()
   CALL p_iter_end(.TRUE.)
@@ -43,6 +45,7 @@ PROGRAM ipard
   !
   CALL stop_ipard()
   CALL e_stop("ipard", __DATE__, __TIME__)
+212 FORMAT(5X, A14, ":", F18.2, ' ', A4)
 CONTAINS
   SUBROUTINE p_iter_start()
     USE io_files, ONLY: stdout
@@ -88,7 +91,6 @@ CONTAINS
                          p_write_angular_fin, lAngular
     IMPLICIT NONE
     LOGICAL, INTENT(IN)::init
-    REAL(DP), EXTERNAL::get_clock
     LOGICAL::lreq_pmat, lreq_pmat_diag
     INTEGER::ibnd
     COMPLEX(DP), ALLOCATABLE::p_psi(:, :, :), p_mat(:, :, :), p_mat_diag(:, :)

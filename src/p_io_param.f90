@@ -2,8 +2,8 @@ MODULE p_io_param
   IMPLICIT NONE
   PUBLIC
   !
-  INTEGER:: energy_step
-  INTEGER:: wfc_step
+  INTEGER:: energy_step = -1
+  INTEGER:: wfc_step = -1
   LOGICAL::lwrite_eigen = .FALSE.
   !
   ! ... IO units

@@ -52,7 +52,7 @@ SUBROUTINE i_propagator_RK4()
 
         IF (noncolin) THEN
           k_RK(ipw + npwx) = -zi*H_evc(ipw + npwx)
-          p_next_evc(ipw + npwx, ibnd, iks) = p_next_evc(ipw + npwx, ibnd, iks) &
+          p_next_evc(ipw + npwx, ibnd, iks) = p_curr_evc(ipw + npwx, ibnd, iks) &
                                               + (dt_ry/6)*k_RK(ipw + npwx)
           tmp_evc(ipw + npwx) = p_curr_evc(ipw + npwx, ibnd, iks) &
                                 + (dt_ry/2)*k_RK(ipw + npwx)

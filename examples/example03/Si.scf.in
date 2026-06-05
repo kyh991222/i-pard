@@ -1,0 +1,35 @@
+&CONTROL
+  calculation = 'scf',
+  prefix = 'silicon',
+  outdir = './work/'
+  pseudo_dir = '~/PPs/ONCV_sr'
+/
+&SYSTEM
+  ibrav = 0
+  ntyp = 1, nat =  2,
+  ecutwfc = 50
+  nbnd = 8
+  nosym = .TRUE.
+  noinv = .TRUE.
+/
+&ELECTRONS
+/
+&IONS
+/
+&CELL
+/
+
+ATOMIC_SPECIES
+  Si 28.086 Si
+
+ATOMIC_POSITIONS (crystal_b)
+  Si 0 0 0 0 0 0
+  Si 0.25 0.25 0.25
+
+CELL_PARAMETERS (angstrom)
+  -2.738383267   0.000000000   2.738383267
+   0.000000000   2.738383267   2.738383267
+  -2.738383267   2.738383267   0.000000000
+
+K_POINTS (automatic)
+  10 10 10 0 0 0

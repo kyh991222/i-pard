@@ -1,0 +1,34 @@
+&CONTROL
+ calculation  = 'relax'
+ prefix       = 'H2',
+ pseudo_dir   = '../PPs/ONCV_sr'
+ outdir       = './work/'
+/
+&SYSTEM
+ ibrav        = 0,
+ nat          = 2, ntyp = 1,
+ nbnd         = 4
+ ecutwfc      = 60.0, ecutrho = 240.0,
+ occupations  = 'smearing', degauss=0.001
+ nosym        = .TRUE.
+ tot_charge   = -1
+/
+&ELECTRONS
+/
+&IONS
+/
+
+CELL_PARAMETERS {angstrom}
+ 10.000000000 0.000000000 0.000000000
+  0.000000000 6.000000000 0.000000000
+  0.000000000 0.000000000 6.000000000
+
+ATOMIC_SPECIES
+H 1.00794 H
+
+ATOMIC_POSITIONS {angstrom}
+H 3.000000000 3.000000000 3.000000000 0 0 0
+H 3.749732800 3.000000000 3.000000000 1 0 0
+
+K_POINTS {automatic}
+ 1 1 1 0 0 0

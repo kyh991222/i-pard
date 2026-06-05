@@ -1,4 +1,5 @@
 SUBROUTINE p_initialize()
+  USE control_flags, ONLY: lscf
   USE io_files, ONLY: stdout
   USE p_io, ONLY: p_io_open
   IMPLICIT NONE
@@ -6,6 +7,8 @@ SUBROUTINE p_initialize()
   !
   ! print QE & PW informations
   CALL e_init("IPARD")
+  ! need to write charge density data file.
+  lscf = .TRUE.
   !
   CALL p_setup()
   CALL p_io_open()
