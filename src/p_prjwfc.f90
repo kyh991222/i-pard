@@ -85,21 +85,9 @@ CONTAINS
     TYPE(output_type) :: output_obj
     CHARACTER(LEN=512) :: filename
     INTEGER, EXTERNAL :: global_kpoint_index
-    INTEGER :: ierr, ik, ik_g, nb_xml, nks_xml, nb_copy
+    INTEGER :: ierr, ik, ik_g, nks_xml, nb_copy
     REAL(DP), ALLOCATABLE :: prj_et_g(:, :), prj_occ_g(:, :)
     REAL(DP), ALLOCATABLE::max_et_g(:)
-
-    ALLOCATE (prj_et_g(prj_nbnd, nkstot))
-    ALLOCATE (prj_occ_g(prj_nbnd, nkstot))
-    ALLOCATE (max_et_g(nkstot))
-    ALLOCATE (prj_et(prj_nbnd, nks))
-    ALLOCATE (prj_wg(prj_nbnd, nks))
-
-    prj_et_g = 0.0_DP
-    prj_occ_g = 0.0_DP
-    prj_et = 0.0_DP
-    prj_wg = 0.0_DP
-    prj_ef = 0.0_DP
 
     IF (ionode) THEN
       filename = TRIM(prj_dir)//TRIM(prj_prefix)//'.save/data-file-schema.xml'
@@ -108,14 +96,16 @@ CONTAINS
       IF (ierr /= 0) CALL errore('p_read_prj_band', &
                                  'failed to read '//TRIM(filename), ierr)
 
-      nb_xml = output_obj%band_structure%nbnd
+      prj_nbnd = output_obj%band_structure%nbnd
       nks_xml = output_obj%band_structure%nks
-
       IF (nks_xml /= nkstot) CALL errore('p_read_prj_band', &
                                          'nks mismatch between propagation and prj_prefix', ABS(nks_xml - nkstot) + 1)
-
-      IF (nb_xml < prj_nbnd) CALL errore('p_read_prj_band', &
-                                         'prj_prefix has fewer bands than prj_nbnd', prj_nbnd - nb_xml)
+      ALLOCATE (prj_et_g(prj_nbnd, nkstot))
+      ALLOCATE (prj_occ_g(prj_nbnd, nkstot))
+      ALLOCATE (max_et_g(nkstot))
+      prj_et_g = 0.0_DP
+      prj_occ_g = 0.0_DP
+      prj_ef = 0.0_DP
 
       DO ik = 1, nkstot
         nb_copy = SIZE(output_obj%band_structure%ks_energies(ik)%eigenvalues%vector)
@@ -136,7 +126,7 @@ CONTAINS
 
         max_et_g(ik) = MAXVAL(prj_et_g(:, ik))
       END DO
-      WRITE (stdout, '(5X, A, "[", I3, ",", I3, "]")') &
+      WRITE (stdout, '(5X, A, "[", F12.6, ",", F12.6, "]")') &
         "- Max eigval range (eV): ", MINVAL(max_et_g)*AUTOEV, MAXVAL(max_et_g)*AUTOEV
 
       IF (output_obj%band_structure%fermi_energy_ispresent) THEN
@@ -148,11 +138,19 @@ CONTAINS
       END IF
     END IF
 
+    CALL mp_bcast(prj_nbnd, ionode_id, intra_image_comm)
+    ALLOCATE (prj_et(prj_nbnd, nks))
+    ALLOCATE (prj_wg(prj_nbnd, nks))
+
+    IF (.NOT. ionode) THEN
+      ALLOCATE (prj_et_g(prj_nbnd, nkstot))
+      ALLOCATE (prj_occ_g(prj_nbnd, nkstot))
+    END IF
     CALL mp_bcast(prj_et_g, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_occ_g, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_ef, ionode_id, intra_image_comm)
-
     prj_ef = 2.0_DP*prj_ef
+
     DO ik = 1, nks
       ik_g = global_kpoint_index(nkstot, ik)
       ! XML Hartree -> PW internal Ry
@@ -162,7 +160,7 @@ CONTAINS
     END DO
 
     DEALLOCATE (prj_et_g, prj_occ_g)
-    DEALLOCATE (max_et_g)
+    IF (ionode) DEALLOCATE (max_et_g)
   END SUBROUTINE p_read_prj_band
 !
   SUBROUTINE p_prjwfc_setup()
@@ -289,7 +287,7 @@ CONTAINS
           !< Ry to eV conversion
         END DO
       END IF
-2366  FORMAT(F14.6, 1X, F7.3, 1X, ES13.5E3)
+2366  FORMAT(F8.3, 1X, F7.3, 1X, ES13.5E3)
     END IF
 
     CALL stop_clock('p_write_prjwfc')
