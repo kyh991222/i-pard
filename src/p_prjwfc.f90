@@ -76,7 +76,6 @@ CONTAINS
     IF (k_shift /= 0) THEN
       lk_shift = .TRUE.
     END IF
-
   END SUBROUTINE p_prjwfc_bcast
   !
   SUBROUTINE p_read_prj_band()
@@ -154,6 +153,7 @@ CONTAINS
       ELSE
         prj_ef = 0.0_DP
       END IF
+      WRITE (stdout, '(5X, A, F12.6)') "- Fermi energy (eV): ", prj_ef*RYTOEV
     END IF
 
     CALL mp_bcast(prj_nbnd, ionode_id, intra_image_comm)
@@ -263,8 +263,8 @@ CONTAINS
 
     DO iks = 1, nks
       CALL e_iks_start()
-      ik_g = MOD(iks + k_shift - 1, nkstot) + 1
-      CALL i_prjwfc(p_next_evc(:, :, iks), prj_evc_g(:, :, ik_g), W_val(:, iks), prj_nbnd, 0)
+      ik_g = MODULO(iks + k_shift - 1, nkstot) + 1
+      CALL i_prjwfc(p_next_evc(:, :, iks), prj_evc_g(:, :, ik_g), W_val(:, iks), prj_nbnd, k_shift)
 
       diff(:, iks) = W_val(:, iks) - prj_wg_g(:, ik_g)
       IF (lcdos) THEN
@@ -274,8 +274,8 @@ CONTAINS
         END DO
       END IF
     END DO
-    CALL poolrecover(W_val, prj_nbnd, nkstot, nks)
-    CALL poolrecover(diff, prj_nbnd, nkstot, nks)
+    ! CALL poolrecover(W_val, prj_nbnd, nkstot, nks)
+    ! CALL poolrecover(diff, prj_nbnd, nkstot, nks)
     ! IF (ionode) THEN
     !   DO iks = 1, nkstot
     !     WRITE (325, '(I3, *(1X, ES14.6E3))') iks, W_val(:, iks)
