@@ -3,6 +3,7 @@ MODULE p_namelists
   !... &Control
   USE input_parameters, ONLY: tprnfor
   USE e_io_input, ONLY: prefix, outdir
+  USE e_mag, ONLY: report_mag
   USE e_motion, ONLY: lmotion
   USE p_io_param, ONLY: energy_step, wfc_step, lwrite_eigen
   USE p_var, ONLY: dt, nstep => nmax, nstart
@@ -31,6 +32,7 @@ MODULE p_namelists
   !... Namelist QE
   NAMELIST /CONTROL/ prefix, outdir, dt, nstep, nstart, &
     lmotion, tprnfor, &
+    report_mag, & ! &SYSTEM
     energy_step, wfc_step, lwrite_eigen  ! p_io_param
   NAMELIST /IONS/ ion_dynamics
 
@@ -88,10 +90,12 @@ CONTAINS
   !
   SUBROUTINE p_control_bcast()
     USE e_io_input, ONLY: e_io_bcast
+    USE e_mag, ONLY: e_mag_bcast
     USE p_io_param, ONLY: p_io_param_bcast
     USE p_var, ONLY: p_var_bcast
     USE e_motion, ONLY: e_motion_bcast
     CALL e_io_bcast(intra_image_comm)
+    CALL e_mag_bcast()
     CALL p_var_bcast(intra_image_comm)
     CALL mp_bcast(tprnfor, ionode_id, intra_image_comm)
     CALL e_motion_bcast(intra_image_comm)

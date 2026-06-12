@@ -1,6 +1,7 @@
 SUBROUTINE p_setup()
   USE i_var, ONLY: i_var_setup
   USE i_ppsi, ONLY: i_ppsi_setup
+  USE e_mag, ONLY: e_mag_setup
   USE i_propa, ONLY: i_propa_setup
   USE p_wvfct, ONLY: p_rho_setup
   USE p_window, ONLY: p_win_setup
@@ -14,6 +15,7 @@ SUBROUTINE p_setup()
   CALL i_ppsi_setup()
 
   !... w/o any dependency (except read input)
+  CALL e_mag_setup()
   CALL i_propa_setup()
   CALL p_Eext_setup()
   CALL p_current_setup()

@@ -16,9 +16,11 @@ SUBROUTINE stop_ipard()
 END SUBROUTINE stop_ipard
 !
 SUBROUTINE dealloc_ipard()
+  USE e_mag, ONLY: e_mag_end
   USE e_motion, ONLY: dealloc_e_motion_vars
   USE p_wvfct, ONLY: p_wvfct_deallocate
   IMPLICIT NONE
+  CALL e_mag_end()
   CALL dealloc_e_motion_vars()
   CALL p_wvfct_deallocate()
 END SUBROUTINE dealloc_ipard
