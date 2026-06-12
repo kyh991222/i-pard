@@ -20,6 +20,7 @@ MODULE p_prjwfc
   REAL(DP)::cdos_Emax = 0.0_DP
   REAL(DP)::cdos_dE = 0.0_DP
   REAL(DP)::cdos_degauss = 0.0_DP
+  LOGICAL::bcdos_k = .FALSE.
 
   !... internal variables
   LOGICAL, PRIVATE::lprjwfc
@@ -44,6 +45,7 @@ CONTAINS
     CALL mp_bcast(lcband, ionode_id, intra_image_comm)
     CALL mp_bcast(lcdos, ionode_id, intra_image_comm)
     CALL mp_bcast(k_shift, ionode_id, intra_image_comm)
+    CALL mp_bcast(bcdos_k, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_nbnd, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_prefix, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_dir, ionode_id, intra_image_comm)
@@ -198,7 +200,11 @@ CONTAINS
       IF (lcdos) THEN
         iun_cdos = find_free_unit()
         OPEN (iun_cdos, file=fn_cdos)
-        WRITE (iun_cdos, '(A)') '# time (fs), Energy (eV), carrier dos (states/eV)'
+        IF (bcdos_k) THEN
+          WRITE (iun_cdos, '(A)') '# k-point, Energy (eV), carrier dos (states/eV)'
+        ELSE
+          WRITE (iun_cdos, '(A)') '# time (fs), Energy (eV), carrier dos (states/eV)'
+        END IF
       END IF
       IF (lcband) THEN
         iun_cband = find_free_unit()
@@ -251,6 +257,7 @@ CONTAINS
     !
     INTEGER::ik_g, ibnd, i_bin
     REAL(DP), ALLOCATABLE::W_val(:, :), diff(:, :), diff_tot(:, :)
+    INTEGER, EXTERNAL::shifted_iks
     IF (.NOT. lprjwfc) RETURN
     IF (MOD(idx_time, energy_step) /= 0) RETURN
     CALL start_clock('p_write_prjwfc')
@@ -263,15 +270,23 @@ CONTAINS
 
     DO iks = 1, nks
       CALL e_iks_start()
-      ik_g = MODULO(iks + k_shift - 1, nkstot) + 1
+      ik_g = shifted_iks(iks, k_shift)
       CALL i_prjwfc(p_next_evc(:, :, iks), prj_evc_g(:, :, ik_g), W_val(:, iks), prj_nbnd, k_shift)
 
-      diff(:, iks) = W_val(:, iks) - prj_wg_g(:, ik_g)
+      diff(:, iks) = W_val(:, iks) - prj_wg_g(:, iks)
       IF (lcdos) THEN
+        IF (bcdos_k) cdos_val%hist_data = 0.0_DP
         DO ibnd = 1, prj_nbnd
           CALL cdos_val%add(diff(ibnd, iks), &
-                            prj_et_g(ibnd, ik_g) - prj_ef)
+                            prj_et_g(ibnd, iks) - prj_ef)
         END DO
+        IF (bcdos_k) THEN
+          DO i_bin = 1, cdos_val%n_bins
+            WRITE (iun_cdos, 2366) iks*1.0_DP, &
+              cdos_val%val_bin(i_bin)*RYTOEV, cdos_val%hist_data(i_bin)/RYTOEV
+            !< Ry to eV conversion
+          END DO
+        END IF
       END IF
     END DO
     ! CALL poolrecover(W_val, prj_nbnd, nkstot, nks)
@@ -298,7 +313,7 @@ CONTAINS
     END IF
     DEALLOCATE (diff)
 
-    IF (lcdos) THEN
+    IF (lcdos .AND. (.NOT. bcdos_k)) THEN
       CALL mp_sum(cdos_val%hist_data, inter_pool_comm)
       IF (ionode) THEN
         DO i_bin = 1, cdos_val%n_bins
