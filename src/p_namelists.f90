@@ -21,6 +21,7 @@ MODULE p_namelists
   USE p_angular, ONLY: lSAM, lOAM, lrxp, lSLI
   USE p_prjwfc, ONLY: lcdos, lcband, k_shift, bcdos_k, prj_nbnd, prj_prefix, prj_dir, &
                       cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss
+  USE i_atomic, ONLY: latomic_oam_nk, latomic_oam_tot, lwrite_atomic, atomic_oam_basis
   !
   USE mp, ONLY: mp_bcast
   USE mp_images, ONLY: intra_image_comm
@@ -46,6 +47,7 @@ MODULE p_namelists
     lcurrent, dim, & ! current
     lSAM, lOAM, lrxp, lSLI, & ! angular momentum
     lcdos, lcband, k_shift, bcdos_k, prj_nbnd, prj_prefix, prj_dir, & ! wfc projection
+    latomic_oam_nk, latomic_oam_tot, lwrite_atomic, atomic_oam_basis, & ! atomic orbital projection
     cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss, & ! prjwfc cdos
     propagator, m_max, m_thr, & ! propagator
     l_max, l_thr ! solver

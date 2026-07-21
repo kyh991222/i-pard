@@ -9,6 +9,7 @@ SUBROUTINE p_setup()
   USE p_current, ONLY: p_current_setup
   USE p_angular, ONLY: p_angular_setup
   USE p_prjwfc, ONLY: p_prjwfc_setup
+  USE i_atomic, ONLY: i_atomic_init
   IMPLICIT NONE
   !... should be call first
   CALL i_var_setup()
@@ -26,4 +27,5 @@ SUBROUTINE p_setup()
   CALL e_motion_setup()
   CALL p_prjwfc_setup()
   CALL p_rho_setup()
+  CALL i_atomic_init()
 END SUBROUTINE p_setup

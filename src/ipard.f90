@@ -11,8 +11,8 @@ PROGRAM ipard
   USE e_scf, ONLY: e_update_vrs
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
-  CHARACTER(LEN=*), PARAMETER::m_ver = 'v1.0.5.3'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1.0.7.7'
+  CHARACTER(LEN=*), PARAMETER::m_ver = 'v1.1.1'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1.1'
   REAL(DP), EXTERNAL::get_clock
   !
   CALL e_env("ipard", m_ver, VERSION)
@@ -91,6 +91,8 @@ CONTAINS
                          p_write_current_fin, lcurrent
     USE p_angular, ONLY: p_write_angular_init, p_write_angular_iter, &
                          p_write_angular_fin, lAngular
+    !
+    USE i_atomic, ONLY: i_atomic_calc, i_atomic_write
     IMPLICIT NONE
     LOGICAL, INTENT(IN)::init
     LOGICAL::lreq_pmat, lreq_pmat_diag
@@ -98,7 +100,10 @@ CONTAINS
     COMPLEX(DP), ALLOCATABLE::p_psi(:, :, :), p_mat(:, :, :), p_mat_diag(:, :)
     CALL start_clock('p_iter_end')
 
-    CALL p_write_energy()
+    IF (propagator_id >= 0) THEN
+      CALL p_write_energy()
+    END IF
+
     IF (.NOT. init) THEN
       CALL p_write_wfc()
     END IF
@@ -147,9 +152,12 @@ CONTAINS
 
         CALL p_write_angular_iter(p_mat)
         CALL p_write_current_iter(p_mat_diag)
+
+        CALL i_atomic_calc(iks, e_evc(:, :, iks))
       END DO
       CALL p_write_angular_fin()
       CALL p_write_current_fin()
+      CALL i_atomic_write(idx_time)
     END IF
     !
     IF (ALLOCATED(p_psi)) DEALLOCATE (p_psi)
