@@ -14,6 +14,7 @@ SUBROUTINE p_setup()
   !... should be call first
   CALL i_var_setup()
   CALL i_ppsi_setup()
+  CALL p_occ_setup()
 
   !... w/o any dependency (except read input)
   CALL e_mag_setup()
@@ -28,4 +29,18 @@ SUBROUTINE p_setup()
   CALL p_prjwfc_setup()
   CALL p_rho_setup()
   CALL i_atomic_init()
+
+CONTAINS
+  SUBROUTINE p_occ_setup()
+    USE kinds, ONLY: DP
+    USE io_global, ONLY: stdout
+    USE i_occ, ONLY: nocc, i_occ_apply
+    IMPLICIT NONE
+    REAL(DP)::nelec_old, nelec_new
+    IF (nocc <= 0) RETURN
+    WRITE (stdout, '(5X,A)') 'Override occupation factors'
+    CALL i_occ_apply(nelec_old, nelec_new)
+    WRITE (stdout, '(5X,A,F12.6)') '- # of electrons (old): ', nelec_old
+    WRITE (stdout, '(5X,A,F12.6)') '- # of electrons (new): ', nelec_new
+  END SUBROUTINE p_occ_setup
 END SUBROUTINE p_setup

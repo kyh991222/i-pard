@@ -16,6 +16,7 @@ CONTAINS
     USE parser, ONLY: parse_unit
     USE io_global, ONLY: qestdin, stdout
     USE i_utils, ONLY: capitalize, is_empty_line
+    USE i_occ, ONLY: i_occ_read_card
     USE read_cards_module
     INTEGER::ios
     !
@@ -32,6 +33,9 @@ CONTAINS
       SELECT CASE (TRIM(card))
       CASE ('ATOMIC_VELOCITIES')
         CALL p_read_velocities()
+      CASE ('OCCUPATIONS')
+        CALL i_occ_read_card()
+        CALL p_post_read_cards('OCCUPATIONS')
       CASE default
         WRITE (stdout, '(A, A)') 'Warning: Unrecognized card: ', TRIM(line)
       END SELECT
