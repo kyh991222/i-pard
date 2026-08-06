@@ -17,7 +17,7 @@ MODULE p_namelists
   USE i_propa, ONLY: propagator, m_max, m_thr
   USE i_solver, ONLY: l_max, l_thr
   USE p_window, ONLY: win_enable, win_preview, window
-  USE p_current, ONLY: lcurrent, dim
+  USE p_current, ONLY: lcurrent, dim, lj_mat
   USE p_angular, ONLY: lSAM, lOAM, lrxp, lSLI
   USE p_prjwfc, ONLY: lcdos, lcband, k_shift, bcdos_k, prj_nbnd, prj_prefix, prj_dir, &
                       cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss
@@ -44,7 +44,7 @@ MODULE p_namelists
     AC_freq, AC_phase, t_on, t_fwhm, & ! velocity gauge
     win_enable, win_preview, & ! window
     lMomentum, lNonlocal, lUS, & ! ppsi
-    lcurrent, dim, & ! current
+    lcurrent, dim, lj_mat, & ! current
     lSAM, lOAM, lrxp, lSLI, & ! angular momentum
     lcdos, lcband, k_shift, bcdos_k, prj_nbnd, prj_prefix, prj_dir, & ! wfc projection
     latomic_oam_nk, latomic_oam_tot, lwrite_atomic, atomic_oam_basis, & ! atomic orbital projection

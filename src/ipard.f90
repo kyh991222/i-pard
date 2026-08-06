@@ -11,8 +11,8 @@ PROGRAM ipard
   USE e_scf, ONLY: e_update_vrs
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
-  CHARACTER(LEN=*), PARAMETER::m_ver = 'v1.1.2'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1.1.1'
+  CHARACTER(LEN=*), PARAMETER::m_ver = 'v1.1.2.1'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1.1.1.1'
   REAL(DP), EXTERNAL::get_clock
   !
   CALL e_env("ipard", m_ver, VERSION)
@@ -88,7 +88,7 @@ CONTAINS
     USE e_wvfct, ONLY: npwx, npol, nbnd, e_iks_start, e_evc
     USE i_ppsi, ONLY: i_compute_pmat, i_pmat_diag
     USE p_current, ONLY: p_write_current_init, p_write_current_iter, &
-                         p_write_current_fin, lcurrent
+                         p_write_current_fin, lcurrent, lj_mat
     USE p_angular, ONLY: p_write_angular_init, p_write_angular_iter, &
                          p_write_angular_fin, lAngular
     !
@@ -125,7 +125,7 @@ CONTAINS
     IF (MOD(idx_time, energy_step) == 0) THEN
       CALL p_Eext_calc(0.0_DP)
       lreq_pmat = lAngular
-      lreq_pmat_diag = lcurrent
+      lreq_pmat_diag = lcurrent .OR. lj_mat
       !
       IF (lreq_pmat) THEN
         ALLOCATE (p_psi(npwx*npol, nbnd, 3))
