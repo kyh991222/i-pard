@@ -16,7 +16,6 @@ CONTAINS
     USE parser, ONLY: parse_unit
     USE io_global, ONLY: qestdin, stdout
     USE i_utils, ONLY: capitalize, is_empty_line
-    USE i_occ, ONLY: i_occ_read_card
     USE read_cards_module
     INTEGER::ios
     !
@@ -34,15 +33,27 @@ CONTAINS
       CASE ('ATOMIC_VELOCITIES')
         CALL p_read_velocities()
       CASE ('OCCUPATIONS')
-        CALL i_occ_read_card()
-        CALL p_post_read_cards('OCCUPATIONS')
+        CALL p_read_occupations(line)
       CASE default
         WRITE (stdout, '(A, A)') 'Warning: Unrecognized card: ', TRIM(line)
       END SELECT
     END DO
   END SUBROUTINE p_read_cards
   !
-
+  SUBROUTINE p_read_occupations(line)
+    USE klist, ONLY: nkstot
+    USE i_occ, ONLY: i_occ_read_card, weighted_occ
+    CHARACTER(len=*), INTENT(in) :: line
+    IF (INDEX(line, 'NORM') > 0) THEN
+      weighted_occ = .FALSE.
+    ELSE IF (INDEX(line, 'WEIGHT') > 0) THEN
+      weighted_occ = .TRUE.
+    ELSE
+      CALL errore('p_read_occupations', 'invalid occupation card: '//TRIM(line), 1)
+    END IF
+    CALL i_occ_read_card()
+    CALL p_post_read_cards('OCCUPATIONS')
+  END SUBROUTINE p_read_occupations
   SUBROUTINE p_post_read_cards(card_name)
     USE io_files, ONLY: stdout
     CHARACTER(LEN=*), INTENT(IN) :: card_name
