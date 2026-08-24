@@ -18,7 +18,7 @@ MODULE p_current
 
   LOGICAL::lj_mat = .FALSE.
   REAL(DP), ALLOCATABLE::j_mat(:, :, :)
-  !< size: (3, nbnd, nkstot)
+  !< size: (dim, nbnd, nkstot)
 CONTAINS
   SUBROUTINE p_current_bcast()
     USE mp, ONLY: mp_bcast
@@ -139,7 +139,8 @@ CONTAINS
       CALL poolrecover(j_mat, dim*nbnd, nkstot, nks)
       IF (ionode) THEN
         iun_jmat = find_free_unit()
-        OPEN (unit=iun_jmat, file="j_mat.bin", form="unformatted", access="stream")
+        OPEN (unit=iun_jmat, file="j_mat.bin", &
+              form="unformatted", access="stream", status="replace")
         WRITE (iun_jmat) j_mat*conv_factor
         CLOSE (iun_jmat)
       END IF

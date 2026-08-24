@@ -12,7 +12,7 @@ PROGRAM ipard
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
   CHARACTER(LEN=*), PARAMETER::m_ver = 'v1.1.2.2'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1.1.1.2'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1.1.1.3'
   REAL(DP), EXTERNAL::get_clock
   !
   CALL e_env("ipard", m_ver, VERSION)
