@@ -58,7 +58,6 @@ CONTAINS
     INTEGER, EXTERNAL::find_free_unit
     IF (.NOT. lAngular) RETURN
     IF (lrxp) CALL errore('p_angular', 'rxp not implemented yet.', 1)
-    IF (lSLI) CALL errore('p_angular', 'SLI not implemented yet.', 1)
     !
     IF (.NOT. ionode) RETURN
     DO isp_lsda = 1, nspin_lsda
@@ -150,7 +149,13 @@ CONTAINS
     END IF
     !
     IF (lSLI) THEN
-      ! TODO
+      CALL mp_sum(SLI_val, inter_pool_comm)
+      IF (ionode) THEN
+        DO isp_lsda = 1, nspin_lsda
+          WRITE (iun_SLI(isp_lsda), '(F12.6, 3X, 3F12.6)') &
+            curtime, (SLI_val(apol, isp_lsda), apol=1, 3)
+        END DO
+      END IF
     END IF
   END SUBROUTINE p_write_angular_fin
   !
@@ -165,7 +170,7 @@ CONTAINS
     IF (lSAM) CALL p_write_SAM()
     IF (lOAM) CALL p_write_OAM(p_mat)
     IF (lrxp) CALL p_write_rxp()
-    IF (lSLI) CALL p_write_SLI()
+    IF (lSLI) CALL p_write_SLI(p_mat)
     CALL stop_clock("p_write_angular")
   END SUBROUTINE p_write_angular_iter
   !
@@ -215,7 +220,20 @@ CONTAINS
     ! TODO
   END SUBROUTINE p_write_rxp
   !
-  SUBROUTINE p_write_SLI()
-    ! TODO
+  SUBROUTINE p_write_SLI(p_mat)
+    USE wvfct, ONLY: wg
+    USE e_wvfct, ONLY: nbnd, iks
+    USE lsda_mod, ONLY: isp => current_spin
+    USE i_angular, ONLY: i_SLI_diag
+    INTEGER::ibnd
+    COMPLEX(DP), INTENT(IN)::p_mat(nbnd, nbnd, 3)
+    REAL(DP)::SLI_mat(nbnd, 3)
+    CALL i_SLI_diag(p_mat, SLI_mat)
+    DO apol = 1, 3
+      DO ibnd = 1, nbnd
+        SLI_val(apol, isp) = SLI_val(apol, isp) + &
+                             wg(ibnd, iks)*DBLE(SLI_mat(ibnd, apol))
+      END DO
+    END DO
   END SUBROUTINE p_write_SLI
 END MODULE p_angular
