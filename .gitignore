@@ -4,6 +4,8 @@
 *.swp
 *.i90
 src/Doc
+test
+Doc
 
 # build file
 *.o
