@@ -59,17 +59,31 @@ CONTAINS
   !
   SUBROUTINE p_read_atomic_orbitals()
     USE basis, ONLY: natomwfc
+    USE ions_base, ONLY: ityp
+    USE noncollin_module, ONLY: noncolin
+    USE upf_ions, ONLY: n_atom_wfc
     USE i_atomic, ONLY: i_atomic_set_orbital_lc
-    INTEGER::nrow, irow, ios
+    INTEGER::nrow, irow, ios, iatom, iatom_wfc
+    INTEGER::istart, iend, jat
     COMPLEX(DP), ALLOCATABLE::coefficients(:, :)
 
     CALL read_line(line, end_of_file=tend)
     READ (line, *) nrow
     ALLOCATE (coefficients(natomwfc, nrow))
+    coefficients = (0.0_DP, 0.0_DP)
 
     DO irow = 1, nrow
       CALL read_line(line, end_of_file=tend)
-      READ (line, *, IOSTAT=ios) coefficients(:, irow)
+      READ (line, *, IOSTAT=ios) iatom
+      IF (ios == 0) THEN
+        istart = 1
+        DO jat = 1, iatom - 1
+          istart = istart + n_atom_wfc(1, ityp(jat:jat), noncolin)
+        END DO
+        iatom_wfc = n_atom_wfc(1, ityp(iatom:iatom), noncolin)
+        iend = istart + iatom_wfc - 1
+        READ (line, *, IOSTAT=ios) iatom, coefficients(istart:iend, irow)
+      END IF
       IF (ios /= 0) THEN
         CALL errore('p_read_atomic_orbitals', &
                     'cannot read atomic orbital row: '//TRIM(line), irow)
