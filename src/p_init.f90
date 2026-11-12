@@ -33,10 +33,9 @@ SUBROUTINE p_read_input()
   WRITE (stdout, *)
   WRITE (stdout, *) '    Reading input data...'
   CALL p_read_namelists()
+  CALL e_read_qe(nstart)
   CALL p_read_cards()
   CALL e_close_input()
-  !
-  CALL e_read_qe(nstart)
   ! set symmetry flags
   invsym = .FALSE.
   nosym = .TRUE.

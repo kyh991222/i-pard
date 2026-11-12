@@ -34,6 +34,8 @@ CONTAINS
         CALL p_read_velocities()
       CASE ('OCCUPATIONS')
         CALL p_read_occupations(line)
+      CASE ('ATOMIC_ORBITALS')
+        CALL p_read_atomic_orbitals()
       CASE default
         WRITE (stdout, '(A, A)') 'Warning: Unrecognized card: ', TRIM(line)
       END SELECT
@@ -54,6 +56,31 @@ CONTAINS
     CALL i_occ_read_card()
     CALL p_post_read_cards('OCCUPATIONS')
   END SUBROUTINE p_read_occupations
+  !
+  SUBROUTINE p_read_atomic_orbitals()
+    USE basis, ONLY: natomwfc
+    USE i_atomic, ONLY: i_atomic_set_orbital_lc
+    INTEGER::nrow, irow, ios
+    COMPLEX(DP), ALLOCATABLE::coefficients(:, :)
+
+    CALL read_line(line, end_of_file=tend)
+    READ (line, *) nrow
+    ALLOCATE (coefficients(natomwfc, nrow))
+
+    DO irow = 1, nrow
+      CALL read_line(line, end_of_file=tend)
+      READ (line, *, IOSTAT=ios) coefficients(:, irow)
+      IF (ios /= 0) THEN
+        CALL errore('p_read_atomic_orbitals', &
+                    'cannot read atomic orbital row: '//TRIM(line), irow)
+      END IF
+    END DO
+
+    CALL i_atomic_set_orbital_lc(coefficients)
+    DEALLOCATE (coefficients)
+    CALL p_post_read_cards('ATOMIC_ORBITALS')
+  END SUBROUTINE p_read_atomic_orbitals
+
   SUBROUTINE p_post_read_cards(card_name)
     USE io_files, ONLY: stdout
     CHARACTER(LEN=*), INTENT(IN) :: card_name
