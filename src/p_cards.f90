@@ -65,10 +65,12 @@ CONTAINS
     USE i_atomic, ONLY: i_atomic_set_orbital_lc
     INTEGER::nrow, irow, ios, iatom, iatom_wfc
     INTEGER::istart, iend, jat
+    INTEGER, ALLOCATABLE::atoms(:)
     COMPLEX(DP), ALLOCATABLE::coefficients(:, :)
 
     CALL read_line(line, end_of_file=tend)
     READ (line, *) nrow
+    ALLOCATE (atoms(nrow))
     ALLOCATE (coefficients(natomwfc, nrow))
     coefficients = (0.0_DP, 0.0_DP)
 
@@ -76,6 +78,7 @@ CONTAINS
       CALL read_line(line, end_of_file=tend)
       READ (line, *, IOSTAT=ios) iatom
       IF (ios == 0) THEN
+        atoms(irow) = iatom
         istart = 1
         DO jat = 1, iatom - 1
           istart = istart + n_atom_wfc(1, ityp(jat:jat), noncolin)
@@ -90,8 +93,8 @@ CONTAINS
       END IF
     END DO
 
-    CALL i_atomic_set_orbital_lc(coefficients)
-    DEALLOCATE (coefficients)
+    CALL i_atomic_set_orbital_lc(atoms, coefficients)
+    DEALLOCATE (atoms, coefficients)
     CALL p_post_read_cards('ATOMIC_ORBITALS')
   END SUBROUTINE p_read_atomic_orbitals
 
