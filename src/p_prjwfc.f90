@@ -7,6 +7,8 @@ MODULE p_prjwfc
   !> Carrier band/dos
   LOGICAL::lcband = .FALSE.
   LOGICAL::lcdos = .FALSE.
+  LOGICAL::lprj_occ = .FALSE.
+  !< use occupation value instead of carrier value for projection
 
   !> Project target WFCs infos.
   !> Cover external bands.
@@ -44,6 +46,7 @@ CONTAINS
     USE io_global, ONLY: ionode_id
     CALL mp_bcast(lcband, ionode_id, intra_image_comm)
     CALL mp_bcast(lcdos, ionode_id, intra_image_comm)
+    CALL mp_bcast(lprj_occ, ionode_id, intra_image_comm)
     CALL mp_bcast(k_shift, ionode_id, intra_image_comm)
     CALL mp_bcast(bcdos_k, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_nbnd, ionode_id, intra_image_comm)
@@ -247,7 +250,7 @@ CONTAINS
     USE io_files, ONLY: ionode, dir => tmp_dir
     USE pw_restart_new, ONLY: read_collected_wfc
     USE e_io_input, ONLY: prefix, e_set_prefix
-    USE klist, ONLY: nkstot
+    USE klist, ONLY: nkstot, wk
     USE e_wvfct, ONLY: npwx, npol, nbnd
     !
     USE p_var, ONLY: idx_time, curtime
@@ -273,7 +276,12 @@ CONTAINS
       ik_g = shifted_iks(iks, k_shift)
       CALL i_prjwfc(p_next_evc(:, :, iks), prj_evc_g(:, :, ik_g), W_val(:, iks), prj_nbnd, k_shift)
 
-      diff(:, iks) = W_val(:, iks) - prj_wg_g(:, iks)
+      IF (lprj_occ) THEN
+        diff(:, iks) = W_val(:, iks)
+      ELSE
+        diff(:, iks) = W_val(:, iks) - prj_wg_g(:, iks)
+      END IF
+
       IF (lcdos) THEN
         IF (bcdos_k) cdos_val%hist_data = 0.0_DP
         DO ibnd = 1, prj_nbnd

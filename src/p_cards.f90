@@ -58,26 +58,34 @@ CONTAINS
   END SUBROUTINE p_read_occupations
   !
   SUBROUTINE p_read_atomic_orbitals()
+    USE io_global, ONLY: stdout
     USE basis, ONLY: natomwfc
     USE ions_base, ONLY: ityp
     USE noncollin_module, ONLY: noncolin
     USE upf_ions, ONLY: n_atom_wfc
     USE i_atomic, ONLY: i_atomic_set_orbital_lc
-    INTEGER::nrow, irow, ios, iatom, iatom_wfc
-    INTEGER::istart, iend, jat
-    INTEGER, ALLOCATABLE::atoms(:)
+    INTEGER::nrow, irow, ios, iatom, ialpha, iatom_wfc, nfield
+    INTEGER::istart, iend, jat, jrow
+    INTEGER, ALLOCATABLE::atoms(:), alphas(:)
     COMPLEX(DP), ALLOCATABLE::coefficients(:, :)
+    LOGICAL::legacy_alpha
 
     CALL read_line(line, end_of_file=tend)
     READ (line, *) nrow
     ALLOCATE (atoms(nrow))
+    ALLOCATE (alphas(nrow))
     ALLOCATE (coefficients(natomwfc, nrow))
     coefficients = (0.0_DP, 0.0_DP)
+    legacy_alpha = .FALSE.
 
     DO irow = 1, nrow
       CALL read_line(line, end_of_file=tend)
       READ (line, *, IOSTAT=ios) iatom
       IF (ios == 0) THEN
+        IF (iatom < 1 .OR. iatom > SIZE(ityp)) THEN
+          CALL errore('p_read_atomic_orbitals', &
+                      'invalid atom index in row: '//TRIM(line), irow)
+        END IF
         atoms(irow) = iatom
         istart = 1
         DO jat = 1, iatom - 1
@@ -85,7 +93,23 @@ CONTAINS
         END DO
         iatom_wfc = n_atom_wfc(1, ityp(iatom:iatom), noncolin)
         iend = istart + iatom_wfc - 1
-        READ (line, *, IOSTAT=ios) iatom, coefficients(istart:iend, irow)
+        CALL field_count(nfield, line)
+        IF (nfield == iatom_wfc + 2) THEN
+          READ (line, *, IOSTAT=ios) iatom, ialpha, &
+                                      coefficients(istart:iend, irow)
+          alphas(irow) = ialpha
+        ELSE IF (nfield == iatom_wfc + 1) THEN
+          ! Legacy form: atom coefficients... . Keep its old occurrence-order
+          ! labels, but new spinor-safe inputs should provide atom and alpha.
+          READ (line, *, IOSTAT=ios) iatom, coefficients(istart:iend, irow)
+          alphas(irow) = 1
+          DO jrow = 1, irow - 1
+            IF (atoms(jrow) == iatom) alphas(irow) = alphas(irow) + 1
+          END DO
+          legacy_alpha = .TRUE.
+        ELSE
+          ios = 1
+        END IF
       END IF
       IF (ios /= 0) THEN
         CALL errore('p_read_atomic_orbitals', &
@@ -93,8 +117,14 @@ CONTAINS
       END IF
     END DO
 
-    CALL i_atomic_set_orbital_lc(atoms, coefficients)
-    DEALLOCATE (atoms, coefficients)
+    IF (legacy_alpha) THEN
+      WRITE (stdout, '(5X,A)') &
+        'WARNING: legacy ATOMIC_ORBITALS rows assign distinct alpha labels;'
+      WRITE (stdout, '(5X,A)') &
+        'use: atom alpha coefficients... to pair spinor components.'
+    END IF
+    CALL i_atomic_set_orbital_lc(atoms, coefficients, alphas)
+    DEALLOCATE (atoms, alphas, coefficients)
     CALL p_post_read_cards('ATOMIC_ORBITALS')
   END SUBROUTINE p_read_atomic_orbitals
 
