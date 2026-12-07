@@ -11,8 +11,8 @@ PROGRAM ipard
   USE e_scf, ONLY: e_update_vrs
   USE i_propa, ONLY: propagator_id, i_propagation
   IMPLICIT NONE
-  CHARACTER(LEN=*), PARAMETER::m_ver = 'v1.1.2.12'
-  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1.1.1.10'
+  CHARACTER(LEN=*), PARAMETER::m_ver = 'v1.1.2.13'
+  CHARACTER(LEN=*), PARAMETER::VERSION = 'v1.1.1.11'
   REAL(DP), EXTERNAL::get_clock
   !
   CALL e_env("ipard", m_ver, VERSION)
