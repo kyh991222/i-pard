@@ -9,6 +9,8 @@ MODULE p_prjwfc
   LOGICAL::lcdos = .FALSE.
   LOGICAL::lprj_occ = .FALSE.
   !< use occupation value instead of carrier value for projection
+  LOGICAL::lOAM_gs = .FALSE.
+  !< evaluate modern OAM in the fixed ground-state projection basis
 
   !> Project target WFCs infos.
   !> Cover external bands.
@@ -25,7 +27,9 @@ MODULE p_prjwfc
   LOGICAL::bcdos_k = .FALSE.
 
   !... internal variables
-  LOGICAL, PRIVATE::lprjwfc
+  COMPLEX(DP), ALLOCATABLE, PRIVATE::gs_L(:, :, :, :)
+  INTEGER, PRIVATE::iun_oam_gs(2)
+  LOGICAL, PRIVATE::lprjwfc = .FALSE.
   !... Global k index if lk_shift, local k index otherwise.
   COMPLEX(DP), ALLOCATABLE, PRIVATE::prj_evc_g(:, :, :)
   REAL(DP), ALLOCATABLE::prj_et_g(:, :)
@@ -47,13 +51,16 @@ CONTAINS
     CALL mp_bcast(lcband, ionode_id, intra_image_comm)
     CALL mp_bcast(lcdos, ionode_id, intra_image_comm)
     CALL mp_bcast(lprj_occ, ionode_id, intra_image_comm)
+    CALL mp_bcast(lOAM_gs, ionode_id, intra_image_comm)
     CALL mp_bcast(k_shift, ionode_id, intra_image_comm)
     CALL mp_bcast(bcdos_k, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_nbnd, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_prefix, ionode_id, intra_image_comm)
     CALL mp_bcast(prj_dir, ionode_id, intra_image_comm)
 
-    IF (.NOT. (lcband .OR. lcdos)) RETURN
+    IF (.NOT. (lcband .OR. lcdos .OR. lOAM_gs)) RETURN
+    IF (lOAM_gs .AND. k_shift /= 0) &
+      CALL errore('p_prjwfc_bcast', 'lOAM_gs requires k_shift=0', 1)
     lprjwfc = .TRUE.
 
     IF (prj_nbnd < 0) THEN
@@ -238,6 +245,7 @@ CONTAINS
       CALL e_iks_start()
       CALL read_collected_wfc(restart_dir(), iks, prj_evc_g(:, :, iks))
     END DO
+    IF (lOAM_gs) CALL p_oam_gs_setup()
     prefix = tmp_prefix
     dir = tmp_dir
     nbnd = tmp_nbnd
@@ -264,6 +272,11 @@ CONTAINS
     IF (.NOT. lprjwfc) RETURN
     IF (MOD(idx_time, energy_step) /= 0) RETURN
     CALL start_clock('p_write_prjwfc')
+    IF (lOAM_gs) CALL p_write_oam_gs()
+    IF (.NOT. (lcband .OR. lcdos)) THEN
+      CALL stop_clock('p_write_prjwfc')
+      RETURN
+    END IF
     !
 
     ALLOCATE (W_val(prj_nbnd, nkstot))
@@ -335,4 +348,146 @@ CONTAINS
 
     CALL stop_clock('p_write_prjwfc')
   END SUBROUTINE p_write_prjwfc
+  ! Called with nbnd=prj_nbnd, before restoring propagation dimensions.
+  SUBROUTINE p_oam_gs_setup()
+    USE io_global, ONLY: ionode
+    USE e_wvfct, ONLY: nks
+    USE noncollin_module, ONLY: nspin_lsda
+    USE lsda_mod, ONLY: lsda
+    USE uspp, ONLY: okvan
+    USE paw_variables, ONLY: okpaw
+    INTEGER::ispin
+    INTEGER, EXTERNAL::find_free_unit
+    CHARACTER(LEN=32)::fname
+
+    ! Plain overlaps are valid for norm-conserving wavefunctions only.
+    IF (okvan .OR. okpaw) CALL errore('p_oam_gs_setup', &
+      'lOAM_gs requires norm-conserving pseudopotentials', 1)
+    ALLOCATE (gs_L(prj_nbnd, prj_nbnd, 3, nks))
+    CALL p_oam_gs_update(.TRUE.)
+
+    IF (.NOT. ionode) RETURN
+    DO ispin = 1, nspin_lsda
+      fname = 'OAM_gs.dat'
+      IF (lsda .AND. ispin == 1) fname = 'OAM_gs.up.dat'
+      IF (lsda .AND. ispin == 2) fname = 'OAM_gs.dw.dat'
+      iun_oam_gs(ispin) = find_free_unit()
+      OPEN (unit=iun_oam_gs(ispin), file=TRIM(fname), status='replace')
+      WRITE (iun_oam_gs(ispin), '(A)') '# GS-projected modern OAM; units: hbar'
+      WRITE (iun_oam_gs(ispin), '(A)') '# Time(fs), Lx, Ly, Lz (occupation/k weighted)'
+    END DO
+  END SUBROUTINE p_oam_gs_setup
+
+  ! The GS basis/energy denominators stay fixed; momentum includes A(t)
+  ! and the gauge phase of the nonlocal projectors at the observation time.
+  SUBROUTINE p_oam_gs_update(initial)
+    USE wvfct, ONLY: et
+    USE e_wvfct, ONLY: npwx, npw, npol, nbnd, nks, iks, e_iks_start
+    USE lsda_mod, ONLY: current_spin
+    USE i_ppsi, ONLY: i_compute_pmat
+    USE i_angular, ONLY: i_L_mod
+    USE i_gauge_vel, ONLY: field_type
+    LOGICAL, INTENT(IN)::initial
+    REAL(DP), ALLOCATABLE::saved_et(:, :)
+    COMPLEX(DP), ALLOCATABLE::ppsi(:, :, :), pmat(:, :, :)
+    INTEGER::saved_nbnd, saved_iks, saved_npw, saved_spin
+
+    IF (field_type == 0) THEN
+      IF (.NOT. initial) RETURN  ! Field-free operator is cached once.
+    ELSE
+      IF (initial) RETURN       ! First observation also uses its actual field.
+      ! Do not use E_current or |A| as a gate: A may be nonzero at E=0,
+      ! and a pulse returning to A=0 must replace the previous matrix.
+      CALL p_Eext_calc(0.0_DP)
+    END IF
+
+    saved_nbnd = nbnd
+    saved_iks = iks
+    saved_npw = npw
+    saved_spin = current_spin
+    nbnd = prj_nbnd
+    CALL MOVE_ALLOC(et, saved_et)
+    ALLOCATE (et(nbnd, nks))
+    et = prj_et_g(:, 1:nks)
+    ALLOCATE (ppsi(npwx*npol, nbnd, 3), pmat(nbnd, nbnd, 3))
+    DO iks = 1, nks
+      CALL e_iks_start()
+      CALL i_compute_pmat(prj_evc_g(:, :, iks), ppsi, pmat)
+      CALL i_L_mod(pmat, pmat, gs_L(:, :, :, iks))
+    END DO
+    DEALLOCATE (ppsi, pmat, et)
+    CALL MOVE_ALLOC(saved_et, et)
+    nbnd = saved_nbnd
+    iks = saved_iks
+    npw = saved_npw
+    current_spin = saved_spin
+  END SUBROUTINE p_oam_gs_update
+
+  ! C(m,n)=<psi_m(0)|psi_n(t)>; retain all m,m' coherences.
+  SUBROUTINE p_oam_gs_contract(coeff, lmat, values)
+    COMPLEX(DP), INTENT(IN)::coeff(:, :), lmat(:, :, :)
+    REAL(DP), INTENT(OUT)::values(SIZE(coeff, 2), 3)
+    COMPLEX(DP)::lc(SIZE(coeff, 1), SIZE(coeff, 2))
+    INTEGER::ipol, ibnd
+    DO ipol = 1, 3
+      lc = MATMUL(lmat(:, :, ipol), coeff)
+      DO ibnd = 1, SIZE(coeff, 2)
+        values(ibnd, ipol) = REAL(DOT_PRODUCT(coeff(:, ibnd), lc(:, ibnd)), DP)
+      END DO
+    END DO
+  END SUBROUTINE p_oam_gs_contract
+
+  SUBROUTINE p_write_oam_gs()
+    USE io_global, ONLY: ionode
+    USE e_wvfct, ONLY: npwx, npw, npol, nbnd, nks, iks, e_iks_start
+    USE p_wvfct, ONLY: p_next_evc
+    USE p_var, ONLY: curtime
+    USE wvfct, ONLY: wg
+    USE lsda_mod, ONLY: current_spin, lsda
+    USE noncollin_module, ONLY: nspin_lsda
+    USE mp, ONLY: mp_sum
+    USE mp_bands, ONLY: intra_bgrp_comm
+    USE mp_pools, ONLY: inter_pool_comm
+    COMPLEX(DP)::coeff(prj_nbnd, nbnd)
+    REAL(DP)::values(nbnd, 3), total(3, 2)
+    INTEGER::ipol, ispin, offset
+    CALL p_oam_gs_update(.FALSE.)
+    total = 0.0_DP
+    DO iks = 1, nks
+      CALL e_iks_start()
+      coeff = (0.0_DP, 0.0_DP)
+      DO ispin = 1, npol
+        offset = (ispin - 1)*npwx
+        CALL zgemm('C', 'N', prj_nbnd, nbnd, npw, (1.0_DP, 0.0_DP), &
+          prj_evc_g(offset + 1, 1, iks), npwx*npol, &
+          p_next_evc(offset + 1, 1, iks), npwx*npol, (1.0_DP, 0.0_DP), coeff, prj_nbnd)
+      END DO
+      CALL mp_sum(coeff, intra_bgrp_comm)
+      CALL p_oam_gs_contract(coeff, gs_L(:, :, :, iks), values)
+      ispin = 1
+      IF (lsda) ispin = current_spin
+      DO ipol = 1, 3
+        total(ipol, ispin) = total(ipol, ispin) + SUM(wg(:, iks)*values(:, ipol))
+      END DO
+    END DO
+    ! Overlaps and GS matrix already contain the plane-wave reduction.
+    CALL mp_sum(total, inter_pool_comm)
+    IF (ionode) THEN
+      DO ispin = 1, nspin_lsda
+        WRITE (iun_oam_gs(ispin), '(F14.6, 3(1X, ES20.12))') curtime, total(:, ispin)
+      END DO
+    END IF
+  END SUBROUTINE p_write_oam_gs
+
+  SUBROUTINE p_prjwfc_close()
+    USE io_global, ONLY: ionode
+    USE noncollin_module, ONLY: nspin_lsda
+    INTEGER::ispin
+    IF (ionode .AND. lOAM_gs) THEN
+      DO ispin = 1, nspin_lsda
+        CLOSE (iun_oam_gs(ispin))
+      END DO
+    END IF
+    IF (ALLOCATED(gs_L)) DEALLOCATE (gs_L)
+  END SUBROUTINE p_prjwfc_close
 END MODULE p_prjwfc

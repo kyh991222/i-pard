@@ -20,11 +20,13 @@ SUBROUTINE dealloc_ipard()
   USE e_motion, ONLY: dealloc_e_motion_vars
   USE p_wvfct, ONLY: p_wvfct_deallocate
   USE i_atomic, ONLY: i_atomic_end
+  USE p_prjwfc, ONLY: p_prjwfc_close
   IMPLICIT NONE
   CALL e_mag_end()
   CALL dealloc_e_motion_vars()
   CALL p_wvfct_deallocate()
   CALL i_atomic_end()
+  CALL p_prjwfc_close()
 END SUBROUTINE dealloc_ipard
 !
 SUBROUTINE p_print_clock_ipard()

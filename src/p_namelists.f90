@@ -19,7 +19,7 @@ MODULE p_namelists
   USE p_window, ONLY: win_enable, win_preview, window
   USE p_current, ONLY: lcurrent, dim, lj_mat
   USE p_angular, ONLY: lSAM, lOAM, lrxp, lSLI
-  USE p_prjwfc, ONLY: lcdos, lcband, lprj_occ, k_shift, bcdos_k, prj_nbnd, prj_prefix, prj_dir, &
+  USE p_prjwfc, ONLY: lcdos, lcband, lprj_occ, lOAM_gs, k_shift, bcdos_k, prj_nbnd, prj_prefix, prj_dir, &
                       cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss
   USE i_atomic, ONLY: latomic_oam_nk, latomic_oam_site, latomic_rxp_nk, &
                       latomic_mod_oam_nk, latomic_mod_oam_site, &
@@ -50,7 +50,7 @@ MODULE p_namelists
     lMomentum, lNonlocal, lUS, & ! ppsi
     lcurrent, dim, lj_mat, & ! current
     lSAM, lOAM, lrxp, lSLI, & ! angular momentum
-    lcdos, lcband, lprj_occ, k_shift, bcdos_k, prj_nbnd, prj_prefix, prj_dir, & ! wfc projection
+    lcdos, lcband, lprj_occ, lOAM_gs, k_shift, bcdos_k, prj_nbnd, prj_prefix, prj_dir, & ! wfc projection
     latomic_oam_nk, latomic_oam_site, latomic_oam_tot, latomic_delta_lq, latomic_rxp_nk, &
     latomic_mod_oam_nk, latomic_mod_oam_site, &
     latomic_sym_mod_oam_nk, latomic_sym_mod_oam_site, &
