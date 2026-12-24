@@ -23,6 +23,7 @@ MODULE p_namelists
                       cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss
   USE i_atomic, ONLY: latomic_oam_nk, latomic_oam_site, latomic_rxp_nk, &
                       latomic_mod_oam_nk, latomic_mod_oam_site, &
+                      latomic_sym_mod_oam_nk, latomic_sym_mod_oam_site, &
                       latomic_oam_tot, latomic_delta_lq, &
                       lwrite_atomic, atomic_oam_basis
   !
@@ -52,6 +53,7 @@ MODULE p_namelists
     lcdos, lcband, lprj_occ, k_shift, bcdos_k, prj_nbnd, prj_prefix, prj_dir, & ! wfc projection
     latomic_oam_nk, latomic_oam_site, latomic_oam_tot, latomic_delta_lq, latomic_rxp_nk, &
     latomic_mod_oam_nk, latomic_mod_oam_site, &
+    latomic_sym_mod_oam_nk, latomic_sym_mod_oam_site, &
     lwrite_atomic, atomic_oam_basis, & ! atomic orbital projection
     cdos_Emin, cdos_Emax, cdos_dE, cdos_degauss, & ! prjwfc cdos
     propagator, m_max, m_thr, & ! propagator
